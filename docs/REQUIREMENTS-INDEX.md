@@ -4,7 +4,7 @@
 >
 > 完整台账（优先级 / 类型 / 状态）见 [requirements/req-register.md](./requirements/req-register.md)。
 >
-> 状态：🟡 进行中 | 最后更新：2026-11-20
+> 状态：🟡 进行中 | 最后更新：2026-11-24
 
 ---
 
@@ -20,8 +20,9 @@
 | `ANDT` | android-testing-demo | 2 |
 | `DVP` | devops-platform-demo | 17 |
 | `ADAS` | adas-log-toolchain-lab | 2 |
+| `REPO` | 仓库级 | 1 |
 | `DRV` | （规划中） | 0 |
-| **合计** | | **37** |
+| **合计** | | **38** |
 
 ---
 
@@ -120,6 +121,14 @@
 |------|------|------|
 | `REQ-ADAS-01` | ADAS 日志工具链：TS 解析 + 用例生成 + 数据采集 + 场景回放 + 分析看板（#69） | ✅ |
 | `REQ-ADAS-02` | PySpark 聚合示例：byRule / byModule → Parquet + CI（Java 17），0.3.0 | ✅ |
+
+---
+
+## REPO — 仓库级
+
+| 编号 | 描述 | 状态 |
+|------|------|------|
+| `REQ-REPO-01` | 仓库卫生：供应商匿名化 + 根 CLAUDE.md 项目列表 + 根 CI 按路径过滤 / concurrency / timeout | 🟡 |
 
 ---
 

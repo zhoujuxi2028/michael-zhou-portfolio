@@ -2,7 +2,7 @@
 
 > 本仓库（michael-zhou-portfolio）的统一需求编号规范。所有新增需求必须遵循本规范。
 >
-> 状态：✅ 现行 | 最后更新：2026-11-20
+> 状态：✅ 现行 | 最后更新：2026-11-24
 
 ---
 
@@ -40,10 +40,12 @@ REQ-{PROJECT}-{SEQ}
 | `EDI` | `edi-reporting-demo/` | EDI 报文解析 + Jasper 报表 |
 | `CC` | `docs/copilot-cli-journey/` | Copilot CLI 学习路径 |
 | `CA` | `docs/claude-api-journey/` | Claude API 学习路径 |
-| `AND` | `android-app/`（规划中） | Android 应用 |
+| `AND` | `android-app/` | Android 时钟应用（ClockApp） |
+| `ANDT` | `android-testing-demo-*/` | Android UI 测试演示（View / Compose） |
 | `DRV` | `linux-driver/`（规划中） | Linux 内核驱动 |
 | `DVP` | `devops-platform-demo/` | DevOps 平台演示（CI/CD + K8s + IaC + DevSecOps） |
 | `ADAS` | `adas-log-toolchain-lab/` | ADAS 日志工具链（TS 解析 + 用例生成 + 数据采集 + 回放 + 看板） |
+| `REPO` | 仓库根目录（`.github/`、`docs/`、根配置） | 跨项目 / 仓库级需求 |
 
 > 新增项目时：在本表登记前缀，并在 [REQUIREMENTS-INDEX.md](./REQUIREMENTS-INDEX.md) 增加对应小节。
 
