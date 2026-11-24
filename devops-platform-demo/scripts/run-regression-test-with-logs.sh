@@ -98,8 +98,8 @@ if docker compose up -d >> "$LOG_FILE" 2>&1; then
     docker compose wait cypress newman >> "$LOG_FILE" 2>&1
 
     # 记录退出码
-    NEWMAN_EXIT=$(docker inspect basf-newman-tests --format='{{.State.ExitCode}}' 2>/dev/null || echo "N/A")
-    CYPRESS_EXIT=$(docker inspect basf-cypress-tests --format='{{.State.ExitCode}}' 2>/dev/null || echo "N/A")
+    NEWMAN_EXIT=$(docker inspect qa-newman-demo --format='{{.State.ExitCode}}' 2>/dev/null || echo "N/A")
+    CYPRESS_EXIT=$(docker inspect qa-cypress-demo --format='{{.State.ExitCode}}' 2>/dev/null || echo "N/A")
 
     log "Newman 退出码: $NEWMAN_EXIT"
     log "Cypress 退出码: $CYPRESS_EXIT"

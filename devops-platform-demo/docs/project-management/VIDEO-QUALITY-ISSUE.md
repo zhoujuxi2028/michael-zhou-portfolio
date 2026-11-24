@@ -220,8 +220,8 @@ Cypress 16/16 测试通过，
 
 1. **克隆代码到本地**
    ```bash
-   git clone https://github.com/zhoujuxi2028/2026-restart.git
-   cd 2026-restart/jobs/BASF/interview-prep/day-04-cicd-devops/test-project
+   git clone https://github.com/zhoujuxi2028/michael-zhou-portfolio.git
+   cd michael-zhou-portfolio/devops-platform-demo
    ```
 
 2. **安装依赖**

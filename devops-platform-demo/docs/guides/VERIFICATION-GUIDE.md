@@ -2,7 +2,7 @@
 
 ## 📍 快速访问链接
 
-**GitHub Actions**: https://github.com/zhoujuxi2028/2026-restart/actions
+**GitHub Actions**: https://github.com/zhoujuxi2028/michael-zhou-portfolio/actions
 
 ---
 
@@ -10,7 +10,7 @@
 
 ```
 生成的文件位置：
-/home/michael/repos/2026-restart/jobs/BASF/interview-prep/day-04-cicd-devops/test-project/
+devops-platform-demo/
 
 📹 cypress/videos/
    ├── 01-api-tests.cy.js.mp4    (42 KB)
@@ -44,9 +44,9 @@ scp -r your-server:/path/to/test-project/cypress/videos ~/Desktop/
 ## 🌐 GitHub Actions 验证步骤
 
 ### 第 1 步：访问 Actions 页面
-https://github.com/zhoujuxi2028/2026-restart/actions
+https://github.com/zhoujuxi2028/michael-zhou-portfolio/actions
 
-### 第 2 步：找到 "BASF Docker Test Automation"
+### 第 2 步：找到 "DVP / PR Pipeline"
 应该显示：
 - ✅ 绿色勾号（成功）或 🔄 黄色（运行中）
 - 最新运行时间：2026-02-21 21:45 左右
@@ -100,7 +100,7 @@ Test Results
 
 ### 📋 GitHub 验证（待完成）
 - [ ] 访问 GitHub Actions 页面
-- [ ] 找到 "BASF Docker Test Automation" workflow
+- [ ] 找到 "DVP / PR Pipeline" workflow
 - [ ] 确认状态为 ✅ Success
 - [ ] 查看测试总结显示 16/16 和 18/18
 - [ ] 找到页面底部的 "Artifacts"
@@ -114,7 +114,7 @@ Test Results
 
 ### 展示流程
 1. 打开 GitHub Actions 页面
-2. 展示 "BASF Docker Test Automation" workflow
+2. 展示 "DVP / PR Pipeline" workflow
 3. 点击运行记录，展示步骤
 4. 展示测试总结（16/16, 18/18）
 5. 展示 Artifacts 下载功能
@@ -195,8 +195,8 @@ Test Results
 ## 🚀 现在就去验证吧！
 
 1. **打开浏览器**
-2. **访问**: https://github.com/zhoujuxi2028/2026-restart/actions
-3. **点击**: "BASF Docker Test Automation"
+2. **访问**: https://github.com/zhoujuxi2028/michael-zhou-portfolio/actions
+3. **点击**: "DVP / PR Pipeline"
 4. **查看**: 运行结果和 Artifacts
 5. **下载**: HTML 报告并打开
 

@@ -1,4 +1,4 @@
-basf-cicd-test-project@1.0.0 /home/michael/repos/2026-restart/jobs/BASF/interview-prep/day-04-cicd-devops/test-project
+qa-portfolio-cicd-demo@1.0.0 devops-platform-demo
 ├── cypress@13.17.0
 ├── eslint-plugin-cypress@2.15.2
 ├── eslint@8.57.1
