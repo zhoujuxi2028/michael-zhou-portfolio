@@ -32,6 +32,13 @@ Alertmanager 按 `team` 标签路由（REQ-DVP-015，[`prometheus-values.yaml`](
 - 新增 `team` 值时必须同时加路由，否则 `bash tests/test-alertmanager-routes.sh` 漂移检查失败
 - 限制：所有 receiver 共用一个 webhook，靠 `channel` 区分；Slack App webhook 会忽略 `channel`，生产中需每个 team 一个 webhook
 
+本地验证（需 docker，不需要集群或 Slack 账号）：
+
+```bash
+bash tests/test-alertmanager-routes.sh     # amtool 离线路由断言
+bash tests/test-alertmanager-delivery.sh   # 真实 Alertmanager + 模拟 Slack 接收端，断言每个 team 的消息带正确 channel 到达
+```
+
 ---
 
 ## TestJobFailed

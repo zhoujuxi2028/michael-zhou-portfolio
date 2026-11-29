@@ -18,6 +18,7 @@ npm run docker:test
 bash tests/test-helm-secrets-rbac.sh     # 无需集群
 bash tests/test-alertmanager-values.sh   # 无需集群
 bash tests/test-alertmanager-routes.sh   # 需 docker（amtool + yq）；team 路由（REQ-DVP-015）
+bash tests/test-alertmanager-delivery.sh # 需 docker；真实 Alertmanager → 模拟 Slack 接收端，约 20s
 ./scripts/install-eso.sh operator        # 需 k3d + LocalStack
 ./scripts/verify-rbac.sh                 # 需已部署 chart
 ./scripts/verify-secret-rotation.sh      # 需 ExternalSecret Ready

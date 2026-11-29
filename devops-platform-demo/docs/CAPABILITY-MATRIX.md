@@ -8,7 +8,7 @@
 | **Infrastructure as Code** | Terraform + LocalStack；dev / staging / production 三套 tfvars；S3 backend；KMS CMK 仅在真实 AWS 创建 | [terraform/](../terraform/) · [environments/](../terraform/environments/) · [dvp-terraform.yml](../../.github/workflows/dvp-terraform.yml) | fmt-check + validate + Trivy IaC + `terraform test` | 001 / #47 |
 | **容器与 Kubernetes 编排** | Docker、k3d、Helm chart（HPA、PDB、NetworkPolicy）、ArgoCD GitOps | [helm/qa-portfolio](../helm/qa-portfolio/) · [gitops/argocd](../gitops/argocd/) · [HELM-CHART-GUIDE](guides/HELM-CHART-GUIDE.md) | Helm lint + render + dry-run | 001, 003 / #65 |
 | **自动化安装与配置** | Dev Container 固定版本工具链 + 版本漂移检测 | [.devcontainer/](../.devcontainer/) · [versions.env](../.devcontainer/versions.env) · [dvp-devcontainer.yml](../../.github/workflows/dvp-devcontainer.yml) | `verify-tools.sh --drift` | 011 / #50 |
-| **监控与告警** | Prometheus、Grafana 8 个 dashboard、Alertmanager 按 team 路由 → Slack、Pushgateway | [monitoring/](../monitoring/) · [dashboards/](../monitoring/dashboards/) · [ALERT-RUNBOOK](guides/ALERT-RUNBOOK.md) | `test-monitoring-config.sh`、promtool 规则测试、amtool 路由测试 | 002, 015 / #45 |
+| **监控与告警** | Prometheus、Grafana 8 个 dashboard、Alertmanager 按 team 路由 → Slack、Pushgateway | [monitoring/](../monitoring/) · [dashboards/](../monitoring/dashboards/) · [ALERT-RUNBOOK](guides/ALERT-RUNBOOK.md) | `test-monitoring-config.sh`、promtool 规则测试、amtool 路由测试、[模拟 Slack 投递](../tests/test-alertmanager-delivery.sh)（`test-alertmanager-delivery.sh`） | 002, 015 / #45 |
 | **日志** | Loki + Grafana Alloy；Loki vs Elastic（ELK / SCOM 类方案）选型对比 | [loki/](../monitoring/loki/) · [LOGGING-LOKI-VS-ELASTIC](guides/LOGGING-LOKI-VS-ELASTIC.md) | — | 002, 008 / #98, #105 |
 | **自动化测试** | Cypress 16 E2E、Newman API 契约、staging smoke、Shell 单元测试 | [cypress/](../cypress/) · [postman/](../postman/) · [smoke-tests/](../smoke-tests/) · [tests/](../tests/) | PR 门禁 `e2e` + `unit-tests` job | 001, 012 / #87 |
 | **SSDLC / 漏洞管理** | Trivy fs / image / IaC 多层扫描、npm audit、SBOM；自维护 Newman 镜像 CRITICAL 10 → 0 | [security/](../security/) · [SECURITY.md](../SECURITY.md) · [Dockerfile.newman](../Dockerfile.newman) · [LOCAL-DEVSECOPS](guides/LOCAL-DEVSECOPS.md) | Trivy CRITICAL 门禁、`test-newman-image.sh` | 003, 013 / #65, #99 |
@@ -25,4 +25,5 @@
 | 云平台 | 无真实云账号：Azure 订阅到期 → 本地等价方案（LocalStack + 本地 registry），见 [LOCAL-DEVSECOPS](guides/LOCAL-DEVSECOPS.md)；[azure-pipelines.yml](../azure-pipelines.yml) 仅作对照 |
 | 部署 | CI 只做 Helm render + dry-run，不连真实集群；k3d 演示需手动执行 |
 | 网络安全 | 仅 K8s NetworkPolicy；无防火墙 / WAF / VPN 演示 |
+| Slack 投递 | 告警投递只用本地模拟接收端验证过（真实 Alertmanager → mock webhook）；未连接真实 Slack，webhook 为占位值 |
 | 资源 | OrbStack 8 GB 上限，各组件按需求分开演示 |
