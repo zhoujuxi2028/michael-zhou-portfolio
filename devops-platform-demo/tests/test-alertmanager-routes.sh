@@ -23,13 +23,13 @@ check() { # check <description> <expected> <actual>
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-yq() { docker run --rm -i "$YQ_IMAGE" "$@" <"$VALUES"; }
+yq() { docker run --rm -i "$YQ_IMAGE" --yaml-fix-merge-anchor-to-spec=true "$@" <"$VALUES"; }
 amtool() {
   docker run --rm --user "$(id -u):$(id -g)" -v "$tmp:/w:ro" -w /w --entrypoint amtool "$AM_IMAGE" "$@"
 }
 route() { amtool config routes test --config.file=am.yml "$@" 2>&1 | tr -d '\r'; }
 
-yq '.alertmanager.config' >"$tmp/am.yml"
+yq 'explode(.) | .alertmanager.config' >"$tmp/am.yml"
 
 check "config passes amtool check-config" "ok" \
   "$(amtool check-config am.yml >/dev/null 2>&1 && echo ok || echo invalid)"

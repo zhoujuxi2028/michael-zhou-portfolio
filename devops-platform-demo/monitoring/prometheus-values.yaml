@@ -184,26 +184,41 @@ alertmanager:
       slack_api_url_file: /etc/alertmanager/secrets/alertmanager-slack/url
       resolve_timeout: 5m
 
+    # 按 team 标签路由（REQ-DVP-015 / #112）：每个 team 一个 receiver，critical 缩短等待与重复间隔。
+    # 告警规则新增 team 值时必须在此加路由，否则 tests/test-alertmanager-routes.sh 漂移检查失败。
+    # 限制：所有 receiver 共用一个全局 webhook，靠 channel 区分频道；Slack App webhook 绑定单一频道、
+    # 会忽略 channel 字段，生产中多频道需每个 team 一个 webhook（slack_configs[].api_url_file）。
     route:
       group_by: ['alertname', 'severity', 'project']
       group_wait: 30s
       group_interval: 5m
       repeat_interval: 4h
-      receiver: 'slack-qa-team'
+      receiver: 'slack-default'        # 未知 / 缺失 team 标签时回落
       routes:
-        - matchers:
-            - severity="critical"
-          receiver: 'slack-qa-team'
+        - matchers: ['team="qa"']
+          receiver: 'slack-qa'
+          routes: &critical-timing     # 子路由继承父 receiver
+            - matchers: ['severity="critical"']
+              group_wait: 10s
+              repeat_interval: 1h
+        - matchers: ['team="infra"']
+          receiver: 'slack-infra'
+          routes: *critical-timing
+        - matchers: ['team="platform"']
+          receiver: 'slack-platform'
+          routes: *critical-timing
+        - matchers: ['team="security"']
+          receiver: 'slack-security'
+          routes: *critical-timing
+        - matchers: ['severity="critical"']   # 未知 team 的 critical 同样快速通知
           group_wait: 10s
           repeat_interval: 1h
-        - matchers:
-            - severity="warning"
-          receiver: 'slack-qa-team'
 
     receivers:
-      - name: 'slack-qa-team'
+      - name: 'slack-default'
         slack_configs:
-          - channel: '#qa-alerts'
+          - &slack-message
+            channel: '#alerts'
             send_resolved: true
             title: '{{ if eq .Status "firing" }}[FIRING]{{ else }}[RESOLVED]{{ end }} {{ .GroupLabels.alertname }}'
             text: |
@@ -211,8 +226,25 @@ alertmanager:
               *Alert:* {{ .Annotations.summary }}
               *Description:* {{ .Annotations.description }}
               *Severity:* {{ .Labels.severity }}
+              *Team:* {{ .Labels.team }}
               *Project:* {{ .Labels.project }}
               {{ end }}
+      - name: 'slack-qa'
+        slack_configs:
+          - <<: *slack-message
+            channel: '#qa-alerts'
+      - name: 'slack-infra'
+        slack_configs:
+          - <<: *slack-message
+            channel: '#infra-alerts'
+      - name: 'slack-platform'
+        slack_configs:
+          - <<: *slack-message
+            channel: '#platform-alerts'
+      - name: 'slack-security'
+        slack_configs:
+          - <<: *slack-message
+            channel: '#security-alerts'
 
     inhibit_rules:
       - source_matchers:
