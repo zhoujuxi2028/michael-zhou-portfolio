@@ -233,12 +233,6 @@ kubectl --context k3d-portfolio-dev -n monitoring wait externalsecret/alertmanag
 
 > 内存上限 8 GB，本 REQ 未部署完整监控栈做 Slack 端到端验证。
 
-## 后续待办
-
-| 项 | 说明 |
-|----|------|
-| 恢复按 team 路由 | 删除 `alertmanager:` 死配置块时丢失了 `team: qa/infra` 路由意图（`qa-team` / `infra-team` receiver 从未生效）；`monitoring/alertrules/test-alerts.yaml` 仍带 `team:` 标签 → 另开需求 |
-
 ## 真实云迁移 / OIDC（FR-04，未实施）
 
 > **⚠️ 仅文档，未在本仓库 apply**：需真实 AWS 账号，无法本地验证。AWS provider < 5.81 时 `aws_iam_openid_connect_provider` 还需 `thumbprint_list`。
