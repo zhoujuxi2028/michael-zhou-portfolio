@@ -69,7 +69,9 @@ for id in REQ-DVP-014 REQ-DVP-015; do
   check "index registers $id" "yes" "$(has "$INDEX" "^\| \`$id\`")"
   check "DVP REQUIREMENTS registers $id" "yes" "$(has "$REQS" "^\| \`$id\`")"
 done
+# shellcheck disable=SC2016 # backticks are literal markdown
 n_rows=$(grep -cE '^\| `REQ-DVP-[0-9]+`' "$INDEX")
+# shellcheck disable=SC2016
 n_stat=$(grep -E '^\| `DVP` ' "$INDEX" | awk -F'|' '{ gsub(/ /, "", $4); print $4 }')
 check "index DVP count matches rows" "$n_rows" "$n_stat"
 
