@@ -44,7 +44,7 @@ Local demo → k3d / Kubernetes + ArgoCD configuration + Prometheus / Grafana
 | Dev Container | 版本固定的容器化工具链（REQ-DVP-011） | ✅ Done |
 | Phase 3 | 本地 DevSecOps 闭环（本地 registry + Trivy→Prometheus + ArgoCD/Helm） | ✅ Done |
 | Enhancements | RCA（005）、Secrets + RBAC（006）、Dependabot（007）、Loki vs Elastic（008）、DB 备份（009）、Kyverno（010）、Node 26 + Cypress 16（012）、自维护 Newman 镜像（013） | ✅ Done |
-| Capability matrix | 能力 → 证据映射 + README 同步（REQ-DVP-014） | 🔄 In Progress |
+| Capability matrix | 能力 → 证据映射 + README 同步（REQ-DVP-014） | ✅ Done |
 
 > Phase 3 原计划为 Azure 集成（ACR + azurerm + Blob backend）。因 Azure Pass Sponsorship 订阅到期，改为不依赖云的本地等价方案，详见 [docs/guides/LOCAL-DEVSECOPS.md](docs/guides/LOCAL-DEVSECOPS.md)。
 
