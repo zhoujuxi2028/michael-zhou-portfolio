@@ -15,7 +15,7 @@
     "docker:cleanup": "./scripts/fix-permissions.sh",
     "validate": "./scripts/validate-environment.sh",
     "pretest": "./scripts/validate-environment.sh || true",
-    "lint": "eslint cypress",
+    "lint": "eslint cypress --max-warnings 0",
     "lint:fix": "eslint cypress --fix",
     "test:tracked": "./scripts/track-test-execution-simple.sh",
     "dashboard": "./scripts/generate-dashboard.sh && xdg-open test-metrics/dashboard.html",
