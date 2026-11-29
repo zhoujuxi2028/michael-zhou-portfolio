@@ -105,7 +105,7 @@
 | `REQ-DVP-011` | Dev Container 标准化开发环境（#50） | ✅ |
 | `REQ-DVP-012` | Node 26 LTS 升级 + Cypress 16 修复 + PR 门禁 E2E（#87） | ✅ |
 | `REQ-DVP-013` | `qa-newman` 镜像自维护（上游停更 + alpine 3.18 / Node 16 EOL）（#99） | ✅ |
-| `REQ-DVP-014` | DevOps 能力矩阵（能力→证据映射）+ README 同步 | 🔄 |
+| `REQ-DVP-014` | DevOps 能力矩阵（能力→证据映射）+ README 同步（#110） | ✅ |
 | `REQ-DVP-015` | Alertmanager 恢复按 `team` 路由（qa / infra receiver） | 🔲 |
 
 ---

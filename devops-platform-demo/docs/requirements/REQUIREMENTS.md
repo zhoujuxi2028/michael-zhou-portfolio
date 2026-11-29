@@ -49,7 +49,7 @@
 | `REQ-DVP-011` | Dev Container 标准化开发环境 | NFR | P1 | 95% | — | ✅ Done |
 | `REQ-DVP-012` | Node 26 LTS 升级 + Cypress 16 修复 + PR 门禁 E2E | NFR | P1 | 100% | 011 | ✅ Done（PR #87） |
 | `REQ-DVP-013` | `qa-newman` 镜像自维护（上游停更 + alpine 3.18 / Node 16 EOL） | NFR | P2 | 100% | — | ✅ Done（PR #99） |
-| `REQ-DVP-014` | DevOps 能力矩阵 + README 同步 | DOC | P1 | 100% | 001–013 | 🔄 In Progress |
+| `REQ-DVP-014` | DevOps 能力矩阵 + README 同步 | DOC | P1 | 100% | 001–013 | ✅ Done（PR #110） |
 | `REQ-DVP-015` | Alertmanager 恢复按 `team` 路由 | FR | P2 | — | 002, 006 | 🔲 Todo |
 
 **整体风险：** k3d 同时运行 Prometheus 栈 + Loki + ArgoCD + Kyverno + Postgres（+ Elastic）约 8–12 GB，超出 OrbStack 8 GB 上限 → 按 REQ 分开演示、不用的组件缩到 0；必要时调高 `memory_mib`（宿主机仅剩 ~4 GB）或改用 Azure VM。
