@@ -56,7 +56,6 @@ Local demo → k3d / Kubernetes + ArgoCD configuration + Prometheus / Grafana
 |-----------|-----------|-------------|
 | **Cloud registry (optional)** | ACR / ECR | 本地 registry 已覆盖演示；真实云集成因订阅到期暂缓，见 [LOCAL-DEVSECOPS.md](docs/guides/LOCAL-DEVSECOPS.md) |
 | **Real cluster delivery** | ArgoCD or a secured runner | Replace workflow dry-runs with deployment to a reachable, credentialed cluster |
-| **Team-based alert routing** | Alertmanager | Restore `team: qa / infra` receiver routing (REQ-DVP-015) |
 
 See [WBS.md](docs/project-management/WBS.md) for detailed task breakdown.
 

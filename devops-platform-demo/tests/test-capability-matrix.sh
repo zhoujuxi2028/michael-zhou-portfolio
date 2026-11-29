@@ -58,7 +58,11 @@ check "root README links matrix" "yes" "$(has "$ROOT_README" '\(\./devops-platfo
 followup=$(section "$DVP_README" '### Follow-up Work')
 check "Follow-up no longer lists done Kyverno" "no" "$(grep -qi kyverno <<<"$followup" && echo yes || echo no)"
 check "Follow-up no longer lists done Key Vault" "no" "$(grep -qi 'key vault' <<<"$followup" && echo yes || echo no)"
-check "Follow-up lists REQ-DVP-015" "yes" "$(grep -q 'REQ-DVP-015' <<<"$followup" && echo yes || echo no)"
+check "Follow-up no longer lists done REQ-DVP-015" "no" "$(grep -q 'REQ-DVP-015' <<<"$followup" && echo yes || echo no)"
+check "matrix known limits no longer lists team routing" "no" "$(has "$MATRIX" '^\| 告警路由 \|')"
+check "BUG-LIST records Bug #5" "yes" "$(has "$DVP/docs/fixes/BUG-LIST.md" '^## .*Bug #5')"
+check "SECRETS-RBAC no longer lists routing TODO" "no" "$(has "$DVP/docs/guides/SECRETS-RBAC.md" '恢复按 team 路由')"
+check "ALERT-RUNBOOK documents team routing" "yes" "$(has "$DVP/docs/guides/ALERT-RUNBOOK.md" 'slack-security')"
 caps=$(section "$DVP_README" '### Implemented Capabilities')
 for kw in 'Kyverno' 'External Secrets' 'Dependabot' 'pg_dump'; do
   check "Implemented Capabilities mentions $kw" "yes" "$(grep -q "$kw" <<<"$caps" && echo yes || echo no)"

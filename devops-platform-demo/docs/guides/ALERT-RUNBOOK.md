@@ -16,6 +16,22 @@ Triage guide for alerts fired by Prometheus AlertManager.
 | `BackupFailed` | critical | [→](#backupfailed) |
 | `BackupStale` | warning | [→](#backupstale) |
 
+## Alert Routing
+
+Alertmanager 按 `team` 标签路由（REQ-DVP-015，[`prometheus-values.yaml`](../../monitoring/prometheus-values.yaml)）：
+
+| `team` | Receiver | Slack channel |
+|--------|----------|---------------|
+| `qa` | `slack-qa` | `#qa-alerts` |
+| `infra` | `slack-infra` | `#infra-alerts` |
+| `platform` | `slack-platform` | `#platform-alerts` |
+| `security` | `slack-security` | `#security-alerts` |
+| 其他 / 缺失 | `slack-default` | `#alerts` |
+
+- `critical`：`group_wait 10s`、`repeat_interval 1h`；其余 `30s` / `4h`
+- 新增 `team` 值时必须同时加路由，否则 `bash tests/test-alertmanager-routes.sh` 漂移检查失败
+- 限制：所有 receiver 共用一个 webhook，靠 `channel` 区分；Slack App webhook 会忽略 `channel`，生产中需每个 team 一个 webhook
+
 ---
 
 ## TestJobFailed
@@ -162,4 +178,4 @@ kubectl port-forward -n monitoring svc/prometheus-kube-prometheus-alertmanager 9
 
 ## Escalation
 
-If alert persists after first responder triage: check `#qa-alerts` Slack channel history and open a GitHub issue in this repo.
+If alert persists after first responder triage: check the owning team's Slack channel history (see [Alert Routing](#alert-routing)) and open a GitHub issue in this repo.

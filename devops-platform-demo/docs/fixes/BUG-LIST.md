@@ -262,6 +262,34 @@ gh run list --workflow dvp-deploy.yml --branch main --limit 1
 
 ---
 
+## 🐛 Bug #5: Alertmanager 所有 team 告警都发往 QA 频道（#112）
+
+### 问题
+告警规则带 `team` 标签（`qa`×3、`infra`×2、`platform`×2、`security`×3），但 Alertmanager 只有一个 receiver `slack-qa-team`，默认路由和 severity 子路由都指向它：
+```bash
+$ amtool config routes test --config.file=am.yml team=security severity=critical
+slack-qa-team
+```
+infra / platform / security 告警全部进入 `#qa-alerts`，没有按责任方分流。
+
+### 原因
+| 项 | 说明 |
+|----|------|
+| 引入 | `73d417f`（REQ-DVP-002，#45）在同一文件新增第二个顶层 `alertmanager:` key（Slack 配置，只有 `slack-qa-team`）；YAML 重复 key 以后者为准，原有按 `team` 路由的块（`qa-team` / `infra-team`）从此失效 |
+| 固化 | `48bc285`（REQ-DVP-006）删除前一个死块后，路由意图只留在待办里；待办只记 qa/infra，漏了 platform（009）/ security |
+| 为何未被发现 | 没有路由测试，`test-alertmanager-values.sh` 只校验 secret 挂载；本地未跑完整监控栈 |
+
+### 修复
+`monitoring/prometheus-values.yaml`：4 条 `team="<x>"` 路由各接 `slack-<x>` receiver（独立 channel），critical 子路由保留 `10s` / `1h`；未知 / 缺失 team 回落到 `slack-default`。
+
+### 回归测试
+```bash
+cd devops-platform-demo
+bash tests/test-alertmanager-routes.sh   # 需 docker；26 断言，含规则 team 标签漂移检查
+```
+
+---
+
 ## ✅ 完整回归测试（一键执行）
 
 ```bash
@@ -314,8 +342,9 @@ chmod +x run-regression-test.sh
 | #2 | Cypress 测试中断 | ✅ 通过 | 2 个 spec 均执行；CI E2E（Cypress 16.3.0）通过 |
 | #3 | 回归脚本日志解析错误 | ✅ 通过 | 无 `39/16` 错误；当前套件 Cypress 17/17、Newman 18 断言 |
 | #4 | Deploy 冒烟测试 newman 未找到 | ✅ 通过 | 本地 ✅；分支手动触发 run 45739365526 ✅（7 请求 / 18 断言 / 0 失败）；main push run 45749279264 ✅（#92 合并后全部 stage 通过；#91 先合并的 run 45749250835 仍失败，符合预期） |
+| #5 | 所有 team 告警发往 QA 频道 | ✅ 通过 | 修复前 23/26 失败（全部落到 `slack-qa-team`）；修复后 `test-alertmanager-routes.sh` 26/26；删除一条 team 路由的变异测试可被检出 |
 
-**测试日期**: 2026-11-28
+**测试日期**: 2026-11-29
 **测试人**: Michael Zhou
 
 ---

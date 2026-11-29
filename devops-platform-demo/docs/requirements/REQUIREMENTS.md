@@ -50,7 +50,7 @@
 | `REQ-DVP-012` | Node 26 LTS 升级 + Cypress 16 修复 + PR 门禁 E2E | NFR | P1 | 100% | 011 | ✅ Done（PR #87） |
 | `REQ-DVP-013` | `qa-newman` 镜像自维护（上游停更 + alpine 3.18 / Node 16 EOL） | NFR | P2 | 100% | — | ✅ Done（PR #99） |
 | `REQ-DVP-014` | DevOps 能力矩阵 + README 同步 | DOC | P1 | 100% | 001–013 | ✅ Done（PR #110） |
-| `REQ-DVP-015` | Alertmanager 恢复按 `team` 路由 | FR | P2 | — | 002, 006 | 🔲 Todo |
+| `REQ-DVP-015` | Alertmanager 按 `team` 路由（Bug #5，#112） | FR | P2 | 95% | 002, 006 | 🔄 In Progress |
 
 **整体风险：** k3d 同时运行 Prometheus 栈 + Loki + ArgoCD + Kyverno + Postgres（+ Elastic）约 8–12 GB，超出 OrbStack 8 GB 上限 → 按 REQ 分开演示、不用的组件缩到 0；必要时调高 `memory_mib`（宿主机仅剩 ~4 GB）或改用 Azure VM。
 
@@ -275,3 +275,26 @@
 **可行性 100%：** spike 已验证（CRITICAL 10 → 0，HIGH 91 → 1，7 请求 / 18 断言 0 失败）；不在范围：非 root 运行。
 
 **设计：** [2026-11-26-dvp-013-newman-image-design.md](../../../docs/superpowers/specs/2026-11-26-dvp-013-newman-image-design.md) · **计划：** [2026-11-26-dvp-013-newman-image.md](../../../docs/superpowers/plans/2026-11-26-dvp-013-newman-image.md)
+
+### REQ-DVP-015 — Alertmanager 按 team 路由
+
+**User Story:** As an on-call engineer, I want alerts delivered to the owning team's channel, so that infra / platform / security alerts are not buried in the QA channel.
+
+**背景：** Bug #5（#112）——所有告警都落到 `slack-qa-team`。
+
+| ID | 描述 |
+|----|------|
+| FR-DVP-015-01 | 4 条 `team="<x>"` 路由 → `slack-<x>` receiver（独立 channel） |
+| FR-DVP-015-02 | 各 team 下 critical 子路由保留 `group_wait 10s` / `repeat_interval 1h` |
+| FR-DVP-015-03 | 未知 / 缺失 team 回落到 `slack-default` |
+| FR-DVP-015-04 | `tests/test-alertmanager-routes.sh`：`amtool check-config` + 路由断言 + 规则 team 标签漂移检查，进入 PR 门禁 |
+| FR-DVP-015-05 | 文档：BUG-LIST Bug #5、ALERT-RUNBOOK 路由表 |
+
+**验收标准：**
+- [x] 修复前测试失败（23/26），修复后 26/26
+- [x] 变异测试：删除一条 team 路由、引用不存在的 receiver 均被检出
+- [ ] CI `unit-tests` 全绿
+
+**决策：** 方案 A——共用一个全局 webhook，各 receiver 用不同 `channel`（Slack App webhook 会忽略 `channel`，生产需每个 team 一个 webhook，不在范围内）。真实 Slack 投递不在范围内。
+
+**计划：** [2026-11-29-dvp-015-team-routing.md](../../../docs/superpowers/plans/2026-11-29-dvp-015-team-routing.md)

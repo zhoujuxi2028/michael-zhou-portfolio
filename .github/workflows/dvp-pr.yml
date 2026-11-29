@@ -116,6 +116,9 @@ jobs:
       - name: Alertmanager values tests
         run: bash tests/test-alertmanager-values.sh
 
+      - name: Alertmanager team routing tests (amtool, REQ-DVP-015)
+        run: bash tests/test-alertmanager-routes.sh
+
       - name: DB backup script tests (REQ-DVP-009)
         run: |
           bash tests/test-backup-retention.sh
