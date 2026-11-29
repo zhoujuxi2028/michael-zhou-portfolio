@@ -44,7 +44,8 @@ printf 'http://%s-sink:8080/\n' "$id" >"$tmp/url"
 docker network create "$id" >/dev/null
 docker run -d --name "$id-sink" --network "$id" -v "$SINK:/sink.py:ro" -v "$tmp/out:/out" \
   "$PY_IMAGE" python /sink.py >/dev/null
-docker run -d --name "$id-am" --network "$id" -v "$tmp:/w:ro" "$AM_IMAGE" \
+# --user: mktemp dirs are 0700 on Linux; the image default user (nobody) cannot read them
+docker run -d --name "$id-am" --network "$id" --user "$(id -u):$(id -g)" -v "$tmp:/w:ro" "$AM_IMAGE" \
   --config.file=/w/am.yml --storage.path=/tmp/am >/dev/null
 
 am_ready=no
@@ -55,6 +56,7 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 check "alertmanager starts with the extracted config" "yes" "$am_ready"
+[ "$am_ready" = yes ] || { docker logs "$id-am" 2>&1 | tail -20; exit 1; }
 
 # alertname|team|severity|expected channel
 cases="DeliveryQa|qa|warning|#qa-alerts
