@@ -25,6 +25,15 @@ Local demo → k3d / Kubernetes + ArgoCD configuration + Prometheus / Grafana
 | **GitOps configuration** | ArgoCD | Application manifests for auto-sync and manual-sync examples |
 | **Security checks** | Trivy + npm audit | PR dependency and filesystem checks; separate Terraform validation workflow |
 | **Observability configuration** | Prometheus + Grafana | Metrics scripts, alert rules, and dashboard JSON files |
+| **Logging** | Loki + Grafana Alloy | Pipeline log aggregation; Loki vs Elastic trade-off analysis |
+| **Secrets & access control** | LocalStack Secrets Manager + External Secrets + K8s RBAC | No credentials in Git; least-privilege ServiceAccounts; rotation check |
+| **Policy as code** | Kyverno | 4 Enforce + 1 Audit admission policies; CI `kyverno test` gate |
+| **Patch management** | Dependabot | Grouped dependency updates; time-boxed risk acceptance in `.trivyignore` |
+| **Data pipeline** | PostgreSQL `pg_dump` → S3 | Scheduled backup, retention, restore drill, BackupFailed / BackupStale alerts |
+| **Dev environment** | Dev Container | Pinned toolchain with drift detection |
+| **Incident / RCA** | Postmortem template | Real-incident postmortem, bug list with regression results |
+
+> Capability → evidence mapping: [CAPABILITY-MATRIX.md](docs/CAPABILITY-MATRIX.md)
 
 ### Project Status
 
@@ -34,6 +43,8 @@ Local demo → k3d / Kubernetes + ArgoCD configuration + Prometheus / Grafana
 | Phase 2 | 告警、日志、指标（AlertManager + Loki/Alloy + Pushgateway） | ✅ Done |
 | Dev Container | 版本固定的容器化工具链（REQ-DVP-011） | ✅ Done |
 | Phase 3 | 本地 DevSecOps 闭环（本地 registry + Trivy→Prometheus + ArgoCD/Helm） | ✅ Done |
+| Enhancements | RCA（005）、Secrets + RBAC（006）、Dependabot（007）、Loki vs Elastic（008）、DB 备份（009）、Kyverno（010）、Node 26 + Cypress 16（012）、自维护 Newman 镜像（013） | ✅ Done |
+| Capability matrix | 能力 → 证据映射 + README 同步（REQ-DVP-014） | 🔄 In Progress |
 
 > Phase 3 原计划为 Azure 集成（ACR + azurerm + Blob backend）。因 Azure Pass Sponsorship 订阅到期，改为不依赖云的本地等价方案，详见 [docs/guides/LOCAL-DEVSECOPS.md](docs/guides/LOCAL-DEVSECOPS.md)。
 
@@ -45,8 +56,7 @@ Local demo → k3d / Kubernetes + ArgoCD configuration + Prometheus / Grafana
 |-----------|-----------|-------------|
 | **Cloud registry (optional)** | ACR / ECR | 本地 registry 已覆盖演示；真实云集成因订阅到期暂缓，见 [LOCAL-DEVSECOPS.md](docs/guides/LOCAL-DEVSECOPS.md) |
 | **Real cluster delivery** | ArgoCD or a secured runner | Replace workflow dry-runs with deployment to a reachable, credentialed cluster |
-| **Secret management** | Azure Key Vault + External Secrets | Source secrets from Key Vault, no credentials in Git |
-| **Policy as code** | Kyverno | Enforce admission policies (no `latest` tag, resource limits, privileged) |
+| **Team-based alert routing** | Alertmanager | Restore `team: qa / infra` receiver routing (REQ-DVP-015) |
 
 See [WBS.md](docs/project-management/WBS.md) for detailed task breakdown.
 
@@ -499,6 +509,7 @@ flowchart TD
 
 | Document | What It Covers |
 |----------|---------------|
+| [CAPABILITY-MATRIX.md](docs/CAPABILITY-MATRIX.md) | 能力 → 实现 → 证据 → 验证 映射（REQ-DVP-014） |
 | [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) | 技术架构、设计决策、扩展性 |
 | [WBS.md](docs/project-management/WBS.md) | 项目工作分解与后续事项 |
 | [QUICKSTART.md](docs/guides/QUICKSTART.md) | 本地测试与可选集群演示 |
@@ -508,6 +519,8 @@ flowchart TD
 | [SECRETS-RBAC.md](docs/guides/SECRETS-RBAC.md) | Secrets Manager + External Secrets + RBAC（REQ-DVP-006） |
 | [LOGGING-LOKI-VS-ELASTIC.md](docs/guides/LOGGING-LOKI-VS-ELASTIC.md) | Loki vs Elastic 日志栈对比（REQ-DVP-008） |
 | [DB-BACKUP.md](docs/guides/DB-BACKUP.md) | PostgreSQL 备份 / 恢复演练 / 告警（REQ-DVP-009） |
+| [POLICY-AS-CODE.md](docs/guides/POLICY-AS-CODE.md) | Kyverno 策略即代码（REQ-DVP-010） |
+| [PATCH-POLICY.md](docs/guides/PATCH-POLICY.md) | Dependabot 与补丁策略（REQ-DVP-007） |
 | Azure vs GitHub Actions | 跨平台 CI/CD 对比 FAQ |
 | [MONITORING.md](monitoring/MONITORING.md) | 监控架构与仪表盘配置 |
 

@@ -18,10 +18,10 @@
 | `CA` | claude-api-journey | 0 |
 | `AND` | android-app | 1 |
 | `ANDT` | android-testing-demo | 2 |
-| `DVP` | devops-platform-demo | 13 |
+| `DVP` | devops-platform-demo | 15 |
 | `ADAS` | adas-log-toolchain-lab | 2 |
 | `DRV` | （规划中） | 0 |
-| **合计** | | **33** |
+| **合计** | | **35** |
 
 ---
 
@@ -105,6 +105,8 @@
 | `REQ-DVP-011` | Dev Container 标准化开发环境（#50） | ✅ |
 | `REQ-DVP-012` | Node 26 LTS 升级 + Cypress 16 修复 + PR 门禁 E2E（#87） | ✅ |
 | `REQ-DVP-013` | `qa-newman` 镜像自维护（上游停更 + alpine 3.18 / Node 16 EOL）（#99） | ✅ |
+| `REQ-DVP-014` | DevOps 能力矩阵（能力→证据映射）+ README 同步 | 🔄 |
+| `REQ-DVP-015` | Alertmanager 恢复按 `team` 路由（qa / infra receiver） | 🔲 |
 
 ---
 
