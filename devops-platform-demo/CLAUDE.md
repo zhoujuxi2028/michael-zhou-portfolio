@@ -41,6 +41,11 @@ bash scripts/policy-check.sh all            # 需 kyverno CLI（Dev Container / 
 ./scripts/verify-kyverno.sh                 # 需已安装 Kyverno + 策略
 ```
 
+## 能力矩阵（REQ-DVP-014）
+```bash
+bash tests/test-capability-matrix.sh      # 无需集群；改 README / 矩阵 / 需求登记后运行
+```
+
 ## Dev Container
 ```bash
 npx -y @devcontainers/cli@0.90.0 up --workspace-folder .
