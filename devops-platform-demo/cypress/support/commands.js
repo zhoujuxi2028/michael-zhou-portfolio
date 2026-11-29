@@ -56,6 +56,7 @@ Cypress.Commands.add('waitForApi', (endpoint, maxRetries = 5) => {
       if (response.status === 200) {
         cy.log(`API is ready at ${endpoint}`)
       } else if (retriesLeft > 0) {
+        // eslint-disable-next-line cypress/no-unnecessary-waiting -- bounded retry backoff while polling API readiness
         cy.wait(1000)
         checkApi(retriesLeft - 1)
       } else {

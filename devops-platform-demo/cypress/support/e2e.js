@@ -43,7 +43,7 @@ afterEach(function() {
 
 // Uncaught exception handler
 // Interview Point: "We handle expected exceptions to prevent test failures"
-Cypress.on('uncaught:exception', (err, runnable) => {
+Cypress.on('uncaught:exception', (err) => {
   // Return false to prevent the test from failing
   // Only if it's an expected error
 
