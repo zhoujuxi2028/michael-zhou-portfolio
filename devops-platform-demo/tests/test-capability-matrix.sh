@@ -75,8 +75,8 @@ check "index DVP count matches rows" "$n_rows" "$n_stat"
 
 # --- no employer-specific content in the public repo ---
 # pattern is base64-encoded so the employer name never appears in plain text
-leak_re=$(printf '%s' 'XGJEU1ZcYnwxMjgxODE=' | base64 -d)
-leaks=$(git -C "$ROOT" grep -liE "$leak_re" -- . ':!**/node_modules/**' || true)
+leak_re=$(printf '%s' 'RFNWfDEyODE4MQ==' | base64 -d)
+leaks=$(git -C "$ROOT" grep -liwE "$leak_re" -- . ':!**/node_modules/**' || true)
 check "no employer-specific references tracked" "" "$(paste -sd, - <<<"$leaks")"
 
 echo "---"
