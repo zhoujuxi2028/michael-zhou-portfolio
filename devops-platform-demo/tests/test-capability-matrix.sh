@@ -63,6 +63,12 @@ check "matrix known limits no longer lists team routing" "no" "$(has "$MATRIX" '
 check "BUG-LIST records Bug #5" "yes" "$(has "$DVP/docs/fixes/BUG-LIST.md" '^## .*Bug #5')"
 check "SECRETS-RBAC no longer lists routing TODO" "no" "$(has "$DVP/docs/guides/SECRETS-RBAC.md" '恢复按 team 路由')"
 check "ALERT-RUNBOOK documents team routing" "yes" "$(has "$DVP/docs/guides/ALERT-RUNBOOK.md" 'slack-security')"
+for f in docs/guides/ALERT-RUNBOOK.md docs/CAPABILITY-MATRIX.md docs/fixes/BUG-LIST.md CLAUDE.md; do
+  check "$f mentions simulated delivery test" "yes" "$(has "$DVP/$f" 'test-alertmanager-delivery\.sh')"
+done
+check "matrix known limits states real Slack delivery is unverified" "yes" "$(has "$MATRIX" '^\| Slack 投递 \|')"
+# shellcheck disable=SC2016 # literal backticks
+check "REQ-DVP-015 done in index" "yes" "$(has "$INDEX" '^\| `REQ-DVP-015` .*\| ✅ \|$')"
 caps=$(section "$DVP_README" '### Implemented Capabilities')
 for kw in 'Kyverno' 'External Secrets' 'Dependabot' 'pg_dump'; do
   check "Implemented Capabilities mentions $kw" "yes" "$(grep -q "$kw" <<<"$caps" && echo yes || echo no)"

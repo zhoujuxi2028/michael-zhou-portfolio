@@ -286,6 +286,7 @@ infra / platform / security 告警全部进入 `#qa-alerts`，没有按责任方
 ```bash
 cd devops-platform-demo
 bash tests/test-alertmanager-routes.sh   # 需 docker；26 断言，含规则 team 标签漂移检查
+bash tests/test-alertmanager-delivery.sh # 需 docker；真实 Alertmanager → 模拟 Slack 接收端，14 断言
 ```
 
 ---
@@ -342,7 +343,7 @@ chmod +x run-regression-test.sh
 | #2 | Cypress 测试中断 | ✅ 通过 | 2 个 spec 均执行；CI E2E（Cypress 16.3.0）通过 |
 | #3 | 回归脚本日志解析错误 | ✅ 通过 | 无 `39/16` 错误；当前套件 Cypress 17/17、Newman 18 断言 |
 | #4 | Deploy 冒烟测试 newman 未找到 | ✅ 通过 | 本地 ✅；分支手动触发 run 45739365526 ✅（7 请求 / 18 断言 / 0 失败）；main push run 45749279264 ✅（#92 合并后全部 stage 通过；#91 先合并的 run 45749250835 仍失败，符合预期） |
-| #5 | 所有 team 告警发往 QA 频道 | ✅ 通过 | 修复前 23/26 失败（全部落到 `slack-qa-team`）；修复后 `test-alertmanager-routes.sh` 26/26；删除一条 team 路由的变异测试可被检出 |
+| #5 | 所有 team 告警发往 QA 频道 | ✅ 通过 | 修复前 23/26 失败（全部落到 `slack-qa-team`）；修复后 `test-alertmanager-routes.sh` 26/26；删除一条 team 路由的变异测试可被检出；`test-alertmanager-delivery.sh` 14/14（旧配置 10/14 失败：消息全部到 `#qa-alerts`） |
 
 **测试日期**: 2026-11-29
 **测试人**: Michael Zhou
