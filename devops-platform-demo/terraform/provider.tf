@@ -38,6 +38,7 @@ provider "aws" {
       iam            = var.localstack_endpoint
       sts            = var.localstack_endpoint
       secretsmanager = var.localstack_endpoint
+      ec2            = var.localstack_endpoint
     }
   }
 
