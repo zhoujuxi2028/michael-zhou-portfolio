@@ -102,7 +102,7 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
 }
 
 # ------------------------------------------------------------------------------
-# Private subnet NACL (stateless) — VPC-internal traffic only, explicit deny-all last
+# Private subnet NACL (stateless) — port-scoped VPC traffic only, explicit deny-all last
 # ------------------------------------------------------------------------------
 
 resource "aws_network_acl" "private" {
@@ -112,22 +112,39 @@ resource "aws_network_acl" "private" {
   tags = merge(local.resource_tags, { Name = "${local.name_prefix}-private-nacl" })
 }
 
-resource "aws_network_acl_rule" "private_in_vpc" {
+# Stateless: return traffic needs the ephemeral range explicitly. Intra-subnet app -> db traffic
+# does not cross the NACL. No protocol "-1" allow rules (Trivy AWS-0102).
+resource "aws_network_acl_rule" "private_in_app" {
   network_acl_id = aws_network_acl.private.id
   rule_number    = 100
   egress         = false
-  protocol       = "-1"
+  protocol       = "tcp"
   rule_action    = "allow"
   cidr_block     = aws_vpc.main.cidr_block
+  from_port      = 8080
+  to_port        = 8080
 }
 
-resource "aws_network_acl_rule" "private_out_vpc" {
+resource "aws_network_acl_rule" "private_in_ephemeral" {
+  network_acl_id = aws_network_acl.private.id
+  rule_number    = 110
+  egress         = false
+  protocol       = "tcp"
+  rule_action    = "allow"
+  cidr_block     = aws_vpc.main.cidr_block
+  from_port      = 1024
+  to_port        = 65535
+}
+
+resource "aws_network_acl_rule" "private_out_ephemeral" {
   network_acl_id = aws_network_acl.private.id
   rule_number    = 100
   egress         = true
-  protocol       = "-1"
+  protocol       = "tcp"
   rule_action    = "allow"
   cidr_block     = aws_vpc.main.cidr_block
+  from_port      = 1024
+  to_port        = 65535
 }
 
 resource "aws_network_acl_rule" "private_in_deny_all" {
