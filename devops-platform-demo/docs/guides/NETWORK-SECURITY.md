@@ -6,7 +6,7 @@
 |---|---|
 | [`terraform/network.tf`](../../terraform/network.tf) | VPC、子网、3 个 Security Group、private 子网 NACL |
 | [`terraform/tests/network.tftest.hcl`](../../terraform/tests/network.tftest.hcl) | mock provider 断言（CI `terraform test`） |
-| [`tests/test-network-localstack.sh`](../../tests/test-network-localstack.sh) | LocalStack apply + EC2 API 回读（本地，需要 docker） |
+| [`tests/test-network-localstack.sh`](../../tests/test-network-localstack.sh) | LocalStack apply + EC2 API 回读（CI `DVP / Terraform LocalStack Network`；本地需要 docker） |
 | [`terraform/examples/azure-nsg/main.tf`](../../terraform/examples/azure-nsg/main.tf) | Azure NSG + ASG 等价模块（CI `validate`） |
 
 ## 拓扑
@@ -69,11 +69,13 @@ app → db 都在 private 子网内，子网内部流量不经过 NACL，所以�
 terraform -chdir=terraform init -backend=false && terraform -chdir=terraform test
 terraform -chdir=terraform/examples/azure-nsg init -backend=false && terraform -chdir=terraform/examples/azure-nsg validate
 
-# 本地：真实 apply 到隔离的 LocalStack，再用 EC2 API 读回规则（约 1–2 分钟；不进 CI）
+# 真实 apply 到隔离的 LocalStack，再用 EC2 API 读回规则（15 项；CI 中运行，本地约 1–2 分钟）
 bash tests/test-network-localstack.sh
 ```
 
-`test-network-localstack.sh` 会起一个独立的 LocalStack 容器（专用 docker network，不映射宿主机端口，state 存在临时目录），不会影响其他正在运行的 LocalStack。本机 Terraform 是 1.5.7，脚本用 `hashicorp/terraform:1.7.5` 镜像。
+`test-network-localstack.sh` 会起一个独立的 LocalStack 容器（专用 docker network，不映射宿主机端口，state 存在临时目录），不会影响其他正在运行的 LocalStack；在 terraform 目录的副本上加 `backend_override.tf`（本地 backend），仓库的 S3 backend 不受影响。本机 Terraform 是 1.5.7，脚本用 `hashicorp/terraform:1.7.5` 镜像。
+
+> LocalStack 对 `protocol = -1` 的 NACL 规则返回端口范围 `0-0`（真实 AWS 不返回 PortRange），测试两种都接受。
 
 ## 不在范围内 / 后续
 

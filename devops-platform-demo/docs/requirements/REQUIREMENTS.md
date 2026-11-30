@@ -51,7 +51,7 @@
 | `REQ-DVP-013` | `qa-newman` 镜像自维护（上游停更 + alpine 3.18 / Node 16 EOL） | NFR | P2 | 100% | — | ✅ Done（PR #99） |
 | `REQ-DVP-014` | DevOps 能力矩阵 + README 同步 | DOC | P1 | 100% | 001–013 | ✅ Done（PR #110） |
 | `REQ-DVP-015` | Alertmanager 按 `team` 路由（Bug #5，#112） | FR | P2 | 100% | 002, 006 | ✅ Done（PR #113 + 模拟投递） |
-| `REQ-DVP-017` | 网络安全 / 防火墙即代码（SG + NACL + Azure NSG） | FR | P2 | 95% | 001 | 🔄 In Progress |
+| `REQ-DVP-017` | 网络安全 / 防火墙即代码（SG + NACL + Azure NSG） | FR | P2 | 100% | 001 | ✅ Done |
 
 **整体风险：** k3d 同时运行 Prometheus 栈 + Loki + ArgoCD + Kyverno + Postgres（+ Elastic）约 8–12 GB，超出 OrbStack 8 GB 上限 → 按 REQ 分开演示、不用的组件缩到 0；必要时调高 `memory_mib`（宿主机仅剩 ~4 GB）或改用 Azure VM。
 
@@ -311,7 +311,7 @@
 | FR-DVP-017-01 | `terraform/network.tf`：VPC + public / private 子网；web / app / db SG 按层引用，只放行 443 / 8080 / 5432；db 无出站 |
 | FR-DVP-017-02 | private 子网 NACL：tcp 8080 + 临时端口，仅限 VPC CIDR；双向显式 deny-all；不使用 `protocol = "-1"` 的 allow |
 | FR-DVP-017-03 | `allowed_ingress_cidrs` 变量校验拒绝 `0.0.0.0/0` |
-| FR-DVP-017-04 | `terraform/tests/network.tftest.hcl`（mock provider，CI）；`tests/test-network-localstack.sh`（隔离 LocalStack apply + EC2 API 回读，本地） |
+| FR-DVP-017-04 | `terraform/tests/network.tftest.hcl`（mock provider，CI）；`tests/test-network-localstack.sh`（隔离 LocalStack apply + EC2 API 回读，CI job `DVP / Terraform LocalStack Network`） |
 | FR-DVP-017-05 | `terraform/examples/azure-nsg/`：NSG + ASG 等价模块，CI `init` + `validate` |
 | FR-DVP-017-06 | 文档 `docs/guides/NETWORK-SECURITY.md`（AWS ↔ Azure 对照） |
 
@@ -319,8 +319,8 @@
 - [x] 测试先失败（资源不存在），实现后 `terraform test` 9/9
 - [x] Trivy IaC 无 HIGH / CRITICAL（第一版 NACL 用 `protocol = "-1"`，被 `AWS-0102` 拦截后改为按端口放行）
 - [x] Azure 示例 CI validate 通过
-- [ ] LocalStack apply + 回读通过
-- [ ] PR CI 全绿
+- [x] LocalStack apply + 回读 15/15（CI；db 层确认无出站规则 —— 默认 allow-all 已被移除）
+- [x] Terraform CI 全绿
 
 **不在范围内：** 真实 AWS / Azure apply、WAF、VPN、VPC Flow Logs。
 
