@@ -105,12 +105,29 @@ jobs:
           tf-vars: 'devops-platform-demo/terraform/environments/production.tfvars'
 
   # ---------------------------------------------------------------------------
+  # Job 3b: LocalStack network apply —— network.tf 真实 apply + EC2 API 回读（REQ-DVP-017）
+  # ---------------------------------------------------------------------------
+  localstack-network:
+    name: DVP / Terraform LocalStack Network
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: devops-platform-demo
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Apply network.tf to isolated LocalStack and verify rules
+        run: bash tests/test-network-localstack.sh
+
+  # ---------------------------------------------------------------------------
   # Job 4: Terraform Gate —— 汇总闸口（Branch Protection Required Check）
   # ---------------------------------------------------------------------------
   tf-gate:
     name: DVP / Terraform Gate
     runs-on: ubuntu-latest
-    needs: [fmt, validate, security]
+    needs: [fmt, validate, security, localstack-network]
     if: always()
     timeout-minutes: 2
     defaults:
@@ -124,11 +141,13 @@ jobs:
           echo "Fmt:      ${{ needs.fmt.result }}"
           echo "Validate: ${{ needs.validate.result }}"
           echo "Security: ${{ needs.security.result }}"
+          echo "LocalStack network: ${{ needs.localstack-network.result }}"
 
           for result in \
             "${{ needs.fmt.result }}" \
             "${{ needs.validate.result }}" \
-            "${{ needs.security.result }}"; do
+            "${{ needs.security.result }}" \
+            "${{ needs.localstack-network.result }}"; do
             if [ "$result" != "success" ]; then
               echo "::error::Terraform gate failed — one or more checks did not succeed."
               exit 1
