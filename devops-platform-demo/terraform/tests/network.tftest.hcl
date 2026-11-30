@@ -74,20 +74,39 @@ run "no_security_group_rule_is_open_to_the_internet" {
   }
 }
 
-run "private_subnet_nacl_allows_only_vpc_and_denies_the_rest" {
+run "private_subnet_nacl_allows_only_needed_ports_from_vpc" {
   command = apply
 
   assert {
     condition = alltrue([
-      for r in [aws_network_acl_rule.private_in_vpc, aws_network_acl_rule.private_out_vpc] :
-      r.rule_action == "allow" && r.cidr_block == aws_vpc.main.cidr_block
+      for r in [aws_network_acl_rule.private_in_app, aws_network_acl_rule.private_in_ephemeral, aws_network_acl_rule.private_out_ephemeral] :
+      r.rule_action == "allow" && r.protocol == "tcp" && r.cidr_block == aws_vpc.main.cidr_block
     ])
-    error_message = "private NACL allow rules must target the VPC CIDR only"
+    error_message = "private NACL allow rules must be tcp from/to the VPC CIDR only (no protocol -1 / all ports)"
+  }
+  assert {
+    condition = (
+      aws_network_acl_rule.private_in_app.from_port == 8080 && aws_network_acl_rule.private_in_app.to_port == 8080 &&
+      aws_network_acl_rule.private_in_app.egress == false
+    )
+    error_message = "inbound app rule must be tcp/8080"
   }
   assert {
     condition = alltrue([
+      for r in [aws_network_acl_rule.private_in_ephemeral, aws_network_acl_rule.private_out_ephemeral] :
+      r.from_port == 1024 && r.to_port == 65535
+    ]) && aws_network_acl_rule.private_out_ephemeral.egress == true
+    error_message = "stateless NACL needs ephemeral 1024-65535 for return traffic in both directions"
+  }
+}
+
+run "private_subnet_nacl_denies_everything_else" {
+  command = apply
+
+  assert {
+    condition = alltrue([
       for r in [aws_network_acl_rule.private_in_deny_all, aws_network_acl_rule.private_out_deny_all] :
-      r.rule_action == "deny" && r.cidr_block == "0.0.0.0/0" && r.rule_number > aws_network_acl_rule.private_in_vpc.rule_number
+      r.rule_action == "deny" && r.cidr_block == "0.0.0.0/0" && r.rule_number > aws_network_acl_rule.private_in_ephemeral.rule_number
     ])
     error_message = "private NACL must end with an explicit deny-all evaluated after the allow rules"
   }
