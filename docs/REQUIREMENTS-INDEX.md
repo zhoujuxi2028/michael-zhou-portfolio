@@ -21,7 +21,7 @@
 | `DVP` | devops-platform-demo | 17 |
 | `ADAS` | adas-log-toolchain-lab | 2 |
 | `DRV` | （规划中） | 0 |
-| **合计** | | **36** |
+| **合计** | | **37** |
 
 ---
 

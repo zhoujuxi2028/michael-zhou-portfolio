@@ -94,6 +94,11 @@ n_rows=$(grep -cE '^\| `REQ-DVP-[0-9]+`' "$INDEX")
 # shellcheck disable=SC2016
 n_stat=$(grep -E '^\| `DVP` ' "$INDEX" | awk -F'|' '{ gsub(/ /, "", $4); print $4 }')
 check "index DVP count matches rows" "$n_rows" "$n_stat"
+# total row = sum of per-project counts (stats table rows between header and **合计**)
+# shellcheck disable=SC2016
+n_sum=$(awk -F'|' '/^\| `[A-Z]+` /{ gsub(/ /, "", $4); s += $4 } END { print s }' "$INDEX")
+n_total=$(grep -E '^\| \*\*合计\*\*' "$INDEX" | grep -oE '[0-9]+')
+check "index total equals sum of project counts" "$n_sum" "$n_total"
 
 # --- no employer-specific content in the public repo ---
 # pattern is base64-encoded so the employer name never appears in plain text
