@@ -127,6 +127,7 @@ check "NACL out 100 allow tcp ephemeral to VPC" "yes" "$(has 'out 100 allow 6 10
 check "NACL in 32766 deny all" "yes" "$(has 'in 32766 deny -1 0.0.0.0/0 *-*')"
 check "NACL out 32766 deny all" "yes" "$(has 'out 32766 deny -1 0.0.0.0/0 *-*')"
 check "NACL has no allow rule with protocol -1" "0" "$(grep -cE ' allow -1 ' <<<"$entries" || true)"
+[ "$failed" -eq 0 ] || while IFS= read -r e; do echo "  nacl entry: $e"; done <<<"$entries"
 
 echo "---"
 echo "passed=$passed failed=$failed"
