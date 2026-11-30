@@ -71,6 +71,12 @@ jobs:
       - name: Terraform test (mock provider)
         run: terraform test
 
+      # REQ-DVP-017：Azure NSG 等价示例（独立 root，无需订阅，仅 init + validate）
+      - name: Azure NSG example validate
+        run: |
+          terraform -chdir=examples/azure-nsg init -backend=false -input=false
+          terraform -chdir=examples/azure-nsg validate
+
   # ---------------------------------------------------------------------------
   # Job 3: Security —— Trivy 扫描 Terraform IaC 配置（HIGH/CRITICAL 失败）
   # ---------------------------------------------------------------------------
