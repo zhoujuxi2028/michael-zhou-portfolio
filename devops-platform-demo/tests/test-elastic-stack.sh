@@ -26,7 +26,7 @@ project="es-test-$$"
 logs=$(mktemp -d)
 cp "$FIXTURE" "$logs/"
 chmod -R a+rX "$logs"
-export LOG_DIR="$logs" ES_PORT=0
+export LOG_DIR="$logs" ES_PORT="" # empty -> random host port, avoids clashing with a local 9200
 dc() { docker compose -p "$project" -f "$COMPOSE" "$@"; }
 cleanup() { dc down -v --remove-orphans >/dev/null 2>&1 || true; rm -rf "$logs"; }
 trap cleanup EXIT

@@ -1,0 +1,39 @@
+# REQ-DVP-016 — ship newman ndjson logs (one request per line) to Elasticsearch.
+# Default output: data stream filebeat-<version>, managed by the built-in "filebeat" ILM policy.
+
+filebeat.inputs:
+  - type: filestream
+    id: newman
+    paths:
+      - /logs/*.ndjson
+    parsers:
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+    fields:
+      service: newman
+      env: demo
+    fields_under_root: true
+
+# Explicit mappings for the fields we query, so range / aggregations work on numbers.
+setup.template.overwrite: true
+setup.template.append_fields:
+  - name: response.status
+    type: integer
+  - name: response.time_ms
+    type: long
+  - name: assertions.failed
+    type: integer
+  - name: service
+    type: keyword
+
+processors:
+  - drop_fields:
+      fields: ["agent.ephemeral_id", "ecs.version"]
+      ignore_missing: true
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+
+logging.level: warning
