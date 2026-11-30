@@ -30,6 +30,12 @@ terraform -chdir=terraform test               # 需 Terraform >= 1.7（本机 1.
 bash tests/test-network-localstack.sh         # 需 docker；隔离 LocalStack apply + EC2 API 回读（CI 中也运行）
 ```
 
+## Elastic 演示（REQ-DVP-016）
+```bash
+bash tests/test-elastic-stack.sh                                   # 需 docker；约 1–2 分钟（CI 中也运行）
+docker compose -f docker-compose.elastic.yml --profile ui up -d    # 可选 Kibana；勿与 k3d 监控栈同时跑
+```
+
 ## DB 备份（REQ-DVP-009）
 ```bash
 bash tests/test-backup-retention.sh       # 无需集群

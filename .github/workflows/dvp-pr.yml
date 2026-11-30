@@ -357,6 +357,41 @@ jobs:
   # Job 6: E2E —— Cypress 端到端测试（仅相关路径变更时执行，否则直接通过）
   # job 始终运行：pr-gate 要求 success，job 级 if 跳过会得到 skipped
   # ---------------------------------------------------------------------------
+  # REQ-DVP-016：Elasticsearch + Filebeat 最小演示（仅相关文件变化时运行；ES 启动约 1 分钟）
+  elastic-demo:
+    name: DVP / Elastic Demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect Elastic-relevant changes
+        id: changes
+        shell: bash
+        working-directory: .
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          CHANGED=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          if grep -qE '^devops-platform-demo/(elastic/|docker-compose\.elastic\.yml$|tests/test-elastic-stack\.sh$)|^\.github/workflows/dvp-pr\.yml$' <<< "$CHANGED"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No Elastic-relevant changes — skipping."
+          fi
+
+      - name: Run Elasticsearch + Filebeat stack test
+        if: steps.changes.outputs.run == 'true'
+        run: bash tests/test-elastic-stack.sh
+
   e2e:
     name: DVP / E2E (Cypress)
     runs-on: ubuntu-latest
@@ -433,7 +468,7 @@ jobs:
   pr-gate:
     name: DVP / PR Gate
     runs-on: ubuntu-latest
-    needs: [lint, unit-tests, build, security-scan, policy-check, quality-gate, e2e]
+    needs: [lint, unit-tests, build, security-scan, policy-check, quality-gate, e2e, elastic-demo]
     if: always()
     timeout-minutes: 2
     # 覆盖 workflow 级 defaults.run.working-directory（=devops-platform-demo），
@@ -454,6 +489,7 @@ jobs:
           echo "Policy check:  ${{ needs.policy-check.result }}"
           echo "Quality gate:  ${{ needs.quality-gate.result }}"
           echo "E2E:           ${{ needs.e2e.result }}"
+          echo "Elastic demo:  ${{ needs.elastic-demo.result }}"
 
           for result in \
             "${{ needs.lint.result }}" \
@@ -462,7 +498,8 @@ jobs:
             "${{ needs.security-scan.result }}" \
             "${{ needs.policy-check.result }}" \
             "${{ needs.quality-gate.result }}" \
-            "${{ needs.e2e.result }}"; do
+            "${{ needs.e2e.result }}" \
+            "${{ needs.elastic-demo.result }}"; do
             if [ "$result" != "success" ]; then
               echo "::error::PR gate failed — one or more checks did not succeed."
               exit 1
