@@ -121,11 +121,12 @@ for e in sorted(acls[0]["Entries"] if acls else [], key=lambda e: (e["Egress"], 
     print("%s %s %s %s %s %s-%s" % ("out" if e["Egress"] else "in", e["RuleNumber"], e["RuleAction"], e["Protocol"], e["CidrBlock"], pr.get("From", "*"), pr.get("To", "*")))
 ' <<<"$nacl")
 has() { grep -qxF "$1" <<<"$entries" && echo yes || echo no; }
+# protocol -1 has no port range on AWS; LocalStack reports 0-0
 check "NACL in 100 allow tcp 8080 from VPC" "yes" "$(has 'in 100 allow 6 10.20.0.0/16 8080-8080')"
 check "NACL in 110 allow tcp ephemeral from VPC" "yes" "$(has 'in 110 allow 6 10.20.0.0/16 1024-65535')"
 check "NACL out 100 allow tcp ephemeral to VPC" "yes" "$(has 'out 100 allow 6 10.20.0.0/16 1024-65535')"
-check "NACL in 32766 deny all" "yes" "$(has 'in 32766 deny -1 0.0.0.0/0 *-*')"
-check "NACL out 32766 deny all" "yes" "$(has 'out 32766 deny -1 0.0.0.0/0 *-*')"
+check "NACL in 32766 deny all" "yes" "$(grep -qxE 'in 32766 deny -1 0\.0\.0\.0/0 (\*-\*|0-0)' <<<"$entries" && echo yes || echo no)"
+check "NACL out 32766 deny all" "yes" "$(grep -qxE 'out 32766 deny -1 0\.0\.0\.0/0 (\*-\*|0-0)' <<<"$entries" && echo yes || echo no)"
 check "NACL has no allow rule with protocol -1" "0" "$(grep -cE ' allow -1 ' <<<"$entries" || true)"
 [ "$failed" -eq 0 ] || while IFS= read -r e; do echo "  nacl entry: $e"; done <<<"$entries"
 
