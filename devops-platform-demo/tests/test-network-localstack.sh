@@ -35,11 +35,22 @@ tf() {
     -e HOME=/tmp -e TF_DATA_DIR=/data/.tf -e TF_PLUGIN_CACHE_DIR=/cache -e TF_IN_AUTOMATION=1 \
     -e HTTPS_PROXY= -e https_proxy= -e HTTP_PROXY= -e http_proxy= \
     -e AWS_ACCESS_KEY_ID=test -e AWS_SECRET_ACCESS_KEY=test -e AWS_DEFAULT_REGION=us-east-1 \
-    -v "$ROOT/terraform:/w:ro" -v "$data:/data" -v "$TF_PLUGIN_CACHE:/cache" -w /w \
+    -v "$data/src:/w" -v "$data:/data" -v "$TF_PLUGIN_CACHE:/cache" -w /w \
     "$TF_IMAGE" "$@"
 }
 aws() { docker exec "$id-ls" awslocal ec2 "$@" --output json; }
 py() { docker exec -i "$id-ls" python3 -c "$1"; }
+
+# Work on a copy with a local-backend override so the repo's S3 backend is untouched.
+mkdir -p "$data/src"
+(cd "$ROOT/terraform" && tar --exclude=.terraform --exclude='*.tfstate*' -cf - .) | tar -xf - -C "$data/src"
+cat >"$data/src/backend_override.tf" <<'TF'
+terraform {
+  backend "local" {
+    path = "/data/net.tfstate"
+  }
+}
+TF
 
 docker network create "$id" >/dev/null
 docker run -d --name "$id-ls" --network "$id" --network-alias localstack -e SERVICES=ec2 "$LS_IMAGE" >/dev/null
@@ -66,9 +77,9 @@ for r in aws_vpc.main aws_subnet.public aws_subnet.private \
   targets+=("-target=$r")
 done
 
-tf init -backend=false -input=false -no-color >"$data/init.log" 2>&1 || { tail -20 "$data/init.log"; exit 1; }
+tf init -input=false -no-color >"$data/init.log" 2>&1 || { tail -20 "$data/init.log"; exit 1; }
 apply_ok=no
-if tf apply -auto-approve -input=false -no-color -state=/data/net.tfstate \
+if tf apply -auto-approve -input=false -no-color \
   -var-file=environments/dev.tfvars -var=localstack_endpoint=http://localstack:4566 \
   "${targets[@]}" >"$data/apply.log" 2>&1; then
   apply_ok=yes
