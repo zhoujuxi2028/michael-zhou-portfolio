@@ -61,8 +61,8 @@ want_errors=$(python3 -c "import json,sys; print(sum(json.loads(l)['response']['
 check "range query: status >= 400" "$want_errors" \
   "$(q '{"track_total_hits":true,"query":{"range":{"response.status":{"gte":400}}}}' | jq_py 'd["hits"]["total"]["value"]')"
 
-check "term query on added field service=newman" "$want" \
-  "$(q '{"track_total_hits":true,"query":{"term":{"service":"newman"}}}' | jq_py 'd["hits"]["total"]["value"]')"
+check "term query on added field app=newman" "$want" \
+  "$(q '{"track_total_hits":true,"query":{"term":{"app":"newman"}}}' | jq_py 'd["hits"]["total"]["value"]')"
 
 want_max=$(python3 -c "import json,sys; print(max(json.loads(l)['response']['time_ms'] for l in open(sys.argv[1]) if l.strip()))" "$FIXTURE")
 check "max aggregation on response.time_ms" "$want_max" \

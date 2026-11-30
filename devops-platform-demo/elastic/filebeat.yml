@@ -11,8 +11,9 @@ filebeat.inputs:
           target: ""
           overwrite_keys: true
           add_error_key: true
+    # not "service": that is an ECS object field (service.name), a keyword there breaks the template
     fields:
-      service: newman
+      app: newman
       env: demo
     fields_under_root: true
 
@@ -25,7 +26,7 @@ setup.template.append_fields:
     type: long
   - name: assertions.failed
     type: integer
-  - name: service
+  - name: app
     type: keyword
 
 processors:
