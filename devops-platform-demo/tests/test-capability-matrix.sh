@@ -66,6 +66,11 @@ check "ALERT-RUNBOOK documents team routing" "yes" "$(has "$DVP/docs/guides/ALER
 for f in docs/guides/ALERT-RUNBOOK.md docs/CAPABILITY-MATRIX.md docs/fixes/BUG-LIST.md CLAUDE.md; do
   check "$f mentions simulated delivery test" "yes" "$(has "$DVP/$f" 'test-alertmanager-delivery\.sh')"
 done
+check "matrix has a network security capability row" "yes" "$(has "$MATRIX" '^\| \*\*网络安全 / 防火墙即代码\*\* \|')"
+check "matrix links NETWORK-SECURITY guide" "yes" "$(has "$MATRIX" '\(guides/NETWORK-SECURITY\.md\)')"
+check "known limits no longer says NetworkPolicy only" "no" "$(has "$MATRIX" '仅 K8s NetworkPolicy')"
+check "NETWORK-SECURITY guide maps AWS SG to Azure NSG" "yes" "$(has "$DVP/docs/guides/NETWORK-SECURITY.md" 'Application Security Group')"
+check "CLAUDE.md lists network LocalStack test" "yes" "$(has "$DVP/CLAUDE.md" 'test-network-localstack\.sh')"
 check "matrix known limits states real Slack delivery is unverified" "yes" "$(has "$MATRIX" '^\| Slack 投递 \|')"
 # shellcheck disable=SC2016 # literal backticks
 check "REQ-DVP-015 done in index" "yes" "$(has "$INDEX" '^\| `REQ-DVP-015` .*\| ✅ \|$')"
@@ -75,7 +80,7 @@ for kw in 'Kyverno' 'External Secrets' 'Dependabot' 'pg_dump'; do
 done
 
 # --- requirements registry ---
-for id in REQ-DVP-014 REQ-DVP-015; do
+for id in REQ-DVP-014 REQ-DVP-015 REQ-DVP-017; do
   check "index registers $id" "yes" "$(has "$INDEX" "^\| \`$id\`")"
   check "DVP REQUIREMENTS registers $id" "yes" "$(has "$REQS" "^\| \`$id\`")"
 done
