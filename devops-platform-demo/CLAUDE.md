@@ -24,6 +24,12 @@ bash tests/test-alertmanager-delivery.sh # 需 docker；真实 Alertmanager → 
 ./scripts/verify-secret-rotation.sh      # 需 ExternalSecret Ready
 ```
 
+## Elastic 演示（REQ-DVP-016）
+```bash
+bash tests/test-elastic-stack.sh                                   # 需 docker；约 1–2 分钟（CI 中也运行）
+docker compose -f docker-compose.elastic.yml --profile ui up -d    # 可选 Kibana；勿与 k3d 监控栈同时跑
+```
+
 ## DB 备份（REQ-DVP-009）
 ```bash
 bash tests/test-backup-retention.sh       # 无需集群

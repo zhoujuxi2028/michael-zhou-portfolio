@@ -51,6 +51,7 @@
 | `REQ-DVP-013` | `qa-newman` 镜像自维护（上游停更 + alpine 3.18 / Node 16 EOL） | NFR | P2 | 100% | — | ✅ Done（PR #99） |
 | `REQ-DVP-014` | DevOps 能力矩阵 + README 同步 | DOC | P1 | 100% | 001–013 | ✅ Done（PR #110） |
 | `REQ-DVP-015` | Alertmanager 按 `team` 路由（Bug #5，#112） | FR | P2 | 100% | 002, 006 | ✅ Done（PR #113 + 模拟投递） |
+| `REQ-DVP-016` | Elastic 最小演示（ES + Filebeat，compose） | DEMO | P3 | 100% | 008 | ✅ Done |
 
 **整体风险：** k3d 同时运行 Prometheus 栈 + Loki + ArgoCD + Kyverno + Postgres（+ Elastic）约 8–12 GB，超出 OrbStack 8 GB 上限 → 按 REQ 分开演示、不用的组件缩到 0；必要时调高 `memory_mib`（宿主机仅剩 ~4 GB）或改用 Azure VM。
 
@@ -300,3 +301,26 @@
 **决策：** 方案 A——共用一个全局 webhook，各 receiver 用不同 `channel`（Slack App webhook 会忽略 `channel`，生产需每个 team 一个 webhook，不在范围内）。真实 Slack 投递不在范围内（用模拟接收端验证投递）。
 
 **计划：** [2026-11-29-dvp-015-team-routing.md](../../../docs/superpowers/plans/2026-11-29-dvp-015-team-routing.md)
+
+### REQ-DVP-016 — Elastic 最小演示
+
+**User Story:** As an engineer evaluating log platforms, I want a running Elastic stack with tested queries, so that the Loki vs Elastic comparison is backed by a working setup, not only documentation.
+
+**背景：** 承接 REQ-DVP-008 的 FR-DVP-008-02（当时决定不做）。
+
+| ID | 描述 |
+|----|------|
+| FR-DVP-016-01 | `docker-compose.elastic.yml`：ES 8.19.26 单节点（堆 512 MB / 上限 1 GB）+ Filebeat；Kibana 用 `--profile ui` 可选启动 |
+| FR-DVP-016-02 | `elastic/filebeat.yml`：filestream + ndjson 解析，附加字段 `app` / `env`，显式数值映射 |
+| FR-DVP-016-03 | `elastic/fixtures/newman-sample.ndjson`：固定样本 14 行（4 行错误） |
+| FR-DVP-016-04 | `tests/test-elastic-stack.sh`：健康、入库数、range / term 查询、max / terms 聚合、ILM 绑定；CI job `DVP / Elastic Demo`（按路径触发） |
+| FR-DVP-016-05 | 文档：`ELASTIC-DEMO.md`；`LOGGING-LOKI-VS-ELASTIC.md` 新增 §4b 实测（资源 / 存储仍未实测） |
+
+**验收标准：**
+- [x] 测试先失败（compose 文件不存在）
+- [x] CI 7/7（第一次失败：自定义字段 `service` 与 ECS 对象字段冲突 → 改名 `app`）
+- [x] 文档契约测试通过
+
+**不在范围内：** ES 集群化、security / TLS、Elastic Agent / Fleet、进 k3d、资源与存储的可比实测。
+
+**计划：** [2026-11-30-dvp-016-elastic-demo.md](../../../docs/superpowers/plans/2026-11-30-dvp-016-elastic-demo.md)
