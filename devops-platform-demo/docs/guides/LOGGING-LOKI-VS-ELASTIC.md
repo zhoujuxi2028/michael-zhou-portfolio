@@ -7,7 +7,7 @@
 | 实测 | 本项目 k3d `portfolio-dev` 测得（2026-11-28） |
 | 配置 | 仓库文件中的值（给出路径） |
 | 官方 | 官方文档链接（访问 2026-11-28） |
-| 未实测（可选部署未执行） | Elastic 未部署，无实测值 |
+| 未实测（可选部署未执行） | Elastic 未在 k3d 中部署，无可比实测值（compose 最小演示的查询实测见 §4b） |
 
 ## §0 速览
 
@@ -83,14 +83,28 @@ LogQL 计数写法：`sum(count_over_time(<query>[24h]))`；Loki 返回 `execTim
 
 | # | 需求 | LogQL | Loki 命中 / execTime | KQL（或 ES\|QL） | Elastic 命中 | 差异说明 |
 |---|------|-------|----------------------|------------------|-------------|----------|
-| Q1 | newman 全部日志 | `{namespace="qa-portfolio", container="newman"}` | 265 / 0.446s | `kubernetes.namespace: "qa-portfolio" and kubernetes.container.name: "newman"` | 未实测（可选部署未执行） | 字段名按 Filebeat `add_kubernetes_metadata` 官方字段 |
-| Q2 | newman 错误行 | `{namespace="qa-portfolio", container="newman"} \|~ "AssertionError\|FAILED\|Error:"` | 14 / 0.409s | `kubernetes.namespace: "qa-portfolio" and kubernetes.container.name: "newman" and message: ("AssertionError" or "FAILED" or "Error:")` | 未实测（可选部署未执行） | LogQL 正则区分大小写；KQL 分词后不区分大小写 |
-| Q3 | 每 5 分钟错误数（按 pod） | `sum by (pod) (count_over_time({...} \|~ "..." [5m]))` | 14 / 0.017s | ES\|QL：`FROM filebeat-* \| WHERE kubernetes.container.name == "newman" AND message RLIKE ".*(AssertionError\|FAILED\|Error:).*" \| STATS c = COUNT(*) BY b = BUCKET(@timestamp, 5 minutes), kubernetes.pod.name` | 未实测（可选部署未执行） | LogQL 内置指标化；Kibana 需 Lens / ES\|QL |
-| Q4 | 全命名空间搜 `timeout` | `{namespace=~".+"} \|= "timeout"` | 4 / 0.615s | `message: "timeout"` | 未实测（可选部署未执行） | Loki 需扫全部 stream 的 chunk；ES 走倒排索引 |
-| Q5 | 慢请求 > 500ms | `{namespace="qa-portfolio", container="newman"} \| regexp \`(?P<ms>[0-9]+)ms\` \| ms > 500` | 50 / 0.613s | ES\|QL：`FROM filebeat-* \| WHERE kubernetes.container.name == "newman" \| GROK message "%{NUMBER:ms:int}ms" \| WHERE ms > 500 \| STATS c = COUNT(*)` | 未实测（可选部署未执行） | Loki 查询时解析（schema-on-read）；ES 推荐写入时解析 |
-| ALL | 全部命名空间日志行数 | `sum(count_over_time({namespace=~".+"}[24h]))` | 265 / 0.521s | `FROM filebeat-* \| STATS c = COUNT(*)` | 未实测（可选部署未执行） | — |
+| Q1 | newman 全部日志 | `{namespace="qa-portfolio", container="newman"}` | 265 / 0.446s | `kubernetes.namespace: "qa-portfolio" and kubernetes.container.name: "newman"` | 未在同一数据集实测，见 §4b | 字段名按 Filebeat `add_kubernetes_metadata` 官方字段 |
+| Q2 | newman 错误行 | `{namespace="qa-portfolio", container="newman"} \|~ "AssertionError\|FAILED\|Error:"` | 14 / 0.409s | `kubernetes.namespace: "qa-portfolio" and kubernetes.container.name: "newman" and message: ("AssertionError" or "FAILED" or "Error:")` | 未在同一数据集实测，见 §4b | LogQL 正则区分大小写；KQL 分词后不区分大小写 |
+| Q3 | 每 5 分钟错误数（按 pod） | `sum by (pod) (count_over_time({...} \|~ "..." [5m]))` | 14 / 0.017s | ES\|QL：`FROM filebeat-* \| WHERE kubernetes.container.name == "newman" AND message RLIKE ".*(AssertionError\|FAILED\|Error:).*" \| STATS c = COUNT(*) BY b = BUCKET(@timestamp, 5 minutes), kubernetes.pod.name` | 未在同一数据集实测，见 §4b | LogQL 内置指标化；Kibana 需 Lens / ES\|QL |
+| Q4 | 全命名空间搜 `timeout` | `{namespace=~".+"} \|= "timeout"` | 4 / 0.615s | `message: "timeout"` | 未在同一数据集实测，见 §4b | Loki 需扫全部 stream 的 chunk；ES 走倒排索引 |
+| Q5 | 慢请求 > 500ms | `{namespace="qa-portfolio", container="newman"} \| regexp \`(?P<ms>[0-9]+)ms\` \| ms > 500` | 50 / 0.613s | ES\|QL：`FROM filebeat-* \| WHERE kubernetes.container.name == "newman" \| GROK message "%{NUMBER:ms:int}ms" \| WHERE ms > 500 \| STATS c = COUNT(*)` | 未在同一数据集实测，见 §4b | Loki 查询时解析（schema-on-read）；ES 推荐写入时解析 |
+| ALL | 全部命名空间日志行数 | `sum(count_over_time({namespace=~".+"}[24h]))` | 265 / 0.521s | `FROM filebeat-* \| STATS c = COUNT(*)` | 未在同一数据集实测，见 §4b | — |
 
-> KQL / ES\|QL 未在本项目执行，语法依据官方文档。
+> 上表 KQL / ES\|QL 未在 k3d 数据集上执行，语法依据官方文档。
+
+### §4b Elastic 实测（REQ-DVP-016）
+
+数据集与上表**不同**：`elastic/fixtures/newman-sample.ndjson`（14 行，每行一个请求；ndjson 在 Filebeat 侧写入时解析）。由 `tests/test-elastic-stack.sh` 在 CI（`DVP / Elastic Demo`）中执行，详见 [ELASTIC-DEMO](ELASTIC-DEMO.md)。资源与存储（§3、§6）仍未实测：compose 最小演示与 k3d 部署不可比。
+
+| 需求 | Query DSL | 结果 |
+|------|-----------|------|
+| 全部 newman 日志 | `term app: newman` | 14 |
+| 错误请求 | `range response.status >= 400` | 4 |
+| 最慢请求 | `max response.time_ms` | 2980 ms |
+| 按状态码分布 | `terms response.status` | 含 404 桶 |
+| 生命周期 | `GET _data_stream/filebeat-*` | ILM 策略 `filebeat` |
+
+> 对比要点：同样的"慢请求"需求，Loki 要在查询时用 `regexp` 解析（Q5），ES 在写入时就有数值字段 `response.time_ms`，可以直接 range / 聚合。
 
 ## §5 运维
 

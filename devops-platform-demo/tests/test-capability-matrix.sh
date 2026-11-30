@@ -66,6 +66,11 @@ check "ALERT-RUNBOOK documents team routing" "yes" "$(has "$DVP/docs/guides/ALER
 for f in docs/guides/ALERT-RUNBOOK.md docs/CAPABILITY-MATRIX.md docs/fixes/BUG-LIST.md CLAUDE.md; do
   check "$f mentions simulated delivery test" "yes" "$(has "$DVP/$f" 'test-alertmanager-delivery\.sh')"
 done
+check "matrix logging row cites the Elastic demo" "yes" "$(has "$MATRIX" '\(guides/ELASTIC-DEMO\.md\)')"
+check "ELASTIC-DEMO guide documents the stack test" "yes" "$(has "$DVP/docs/guides/ELASTIC-DEMO.md" 'test-elastic-stack\.sh')"
+check "Loki vs Elastic doc has measured Elastic section" "yes" "$(has "$DVP/docs/guides/LOGGING-LOKI-VS-ELASTIC.md" '^### §4b Elastic 实测')"
+check "Loki vs Elastic §4 rows point to §4b" "6" "$(grep -c '未在同一数据集实测，见 §4b' "$DVP/docs/guides/LOGGING-LOKI-VS-ELASTIC.md" || true)"
+check "CLAUDE.md lists Elastic stack test" "yes" "$(has "$DVP/CLAUDE.md" 'test-elastic-stack\.sh')"
 check "matrix known limits states real Slack delivery is unverified" "yes" "$(has "$MATRIX" '^\| Slack 投递 \|')"
 # shellcheck disable=SC2016 # literal backticks
 check "REQ-DVP-015 done in index" "yes" "$(has "$INDEX" '^\| `REQ-DVP-015` .*\| ✅ \|$')"
@@ -75,7 +80,7 @@ for kw in 'Kyverno' 'External Secrets' 'Dependabot' 'pg_dump'; do
 done
 
 # --- requirements registry ---
-for id in REQ-DVP-014 REQ-DVP-015; do
+for id in REQ-DVP-014 REQ-DVP-015 REQ-DVP-016; do
   check "index registers $id" "yes" "$(has "$INDEX" "^\| \`$id\`")"
   check "DVP REQUIREMENTS registers $id" "yes" "$(has "$REQS" "^\| \`$id\`")"
 done

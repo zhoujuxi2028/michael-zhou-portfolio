@@ -25,7 +25,7 @@ Local demo → k3d / Kubernetes + ArgoCD configuration + Prometheus / Grafana
 | **GitOps configuration** | ArgoCD | Application manifests for auto-sync and manual-sync examples |
 | **Security checks** | Trivy + npm audit | PR dependency and filesystem checks; separate Terraform validation workflow |
 | **Observability configuration** | Prometheus + Grafana | Metrics scripts, alert rules, and dashboard JSON files |
-| **Logging** | Loki + Grafana Alloy | Pipeline log aggregation; Loki vs Elastic trade-off analysis |
+| **Logging** | Loki + Grafana Alloy · Elasticsearch + Filebeat | Pipeline log aggregation; minimal Elastic stack with tested queries; Loki vs Elastic trade-off analysis |
 | **Secrets & access control** | LocalStack Secrets Manager + External Secrets + K8s RBAC | No credentials in Git; least-privilege ServiceAccounts; rotation check |
 | **Policy as code** | Kyverno | 4 Enforce + 1 Audit admission policies; CI `kyverno test` gate |
 | **Patch management** | Dependabot | Grouped dependency updates; time-boxed risk acceptance in `.trivyignore` |
@@ -516,6 +516,7 @@ flowchart TD
 | [CI-CD-GUIDE.md](docs/guides/CI-CD-GUIDE.md) | CI/CD 管道搭建与集成 |
 | [TROUBLESHOOTING.md](docs/guides/TROUBLESHOOTING.md) | 故障排查手册 |
 | [SECRETS-RBAC.md](docs/guides/SECRETS-RBAC.md) | Secrets Manager + External Secrets + RBAC（REQ-DVP-006） |
+| [ELASTIC-DEMO.md](docs/guides/ELASTIC-DEMO.md) | Elasticsearch + Filebeat 最小演示与查询（REQ-DVP-016） |
 | [LOGGING-LOKI-VS-ELASTIC.md](docs/guides/LOGGING-LOKI-VS-ELASTIC.md) | Loki vs Elastic 日志栈对比（REQ-DVP-008） |
 | [DB-BACKUP.md](docs/guides/DB-BACKUP.md) | PostgreSQL 备份 / 恢复演练 / 告警（REQ-DVP-009） |
 | [POLICY-AS-CODE.md](docs/guides/POLICY-AS-CODE.md) | Kyverno 策略即代码（REQ-DVP-010） |
