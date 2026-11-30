@@ -172,3 +172,23 @@ output "db_backup_s3_secret_name" {
   description = "Secrets Manager name for DB backup S3 credentials (ESO remote key)"
   value       = aws_secretsmanager_secret.db_backup_s3.name
 }
+
+# Network segmentation（REQ-DVP-017）
+output "vpc_id" {
+  description = "VPC ID"
+  value       = aws_vpc.main.id
+}
+
+output "security_group_ids" {
+  description = "Security group IDs per tier"
+  value = {
+    web = aws_security_group.web.id
+    app = aws_security_group.app.id
+    db  = aws_security_group.db.id
+  }
+}
+
+output "private_network_acl_id" {
+  description = "Private subnet NACL ID"
+  value       = aws_network_acl.private.id
+}

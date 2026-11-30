@@ -30,6 +30,7 @@ Local demo → k3d / Kubernetes + ArgoCD configuration + Prometheus / Grafana
 | **Policy as code** | Kyverno | 4 Enforce + 1 Audit admission policies; CI `kyverno test` gate |
 | **Patch management** | Dependabot | Grouped dependency updates; time-boxed risk acceptance in `.trivyignore` |
 | **Data pipeline** | PostgreSQL `pg_dump` → S3 | Scheduled backup, retention, restore drill, BackupFailed / BackupStale alerts |
+| **Network security** | Terraform SG + NACL (+ Azure NSG) | Three-tier segmentation, least-privilege rules, explicit deny; applied on LocalStack |
 | **Dev environment** | Dev Container | Pinned toolchain with drift detection |
 | **Incident / RCA** | Postmortem template | Real-incident postmortem, bug list with regression results |
 
@@ -519,6 +520,7 @@ flowchart TD
 | [ELASTIC-DEMO.md](docs/guides/ELASTIC-DEMO.md) | Elasticsearch + Filebeat 最小演示与查询（REQ-DVP-016） |
 | [LOGGING-LOKI-VS-ELASTIC.md](docs/guides/LOGGING-LOKI-VS-ELASTIC.md) | Loki vs Elastic 日志栈对比（REQ-DVP-008） |
 | [DB-BACKUP.md](docs/guides/DB-BACKUP.md) | PostgreSQL 备份 / 恢复演练 / 告警（REQ-DVP-009） |
+| [NETWORK-SECURITY.md](docs/guides/NETWORK-SECURITY.md) | 网络分段 / 防火墙即代码，AWS ↔ Azure 对照（REQ-DVP-017） |
 | [POLICY-AS-CODE.md](docs/guides/POLICY-AS-CODE.md) | Kyverno 策略即代码（REQ-DVP-010） |
 | [PATCH-POLICY.md](docs/guides/PATCH-POLICY.md) | Dependabot 与补丁策略（REQ-DVP-007） |
 | Azure vs GitHub Actions | 跨平台 CI/CD 对比 FAQ |

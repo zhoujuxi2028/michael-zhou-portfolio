@@ -18,7 +18,7 @@
 | `CA` | claude-api-journey | 0 |
 | `AND` | android-app | 1 |
 | `ANDT` | android-testing-demo | 2 |
-| `DVP` | devops-platform-demo | 16 |
+| `DVP` | devops-platform-demo | 17 |
 | `ADAS` | adas-log-toolchain-lab | 2 |
 | `DRV` | （规划中） | 0 |
 | **合计** | | **36** |
@@ -108,6 +108,7 @@
 | `REQ-DVP-014` | DevOps 能力矩阵（能力→证据映射）+ README 同步（#110） | ✅ |
 | `REQ-DVP-015` | Alertmanager 按 `team` 路由（qa / infra / platform / security，#113） | ✅ |
 | `REQ-DVP-016` | Elastic 最小演示：Elasticsearch + Filebeat（compose）+ 查询测试 | ✅ |
+| `REQ-DVP-017` | 网络安全 / 防火墙即代码：SG + NACL（LocalStack）+ Azure NSG 等价 | ✅ |
 
 ---
 

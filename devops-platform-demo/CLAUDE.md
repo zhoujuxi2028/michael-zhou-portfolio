@@ -24,6 +24,12 @@ bash tests/test-alertmanager-delivery.sh # 需 docker；真实 Alertmanager → 
 ./scripts/verify-secret-rotation.sh      # 需 ExternalSecret Ready
 ```
 
+## 网络安全（REQ-DVP-017）
+```bash
+terraform -chdir=terraform test               # 需 Terraform >= 1.7（本机 1.5.7 → Dev Container / CI）
+bash tests/test-network-localstack.sh         # 需 docker；隔离 LocalStack apply + EC2 API 回读（CI 中也运行）
+```
+
 ## Elastic 演示（REQ-DVP-016）
 ```bash
 bash tests/test-elastic-stack.sh                                   # 需 docker；约 1–2 分钟（CI 中也运行）

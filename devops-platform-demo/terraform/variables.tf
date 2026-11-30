@@ -198,3 +198,29 @@ variable "skip_aws_provider_checks" {
   type        = bool
   default     = false
 }
+
+# ==============================================================================
+# Network segmentation（REQ-DVP-017）
+# ==============================================================================
+
+variable "vpc_cidr" {
+  description = "VPC CIDR; public / private subnets are carved as /24s"
+  type        = string
+  default     = "10.20.0.0/16"
+
+  validation {
+    condition     = can(cidrhost(var.vpc_cidr, 0)) && tonumber(split("/", var.vpc_cidr)[1]) <= 16
+    error_message = "vpc_cidr must be a valid IPv4 CIDR of /16 or larger."
+  }
+}
+
+variable "allowed_ingress_cidrs" {
+  description = "CIDRs allowed to reach the web tier on 443 (default: TEST-NET-3 documentation range)"
+  type        = list(string)
+  default     = ["203.0.113.0/24"]
+
+  validation {
+    condition     = length(var.allowed_ingress_cidrs) > 0 && alltrue([for c in var.allowed_ingress_cidrs : can(cidrhost(c, 0)) && c != "0.0.0.0/0"])
+    error_message = "allowed_ingress_cidrs must be non-empty valid CIDRs and must not include 0.0.0.0/0."
+  }
+}
