@@ -6,6 +6,7 @@ interface Step {
   uses?: string;
   run?: string;
   name?: string;
+  if?: string;
   'working-directory'?: string;
   with?: Record<string, unknown>;
 }
@@ -132,5 +133,35 @@ describe('ci.yml adas-analysis-spark job', () => {
       'python -c "import pyspark; print(pyspark.__version__)"',
       'pytest -v tests/test_spark_aggregate.py',
     ]);
+  });
+});
+
+describe('ci.yml Android instrumentation', () => {
+  const wf = load('ci.yml');
+  const job = wf.jobs['android-instrumentation'] as typeof wf.jobs[string] & {
+    strategy?: { 'fail-fast'?: boolean; matrix?: { project?: string[] } };
+  };
+
+  it('保留两个单元测试并分别运行两个项目的模拟器测试', () => {
+    for (const project of ['compose', 'view']) {
+      expect(wf.jobs[`android-${project}`]?.steps.some((s) => s.run === './gradlew test')).toBe(true);
+    }
+    expect(job?.strategy?.['fail-fast']).toBe(false);
+    expect(job?.strategy?.matrix?.project).toEqual([
+      'android-testing-demo-compose',
+      'android-testing-demo-view',
+    ]);
+    const emulator = job?.steps.find((s) => s.uses?.startsWith('reactivecircus/android-emulator-runner@'));
+    expect(emulator?.with?.['api-level']).toBe(29);
+    expect(emulator?.with?.script).toContain('./gradlew connectedDebugAndroidTest');
+    expect(emulator?.with?.script).toContain('${{ matrix.project }}');
+  });
+
+  it('测试失败时保留两个项目各自的报告', () => {
+    const upload = job?.steps.find((s) => s.uses?.startsWith('actions/upload-artifact@'));
+    expect(upload?.if).toBe('always()');
+    expect(upload?.with?.name).toContain('${{ matrix.project }}');
+    expect(upload?.with?.path).toContain('app/build/reports/androidTests/connected');
+    expect(upload?.with?.path).toContain('app/build/outputs/androidTest-results/connected');
   });
 });

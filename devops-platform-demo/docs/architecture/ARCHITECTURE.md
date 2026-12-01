@@ -4,6 +4,24 @@
 
 ---
 
+## 演示链路与运行证据
+
+```mermaid
+flowchart LR
+    pr["Pull request"] --> gate["Actions：lint、测试与安全检查"]
+    merge["合并到 main"] --> package["Helm 打包 + SBOM"]
+    package --> staging["渲染 staging 清单 + 模拟部署"]
+    staging --> smoke["Newman：外部示例 API 冒烟测试"]
+    smoke --> production["渲染 production 清单 + 模拟部署"]
+    local["独立本地演示"] --> k3d["k3d / Kubernetes + ArgoCD"]
+    local --> stack["Terraform + LocalStack"]
+    k3d --> monitoring["Prometheus / Grafana"]
+```
+
+[PR 流水线运行记录](https://github.com/zhoujuxi2028/michael-zhou-portfolio/actions/runs/46403218165)展示一次成功的 CI 运行，并非真实云部署。发布工作流渲染清单并输出模拟部署信息；冒烟测试调用外部示例 API，而不是已部署的 staging 服务。本地集群、LocalStack 和监控需另行配置，见[本地 DevSecOps 指南](../guides/LOCAL-DEVSECOPS.md)。
+
+---
+
 ## 📐 System Architecture Overview
 
 ```
