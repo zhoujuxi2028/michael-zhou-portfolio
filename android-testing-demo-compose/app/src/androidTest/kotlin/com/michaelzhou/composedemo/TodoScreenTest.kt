@@ -81,7 +81,7 @@ class TodoScreenTest {
         composeRule.onNodeWithTag("addBtn").performClick()
         composeRule.onNodeWithText("Persist me").assertIsDisplayed()
         composeRule.activityRule.scenario.recreate()
-        login()
+        composeRule.onNodeWithTag("todoList").assertIsDisplayed()
         composeRule.onNodeWithText("Persist me").assertIsDisplayed()
     }
 }
