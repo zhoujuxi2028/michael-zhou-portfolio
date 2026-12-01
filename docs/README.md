@@ -7,6 +7,8 @@
 ## 🎯 快速导航
 
 ### 🚀 学习路径
+**[Codex 学习之旅](./codex-journey/README.md)** — 从阅读项目到验证修改的一小时入门路线
+
 **深度学习 GitHub Copilot CLI 的完整知识库**
 
 - **[Copilot CLI 学习之旅](./copilot-cli-journey/)** — 15 个模块的系统化学习路径
