@@ -8,6 +8,26 @@
 
 下文所有命令均在本仓库（`adas-log-toolchain-lab/`）中实际运行过，输出节选为真实输出。
 
+## 数据流与演示
+
+```mermaid
+flowchart LR
+    gen["gen：合成日志"] --> events["events.jsonl"]
+    gen --> labels["labels.json：真值"]
+    events --> record["record：模拟片段"]
+    events --> parse["parse：规则检测"]
+    parse --> anomalies["anomalies.json"]
+    events --> cases["cases regression：生成用例"]
+    anomalies --> cases
+    cases --> replay["replay：回放报告"]
+    anomalies --> analysis["Pandas 分析"]
+    replay --> analysis
+    analysis --> summary["summary.json"]
+    summary --> dashboard["ECharts 看板"]
+```
+
+真实运行输出及测试结果见[自检记录](self-check-0.3.0.md)；[在线模拟看板](https://zhoujuxi2028.github.io/michael-zhou-portfolio/)使用合成数据，不代表实车数据或生产系统。线上发布由 GitHub Pages 工作流控制；可用性以实际访问结果为准。
+
 ## 目录
 
 1. [安装与环境要求](#1-安装与环境要求)
