@@ -1,73 +1,42 @@
 # Michael Zhou | Developer Portfolio
 
-**有测试架构背景的开发者：写工具链、做交付、懂质量。**
+**面向 DevOps / SRE、全栈与 Android 的工程实践：关注交付、监控和质量。**
 
-本仓库以可运行、可验证的工程演示为主，不代表生产环境服务。QA / 测试类项目见 [michael-zhou-qa-portfolio](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio)。
+本仓库是学习与工程能力展示，不代表生产环境服务、真实客户交付或量产项目经验。优先从下面 3 个旗舰项目开始。
 
-## 招聘方速查（按岗位）
+## 旗舰项目
 
-| 目标岗位 | 先看这个 | 关键证据 |
+### 1. DevOps Platform Demo — 本地可复现的交付与安全门禁
+
+- **问题**：如何把代码质量、测试、制品、安全扫描和部署前检查串成一条可审计的交付链路？
+- **关键实现**：GitHub Actions PR gate、Helm / SBOM、Docker、Kubernetes、Terraform / LocalStack、ArgoCD、Trivy、Kyverno、External Secrets / RBAC、Prometheus / Grafana。
+- **可验证成果**：Cypress E2E、Newman API contract、Terraform / manifest / chart 校验，以及备份恢复、RCA 和能力矩阵等可追溯证据。
+- **入口**：[项目说明](./devops-platform-demo/README.md) · [能力矩阵](./devops-platform-demo/docs/CAPABILITY-MATRIX.md) · [快速开始](./devops-platform-demo/docs/guides/QUICKSTART.md)
+- **边界**：使用外部示例 API 和 LocalStack；工作流执行 Helm render 与 `kubectl --dry-run`，不连接真实云端生产集群。
+
+### 2. Cloud Monitoring Platform — IoT 设备监控原型
+
+- **问题**：如何组织设备查询、状态监控和运维所需的系统能力？
+- **关键实现**：围绕 Spring Boot、MyBatis 和 MySQL 的后端方案，结合 Vue / ECharts、uni-app 等技术选型，开展需求分析、架构设计和概念验证。
+- **可验证成果**：提供 Phase 1 设备查询需求与架构设计，以及基于 Spring Boot 的产品状态查询 POC 和运行说明。
+- **入口**：[项目说明](./cloud-monitoring-platform/README.md) · [架构设计](./cloud-monitoring-platform/prototype/docs/architecture/architecture-design-phase1-v1.0.md) · [查询 POC](./cloud-monitoring-platform/prototype/poc/simple-product-status-query/README.md)
+- **边界**：公开内容以原型和 POC 为主；真实生产数据和 AEP SDK 不在公开仓库中，不代表已上线的生产服务。
+
+### 3. Android — 应用与 UI 自动化实践
+
+- **问题**：如何实现可维护的 Android 界面，并验证登录与待办操作？
+- **关键实现**：Kotlin、MVVM 和 Room；分别使用 Jetpack Compose / StateFlow 与 XML View / LiveData 实现 Login + Todo，并配合 Compose UI Test / Espresso。
+- **可验证成果**：两个演示均提供登录、添加、完成和删除待办的 UI 测试场景及运行命令，也包含 ViewModel 单元测试。
+- **入口**：[Compose Demo](./android-testing-demo-compose/) · [View Demo](./android-testing-demo-view/) · [时钟应用](./android-app/CLAUDE.md)
+- **边界**：均为示例应用；UI 测试需要 Android 设备或模拟器，不代表线上应用或真实用户规模。
+
+## 次级入口
+
+| 方向 | 项目 | 入口与证据 |
 |---|---|---|
-| 数据 / 工具链开发 | [ADAS Log Toolchain Lab](./adas-log-toolchain-lab/) | TypeScript CLI（流式解析、6+2 条规则、采集片段、回放）、边界用例与真值测试（精确率 / 召回率 100%）、Pandas 分析、ECharts 看板（[在线](https://zhoujuxi2028.github.io/michael-zhou-portfolio/)） |
-| DevOps / SRE / 平台工程 | [DevOps Platform Demo](./devops-platform-demo/) | GitHub Actions PR 门禁、Helm + SBOM、Kubernetes、Terraform、ArgoCD、Trivy、Prometheus / Grafana、External Secrets + RBAC、Kyverno、DB 备份 · [能力矩阵](./devops-platform-demo/docs/CAPABILITY-MATRIX.md) |
-| 全栈 / Web | [Cloud Monitoring Platform](./cloud-monitoring-platform/) | Spring Boot + MyBatis、Vue + ECharts、uni-app 移动端 |
-| Android / 移动端 | [Android Compose Demo](./android-testing-demo-compose/) | Kotlin、Jetpack Compose、MVVM + StateFlow、Room、UI 测试 |
+| 数据 / 工具链 | [ADAS Log Toolchain Lab](./adas-log-toolchain-lab/README.zh.md) · [在线看板](https://zhoujuxi2028.github.io/michael-zhou-portfolio/) | 合成数据驱动的异常检测与回放；不代表实车或量产经验 |
+| 数据集成 / 报表 | [EDI & Reporting Demo](./edi-reporting-demo/README.zh.md) | EDI 解析、schema 校验及 SQLite / Jasper 报表演示 |
+| Copilot 学习 | [Copilot CLI 学习中心](./docs/copilot-cli-journey/) | 学习笔记、需求记录与实践示例 |
+| Claude 学习 | [Claude API 学习](./docs/claude-api-journey/) | 学习计划与示例代码 |
 
-## 项目（按方向）
-
-### 数据与工具链
-
-| 项目 | 技术栈 | 展示重点 |
-|---|---|---|
-| [EDI & Reporting Demo](./edi-reporting-demo/) | Python（标准库）、pytest、Jasper Reports、SQLite | EDI 报文解析分层架构、schema 驱动校验与错误分级、黄金样本 / 坏数据样本、报表分组聚合 |
-
-### DevOps / 平台工程
-
-[DevOps Platform Demo](./devops-platform-demo/) · [架构说明](./devops-platform-demo/docs/architecture/ARCHITECTURE.md) · [快速开始](./devops-platform-demo/docs/guides/QUICKSTART.md) · [CI/CD 工作流](./.github/workflows/) · [能力矩阵](./devops-platform-demo/docs/CAPABILITY-MATRIX.md)
-
-通过一个可本地运行的演示环境，串联代码校验、容器化测试、基础设施配置、Kubernetes 部署、GitOps 与监控。
-
-| 工程实践 | 项目中的实现 |
-|---|---|
-| CI/CD | GitHub Actions PR 校验、部署流水线及 Terraform 校验 |
-| 测试自动化 | Cypress E2E、Newman API 测试、ESLint |
-| 容器与编排 | Docker Compose、Kubernetes、Helm |
-| IaC 与 GitOps | Terraform（LocalStack 演示配置）、ArgoCD 应用配置 |
-| DevSecOps | Trivy 多层扫描、`npm audit`、SBOM、Kyverno 策略即代码、Dependabot 补丁 |
-| Secrets 与访问控制 | LocalStack Secrets Manager + External Secrets + K8s RBAC |
-| 可观测性 | Prometheus、Grafana 仪表盘、Alertmanager → Slack、Loki 日志 |
-| 数据管道 | PostgreSQL 备份 → S3、保留策略、恢复演练、备份告警 |
-| 故障与 RCA | Postmortem 模板与案例、Bug 回归记录 |
-
-**部署边界：** GitHub Actions 部署工作流当前使用 `helm template` 和 `kubectl --dry-run` 演示发布门禁；它不是连接真实云端集群的生产部署。Kubernetes、ArgoCD 和监控组件提供本地演示配置。
-
-```bash
-cd devops-platform-demo
-npm ci
-npm run lint
-npm test
-```
-
-完整本地环境与集群步骤见[快速开始指南](./devops-platform-demo/docs/guides/QUICKSTART.md)。Docker、k3d 等环境依赖按指南准备。
-
-### 全栈 / 移动端
-
-| 项目 | 技术栈 | 展示重点 |
-|---|---|---|
-| [Cloud Monitoring Platform](./cloud-monitoring-platform/) | Spring Boot、MyBatis、MySQL、Vue.js、ECharts、uni-app、Flowable | IoT 设备监控、管理与运维平台原型 |
-| [Android Compose Demo](./android-testing-demo-compose/) | Kotlin、Jetpack Compose、MVVM + StateFlow、Room | Login + Todo 应用与 Compose UI 测试 |
-| [Android View Demo](./android-testing-demo-view/) | Kotlin、XML Layout、MVVM + LiveData、Room | Login + Todo 应用与 Espresso 测试 |
-
-### AI 辅助开发
-
-| 项目 | 展示重点 |
-|---|---|
-| [Copilot CLI 学习中心](./docs/copilot-cli-journey/) | GitHub Copilot CLI 辅助开发的学习笔记与实践示例 |
-| [Claude API 学习](./docs/claude-api-journey/) | Claude API 学习计划与示例代码 |
-
-## 仓库结构
-
-- `edi-reporting-demo/` — 数据与工具链
-- `devops-platform-demo/`、`.github/workflows/` — DevOps / 平台工程
-- `cloud-monitoring-platform/`、`android-testing-demo-*/` — 全栈 / 移动端
-- `docs/` — 需求索引、最佳实践与学习资料
+更多需求索引、最佳实践和文档见 [`docs/`](./docs/)。QA / 测试类项目见 [michael-zhou-qa-portfolio](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio)。
