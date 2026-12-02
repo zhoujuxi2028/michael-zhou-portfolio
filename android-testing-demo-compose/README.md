@@ -19,6 +19,17 @@ Requires a connected Android device or running emulator (minSdk 29).
 ./gradlew connectedAndroidTest
 ```
 
+The PR CI runs the same instrumentation tests on an API 29 x86_64 emulator
+with animations disabled:
+
+```bash
+./gradlew connectedDebugAndroidTest
+```
+
+CI also runs `./gradlew test` separately for local unit tests. Instrumentation
+HTML and XML reports are uploaded as the `android-ui-reports-android-testing-demo-compose`
+artifact, including when the tests fail.
+
 ## Test Cases
 
 | ID | Scenario |
