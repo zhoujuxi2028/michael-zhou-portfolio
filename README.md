@@ -17,10 +17,10 @@
 ### 2. Cloud Monitoring Platform — IoT 设备监控原型
 
 - **问题**：如何组织设备查询、状态监控和运维所需的系统能力？
-- **关键实现**：围绕 Spring Boot、MyBatis 和 MySQL 的后端方案，结合 Vue / ECharts、uni-app 等技术选型，开展需求分析、架构设计和概念验证。
-- **可验证成果**：提供 Phase 1 设备查询需求与架构设计，以及基于 Spring Boot 的产品状态查询 POC 和运行说明。
+- **公开代码**：包含使用模拟数据的 Spring Boot 产品状态查询 POC，以及若干 AEP / 电信 IoT 查询、导出和注册验证代码；Vue / uni-app、MyBatis / MySQL 等是设计或规划内容，不是仓库中可整体运行的应用。
+- **可验证成果**：提供 Phase 1 需求与架构设计、产品状态查询 POC 源码和测试，以及 AEP 集成验证材料。
 - **入口**：[项目说明](./cloud-monitoring-platform/README.md) · [架构设计](./cloud-monitoring-platform/prototype/docs/architecture/architecture-design-phase1-v1.0.md) · [查询 POC](./cloud-monitoring-platform/prototype/poc/simple-product-status-query/README.md)
-- **边界**：公开内容以原型和 POC 为主；真实生产数据和 AEP SDK 不在公开仓库中，不代表已上线的生产服务。
+- **边界**：产品状态查询 POC 使用模拟数据、不依赖真实平台，但当前 Maven 构建被 `VendorBAuthExample.java` 编译错误阻塞，尚不能视为可运行；完整前端、主系统后端及生产环境不在仓库中。AEP 验证需自行配置有效凭据和外部平台访问，不能据此视为已上线产品。
 
 ### 3. Android — 应用与 UI 自动化实践
 
