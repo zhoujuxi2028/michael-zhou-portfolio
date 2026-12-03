@@ -4,10 +4,59 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read  # dorny/paths-filter lists PR files via API
+
 jobs:
+  # Run each project's job only when its files (or this workflow) change.
+  changes:
+    name: Detect changed projects
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      android-compose: ${{ steps.filter.outputs.android-compose }}
+      android-view: ${{ steps.filter.outputs.android-view }}
+      edi: ${{ steps.filter.outputs.edi }}
+      adas: ${{ steps.filter.outputs.adas }}
+      adas-analysis: ${{ steps.filter.outputs.adas-analysis }}
+      adas-dashboard: ${{ steps.filter.outputs.adas-dashboard }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            workflow: &workflow
+              - '.github/workflows/ci.yml'
+            android-compose:
+              - *workflow
+              - 'android-testing-demo-compose/**'
+            android-view:
+              - *workflow
+              - 'android-testing-demo-view/**'
+            edi:
+              - *workflow
+              - 'edi-reporting-demo/**'
+            adas:
+              - *workflow
+              - 'adas-log-toolchain-lab/**'
+            adas-analysis:
+              - *workflow
+              - 'adas-log-toolchain-lab/analysis/**'
+            adas-dashboard:
+              - *workflow
+              - 'adas-log-toolchain-lab/dashboard/**'
+
   android-compose:
     name: Unit Tests (android-testing-demo-compose)
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.android-compose == 'true'
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -22,6 +71,9 @@ jobs:
   android-view:
     name: Unit Tests (android-testing-demo-view)
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.android-view == 'true'
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -36,6 +88,8 @@ jobs:
   android-instrumentation:
     name: UI Tests (${{ matrix.project }})
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.android-compose == 'true' || needs.changes.outputs.android-view == 'true'
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -75,6 +129,9 @@ jobs:
   edi:
     name: Tests (edi-reporting-demo)
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.edi == 'true'
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -89,6 +146,9 @@ jobs:
   adas:
     name: Tests (adas-log-toolchain-lab)
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.adas == 'true'
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: adas-log-toolchain-lab
@@ -111,6 +171,9 @@ jobs:
   adas-analysis:
     name: Tests (adas-log-toolchain-lab analysis)
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.adas-analysis == 'true'
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: adas-log-toolchain-lab/analysis
@@ -126,6 +189,9 @@ jobs:
   adas-analysis-spark:
     name: Tests (adas-log-toolchain-lab analysis, PySpark)
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.adas-analysis == 'true'
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: adas-log-toolchain-lab/analysis
@@ -151,6 +217,9 @@ jobs:
   adas-dashboard:
     name: Tests (adas-log-toolchain-lab dashboard)
     runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.adas-dashboard == 'true'
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: adas-log-toolchain-lab/dashboard

@@ -1,4 +1,4 @@
-# BASF IRIS CI/CD Pipeline
+# Vendor X CI/CD Pipeline
 
 ## Pipeline Stage Overview
 

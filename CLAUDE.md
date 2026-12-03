@@ -8,11 +8,13 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 
 ## Projects
 
+- **adas-log-toolchain-lab/** - ADAS log toolchain (TypeScript CLI + rule engine + replay + Pandas/PySpark analysis + ECharts dashboard)
+- **android-app/** - Android ClockApp (Jetpack Compose + Material3 + MVVM)
+- **android-testing-demo-compose/** - Login + Todo app (Jetpack Compose + Compose UI Test + Room)
+- **android-testing-demo-view/** - Login + Todo app (XML View + Espresso)
 - **cloud-monitoring-platform/** - IoT cloud monitoring system (Spring Boot + Vue.js + uni-app)
-- **edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)
-- **android-app/** - Android application *(planned)*
 - **devops-platform-demo/** - DevOps platform demo (GitHub Actions CI/CD + Docker + Kubernetes + Helm + ArgoCD + Terraform + Trivy + Cypress + Newman)
-- **linux-driver/** - Linux kernel driver *(planned)*
+- **edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)
 
 ## General Conventions
 

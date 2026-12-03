@@ -36,7 +36,7 @@
 
 ### "Tell me about a challenging technical issue you resolved"
 
-**Situation**: While preparing a CI/CD demo project for the BASF interview, npm install consistently failed with MODULE_NOT_FOUND for string-width during Cypress installation.
+**Situation**: While preparing a CI/CD demo project, npm install consistently failed with MODULE_NOT_FOUND for string-width during Cypress installation.
 
 **Task**: Diagnose and fix the issue while ensuring the solution would be stable across different environments - critical for CI/CD pipelines.
 

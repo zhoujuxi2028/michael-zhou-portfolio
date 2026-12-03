@@ -35,6 +35,7 @@
 |--------|----------|-------------|------|--------|----------|------|
 | REQ-ADAS-01 | ADAS 日志工具链：TS 解析 + 用例生成 + 数据采集 + 场景回放 + 分析看板（#69） | adas-log-toolchain-lab | DEMO | P1 | 2026-11-20 | Done |
 | REQ-ADAS-02 | PySpark 聚合示例：byRule / byModule → Parquet + CI（Java 17），0.3.0（#80、#81、#85） | adas-log-toolchain-lab | DEMO | P3 | 2026-11-21 | Done |
+| REQ-REPO-01 | 仓库卫生：供应商匿名化 + 根 CLAUDE.md 项目列表 + 根 CI 按路径过滤 / concurrency / timeout | 仓库级 | NFR | P2 | 2026-11-24 | In Progress |
 
 ---
 
@@ -120,6 +121,7 @@
 | 2026-11-27 | 关闭 | REQ-DVP-013 Done：newman 镜像自维护（Node 26 + 锁定依赖，CRITICAL 10 → 0；含 Helm collection 挂载修复，CI 全绿 #99） | Michael Zhou |
 | 2026-11-26 | 变更 | REQ-DVP-013 改名「镜像自维护」→ In Progress；REQ-DVP-008/009/010 完成可行性复评并补设计 spec（已评审） | Michael Zhou |
 | 2026-11-26 | 关闭 | REQ-DVP-006 Done：LocalStack Secrets Manager + ESO + K8s RBAC，本地 e2e 验收 4/4（#90） | Michael Zhou |
+| 2026-11-24 | 新增 | 登记 REQ-REPO-01（In Progress）；新增项目前缀 `REPO`；编号规范补 `ANDT` | Michael Zhou |
 | 2026-11-23 | 关闭 | REQ-DVP-012 Done：Node 26 LTS + Cypress 16 + PR 门禁 E2E（#87） | Michael Zhou |
 | 2026-11-23 | 新增 | 补登 REQ-ADAS-02 Done：PySpark 聚合，0.3.0（#85） | Michael Zhou |
 | 2026-11-23 | 新增 | 登记 REQ-DVP-012（In Progress）、REQ-DVP-013（Open，拆自 012） | Michael Zhou |
