@@ -13,6 +13,8 @@ Local demo → k3d / Kubernetes + ArgoCD configuration + Prometheus / Grafana
 
 **Deployment boundary:** GitHub Actions packages the Helm chart, renders manifests, and runs a deployment dry-run; it does not deploy to a live cluster. ArgoCD and Kubernetes resources are available for a separately configured local demo.
 
+**Architecture & runtime evidence:** [Architecture diagram and deployment boundaries](docs/architecture/ARCHITECTURE.md) · [Successful PR pipeline run #64](https://github.com/zhoujuxi2028/michael-zhou-portfolio/actions/runs/46403218165). The run is real CI evidence, not a live deployment; LocalStack and k3d remain local demonstrations.
+
 ### Implemented Capabilities
 
 | Component | Technology | What It Does |
