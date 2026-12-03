@@ -4,7 +4,7 @@
 >
 > 完整台账（优先级 / 类型 / 状态）见 [requirements/req-register.md](./requirements/req-register.md)。
 >
-> 状态：🟡 进行中 | 最后更新：2026-11-24
+> 状态：🟡 进行中 | 最后更新：2026-12-03
 
 ---
 
@@ -128,7 +128,7 @@
 
 | 编号 | 描述 | 状态 |
 |------|------|------|
-| `REQ-REPO-01` | 仓库卫生：供应商匿名化 + 根 CLAUDE.md 项目列表 + 根 CI 按路径过滤 / concurrency / timeout | 🟡 |
+| `REQ-REPO-01` | 仓库卫生：供应商匿名化 + 根 CLAUDE.md 项目列表 + 根 CI 按路径过滤 / concurrency / timeout（#131） | ✅ |
 
 ---
 
