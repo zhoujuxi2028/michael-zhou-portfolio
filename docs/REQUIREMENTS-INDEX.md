@@ -20,9 +20,8 @@
 | `ANDT` | android-testing-demo | 2 |
 | `DVP` | devops-platform-demo | 17 |
 | `ADAS` | adas-log-toolchain-lab | 2 |
-| `REPO` | 仓库级 | 1 |
-| `DRV` | （规划中） | 0 |
-| **合计** | | **38** |
+| `REPO` | 仓库级 | 2 |
+| **合计** | | **39** |
 
 ---
 
@@ -129,6 +128,7 @@
 | 编号 | 描述 | 状态 |
 |------|------|------|
 | `REQ-REPO-01` | 仓库卫生：供应商匿名化 + 根 CLAUDE.md 项目列表 + 根 CI 按路径过滤 / concurrency / timeout（#131） | ✅ |
+| `REQ-REPO-02` | 需求台账与全局索引一致性：补登已关闭需求 + 重算项目级入口 + 废弃 `DRV` 前缀 | 🟡 |
 
 ---
 

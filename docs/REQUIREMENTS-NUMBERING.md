@@ -42,10 +42,11 @@ REQ-{PROJECT}-{SEQ}
 | `CA` | `docs/claude-api-journey/` | Claude API 学习路径 |
 | `AND` | `android-app/` | Android 时钟应用（ClockApp） |
 | `ANDT` | `android-testing-demo-*/` | Android UI 测试演示（View / Compose） |
-| `DRV` | `linux-driver/`（规划中） | Linux 内核驱动 |
 | `DVP` | `devops-platform-demo/` | DevOps 平台演示（CI/CD + K8s + IaC + DevSecOps） |
 | `ADAS` | `adas-log-toolchain-lab/` | ADAS 日志工具链（TS 解析 + 用例生成 + 数据采集 + 回放 + 看板） |
 | `REPO` | 仓库根目录（`.github/`、`docs/`、根配置） | 跨项目 / 仓库级需求 |
+
+> 已废弃前缀（保留，不得复用）：`DRV`（`linux-driver/`，项目取消，2026-12-03）
 
 > 新增项目时：在本表登记前缀，并在 [REQUIREMENTS-INDEX.md](./REQUIREMENTS-INDEX.md) 增加对应小节。
 
