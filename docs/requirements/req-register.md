@@ -26,6 +26,7 @@
 | NFR | Non-Functional Requirement 非功能需求 |
 | CON | Constraint 约束 |
 | DEMO | Portfolio Demo / 展示目标 |
+| DOC | 文档 / 台账类需求 |
 
 ---
 
@@ -33,9 +34,7 @@
 
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 提出日期 | 状态 |
 |--------|----------|-------------|------|--------|----------|------|
-| REQ-ADAS-01 | ADAS 日志工具链：TS 解析 + 用例生成 + 数据采集 + 场景回放 + 分析看板（#69） | adas-log-toolchain-lab | DEMO | P1 | 2026-11-20 | Done |
-| REQ-ADAS-02 | PySpark 聚合示例：byRule / byModule → Parquet + CI（Java 17），0.3.0（#80、#81、#85） | adas-log-toolchain-lab | DEMO | P3 | 2026-11-21 | Done |
-| REQ-REPO-01 | 仓库卫生：供应商匿名化 + 根 CLAUDE.md 项目列表 + 根 CI 按路径过滤 / concurrency / timeout（#131） | 仓库级 | NFR | P2 | 2026-11-24 | Done |
+| REQ-REPO-02 | 需求台账与全局索引一致性：补登已关闭需求 + 重算项目级入口 + 废弃 `DRV` 前缀 | 仓库级 | DOC | P3 | 2026-12-03 | In Progress |
 
 ---
 
@@ -82,6 +81,15 @@
 | REQ-DVP-010 | OPA/Kyverno 策略即代码（4 Deny + 1 Audit，CI + 集群准入） | devops-platform-demo | FR | P3 | 2026-11-27 | #101 |
 | REQ-DVP-008 | Elastic 集成 / Loki vs Elastic 对比（Loki 实测 + 官方来源） | devops-platform-demo | DEMO | P3 | 2026-11-28 | #105 |
 | REQ-DVP-009 | 数据管道 / DB 备份自动化（Postgres → S3 + 恢复演练 + 告警） | devops-platform-demo | FR | P3 | 2026-11-28 | #106 |
+| REQ-ANDT-001 | android-testing-demo-view：Login + Todo，XML View + Espresso（TC-001~006） | android-testing-demo-view | DEMO | — | 2026-11-07 | #30 |
+| REQ-ANDT-002 | android-testing-demo-compose：Login + Todo，Compose UI Test + Room + SHA-256（TC-001~007、TC-009） | android-testing-demo-compose | DEMO | — | 2026-11-07 | #31、#34 |
+| REQ-ADAS-01 | ADAS 日志工具链：TS 解析 + 用例生成 + 数据采集 + 场景回放 + 分析看板，0.2.0（#69） | adas-log-toolchain-lab | DEMO | P1 | 2026-11-21 | #75、#76、#79 |
+| REQ-ADAS-02 | PySpark 聚合：byRule / byModule → Parquet + CI（Java 17），0.3.0 | adas-log-toolchain-lab | DEMO | P3 | 2026-11-23 | #80、#81、#85 |
+| REQ-DVP-014 | DevOps 能力矩阵（能力 → 证据）+ README 同步 | devops-platform-demo | DOC | P1 | 2026-11-29 | #110、#111 |
+| REQ-DVP-015 | Alertmanager 按 `team` 路由 + 模拟 Slack 投递验证（Bug #5） | devops-platform-demo | FR | P2 | 2026-11-29 | #113、#114 |
+| REQ-DVP-017 | 网络安全 / 防火墙即代码：SG + NACL（LocalStack）+ Azure NSG 等价 | devops-platform-demo | FR | P2 | 2026-11-30 | #118 |
+| REQ-DVP-016 | Elastic 最小演示：Elasticsearch + Filebeat（compose）+ 查询测试 | devops-platform-demo | DEMO | P3 | 2026-11-30 | #119 |
+| REQ-REPO-01 | 仓库卫生：供应商匿名化 + 根 CLAUDE.md 同步 + 根 CI 路径过滤 / concurrency / timeout | 仓库级 | NFR | P2 | 2026-12-03 | #131、#132 |
 
 ---
 
@@ -97,17 +105,17 @@
 
 ## 7. 项目级需求入口
 
-| 项目前缀 | 项目路径 | 活跃数 | 最近更新 |
+| 项目前缀 | 项目路径 | 活跃数 | 最近关闭 |
 |---------|---------|-------|---------|
 | `CMP` | `cloud-monitoring-platform/` | 0 | — |
 | `EDI` | `edi-reporting-demo/` | 0 | 2026-11-03 |
 | `CC` | `docs/copilot-cli-journey/` | 0 | — |
 | `CA` | `docs/claude-api-journey/` | 0 | — |
-| `AND` | `android-app/` | 1 | 2026-11-05 |
-| `ANDT` | `android-testing-demo-*/` | 0 | — |
-| `DVP` | `devops-platform-demo/` | 5 | 2026-11-23 |
-| `ADAS` | `adas-log-toolchain-lab/` | 2 | 2026-11-23 |
-| `DRV` | `linux-driver/`（规划中） | 0 | — |
+| `AND` | `android-app/` | 0 | 2026-11-06 |
+| `ANDT` | `android-testing-demo-*/` | 0 | 2026-11-07 |
+| `DVP` | `devops-platform-demo/` | 0 | 2026-11-30 |
+| `ADAS` | `adas-log-toolchain-lab/` | 0 | 2026-11-23 |
+| `REPO` | 仓库根目录 | 1 | 2026-12-03 |
 
 ---
 
@@ -115,6 +123,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-03 | 新增 / 补登 | 登记 REQ-REPO-02（In Progress）；§5 补登 9 条已关闭需求（ANDT-001/002、ADAS-01/02、DVP-014~017、REPO-01）；§7 重算活跃数、加 `REPO`、删 `DRV`；§2 新增 `DOC` 类型 | Michael Zhou |
 | 2026-12-03 | 关闭 | REQ-REPO-01 Done：供应商匿名化 + 根 CLAUDE.md 同步 + 根 CI 路径过滤 / concurrency / timeout（含 android-instrumentation 门控；#131） | Michael Zhou |
 | 2026-11-28 | 关闭 | REQ-DVP-009 Done：Postgres → S3 备份 + 恢复演练 + 告警（测试 165 项通过，terraform test 3/3；#106） | Michael Zhou |
 | 2026-11-28 | 关闭 | REQ-DVP-008 Done：Loki vs Elastic 对比文档（Loki 实测 116Mi / 5 查询；Elastic 未部署；#105） | Michael Zhou |
