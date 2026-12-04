@@ -107,7 +107,7 @@ kubectl get nodes
 - [ ] k3d installed
 - [ ] Terraform installed
 - [ ] Helm installed
-- [ ] k3d cluster created (qa-portfolio)
+- [ ] k3d cluster created (portfolio-dev)
 - [ ] 3 nodes running (1 server + 2 agents)
 - [ ] All nodes in Ready status
 
@@ -688,7 +688,7 @@ chmod +x verify-all-phases.sh
 **Issue**: k3d cluster not found
 ```bash
 # Solution: Create cluster
-k3d cluster create qa-portfolio --agents 2 --port "8080:80@loadbalancer"
+k3d cluster create portfolio-dev --agents 2 --port "8080:80@loadbalancer"
 ```
 
 ### Phase 1.2 Issues

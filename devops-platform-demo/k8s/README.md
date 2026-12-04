@@ -77,7 +77,7 @@ The Kubernetes deployment provides:
 
 ```bash
 # For k3d (local development)
-k3d cluster create qa-portfolio --agents 2 --port "8080:80@loadbalancer"
+k3d cluster create portfolio-dev --agents 2 --port "8080:80@loadbalancer"
 
 # For minikube
 minikube start

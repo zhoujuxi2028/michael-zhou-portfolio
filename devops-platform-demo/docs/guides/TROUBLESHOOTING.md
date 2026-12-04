@@ -398,3 +398,46 @@ npm test  # Should now work without permission errors
 - CI/CD artifact collection
 - Cross-platform compatibility (Windows vs Linux file permissions)
 - Rootless Docker configuration
+
+---
+
+## Issue: k3d Node NotReady After OrbStack Restart (Resolved 2026-12-04)
+
+### Symptoms
+
+| 现象 | 检查命令 |
+|------|---------|
+| `docker info` 报 `Cannot connect to the Docker daemon` | `docker info` |
+| 节点 `NotReady`，但容器状态仍为 `Up` | `kubectl --context k3d-portfolio-dev get nodes` |
+| 调度到该节点的 Pod 卡在 `Pending` / `ContainerCreating` | `kubectl --context k3d-portfolio-dev get pods -A` |
+| 节点日志出现 `failed to find interface with specified node ip` | `docker logs k3d-portfolio-dev-agent-0 2>&1 \| grep -v memcache` |
+
+### Root Cause
+
+- OrbStack 重启后，k3s 网络策略控制器按记录的节点 IP 找不到对应网卡（推测为容器网络重建所致），k3s 进程退出
+- 容器本身未退出，`k3d cluster list` 仍显示正常，易被忽略
+- CoreDNS 可能缺失 `host.k3d.internal` 记录
+
+### Resolution
+
+```bash
+# 1. 启动容器运行时（OrbStack 不一定自启）
+open -a OrbStack
+until docker info >/dev/null 2>&1; do sleep 2; done
+
+# 2. 重启整个集群（同时重新注入 host.k3d.internal）
+k3d cluster stop portfolio-dev && k3d cluster start portfolio-dev
+kubectl --context k3d-portfolio-dev get nodes
+
+# 3. 若仍有节点 NotReady，单独重启该节点
+k3d node stop k3d-portfolio-dev-agent-0 && k3d node start k3d-portfolio-dev-agent-0
+
+# 4. 验证：无非 Running Pod
+kubectl --context k3d-portfolio-dev get pods -A --no-headers | awk '$4!="Running" && $4!="Completed"'
+```
+
+### Prevention
+
+- 所有 `kubectl` / `helm` 命令显式指定 `--context k3d-portfolio-dev` / `--kube-context k3d-portfolio-dev`，避免被其他工具切换 context
+- 集群名统一为 `portfolio-dev`（与 `.devcontainer/setup-kubeconfig.sh` 默认值一致）
+- 不用集群时 `k3d cluster stop portfolio-dev`，减少 OrbStack 8 GB VM 内存压力

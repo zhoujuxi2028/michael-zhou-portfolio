@@ -11,7 +11,7 @@
 # k3d 集群拉取本地 registry 的镜像（二选一）：
 #   A) 创建集群时挂接 registry（推荐，HTTP 免配置）：
 #        k3d registry create qa-registry --port 5000
-#        k3d cluster create qa-portfolio --registry-use k3d-qa-registry:5000 ...
+#        k3d cluster create portfolio-dev --registry-use k3d-qa-registry:5000 ...
 #      镜像引用：k3d-qa-registry:5000/qa-newman:demo（集群内）/ localhost:5000/...（宿主机）
 #   B) 已在运行的集群：用 `k3d image import` 兜底，values 中 pullPolicy 设为 Never
 #
