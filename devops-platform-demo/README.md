@@ -106,7 +106,7 @@ npm run docker:test:logs         # With detailed logs
 ```bash
 # Prerequisites: docker, kubectl, k3d, terraform, helm
 # Create cluster
-k3d cluster create qa-portfolio --agents 2 --port "8080:80@loadbalancer"
+k3d cluster create portfolio-dev --agents 2 --port "8080:80@loadbalancer"
 
 # Start LocalStack for the Terraform demo
 docker compose -f docker-compose.localstack.yml up -d

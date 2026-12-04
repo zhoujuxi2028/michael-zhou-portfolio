@@ -2,7 +2,7 @@
 
 **Part of**: DevOps Platform - Phase 1.6
 **Technology**: Prometheus, Grafana, kube-prometheus-stack
-**Target Cluster**: k3d (qa-portfolio)
+**Target Cluster**: k3d (portfolio-dev)
 **Documentation Version**: 1.0
 **Last Updated**: March 1, 2026
 

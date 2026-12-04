@@ -40,7 +40,7 @@ npm test
 ### Step 1: Start the local cluster
 
 ```bash
-k3d cluster create qa-portfolio --servers 1 --agents 2 -p "8080:80@loadbalancer"
+k3d cluster create portfolio-dev --servers 1 --agents 2 -p "8080:80@loadbalancer"
 kubectl get nodes
 ```
 
@@ -127,13 +127,13 @@ helm uninstall <release> -n <namespace>
 k3d cluster list
 
 # Start cluster
-k3d cluster start qa-portfolio
+k3d cluster start portfolio-dev
 
 # Stop cluster
-k3d cluster stop qa-portfolio
+k3d cluster stop portfolio-dev
 
 # Delete cluster
-k3d cluster delete qa-portfolio
+k3d cluster delete portfolio-dev
 ```
 
 ### Git & ArgoCD

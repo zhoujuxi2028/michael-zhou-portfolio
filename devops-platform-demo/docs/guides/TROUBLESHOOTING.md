@@ -398,3 +398,56 @@ npm test  # Should now work without permission errors
 - CI/CD artifact collection
 - Cross-platform compatibility (Windows vs Linux file permissions)
 - Rootless Docker configuration
+
+---
+
+## Issue: k3d Node NotReady After OrbStack Restart (Resolved 2026-12-04)
+
+### Symptoms
+
+| 现象 | 检查命令 |
+|------|---------|
+| `docker info` 报 `Cannot connect to the Docker daemon` | `docker info` |
+| 节点 `NotReady`，但容器状态仍为 `Up` | `kubectl --context k3d-portfolio-dev get nodes` |
+| 调度到该节点的 Pod 卡在 `Pending` / `ContainerCreating` | `kubectl --context k3d-portfolio-dev get pods -A` |
+| 节点日志出现 `failed to find interface with specified node ip` | `docker logs k3d-portfolio-dev-agent-0 2>&1 \| grep "failed to find interface"` |
+
+### Root Cause
+
+- OrbStack 重启后，k3s 网络策略控制器按记录的节点 IP 找不到对应网卡（推测为容器网络重建所致），k3s 进程退出
+- 容器本身未退出，`k3d cluster list` 仍显示正常，易被忽略
+- 节点状态更新有约 40s 延迟，刚启动时 `get nodes` 显示的 `Ready` 可能是旧状态
+- CoreDNS 可能缺失 `host.k3d.internal` 记录
+
+### Resolution
+
+```bash
+# 1. 启动容器运行时（OrbStack 不一定自启）
+open -a OrbStack
+until docker info >/dev/null 2>&1; do sleep 2; done
+
+# 2. 重启整个集群（同时重新注入 host.k3d.internal）
+k3d cluster stop portfolio-dev && k3d cluster start portfolio-dev
+sleep 60   # 节点状态有延迟，刚启动时的 Ready 可能是旧状态
+kubectl --context k3d-portfolio-dev get nodes
+
+# 3. 对每个仍 NotReady 且日志含该报错的节点，单独重启（可能不止一个）
+for n in $(kubectl --context k3d-portfolio-dev get nodes --no-headers | awk '$2=="NotReady"{print $1}'); do
+  docker logs --since 10m "$n" 2>&1 | grep -q "failed to find interface" \
+    && k3d node stop "$n" && k3d node start "$n"
+done
+
+# 4. 验证：先等节点全部 Ready，再等所有 Pod 通过就绪检查（Running 不等于 Ready）
+until ! kubectl --context k3d-portfolio-dev get nodes --no-headers | grep -q NotReady; do sleep 5; done
+kubectl --context k3d-portfolio-dev wait pod -A --all --for=condition=Ready \
+  --field-selector=status.phase!=Succeeded --timeout=300s
+kubectl --context k3d-portfolio-dev get nodes
+```
+
+> **⚠️ 注意：** 整集群重启后该报错可能复现在任意 agent 上，第 3 步需按实际 NotReady 节点处理，不要写死节点名。
+
+### Prevention
+
+- 所有 `kubectl` / `helm` 命令显式指定 `--context k3d-portfolio-dev` / `--kube-context k3d-portfolio-dev`，避免被其他工具切换 context
+- 集群名统一为 `portfolio-dev`（与 `.devcontainer/setup-kubeconfig.sh` 默认值一致）
+- 不用集群时 `k3d cluster stop portfolio-dev`，减少 OrbStack 8 GB VM 内存压力
