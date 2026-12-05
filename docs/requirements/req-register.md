@@ -35,8 +35,7 @@
 
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 提出日期 | 状态 |
 |--------|----------|-------------|------|--------|----------|------|
-| REQ-REPO-02 | 需求台账与全局索引一致性：补登已关闭需求 + 重算项目级入口 + 废弃 `DRV` 前缀 | 仓库级 | DOC | P3 | 2026-12-03 | In Progress |
-| REQ-REPO-03 | 缺陷修复（DVP Bug #6）：REQ-DVP-001 / `FR-CICD-011` 门禁与 production 审批从未在仓库设置中生效 → `dvp-pr.yml` 总是触发 + job 内路径判断，`DVP / PR Gate` 设为必需 check；`production` Environment 配审批人 | 仓库级 | BUG | P2 | 2026-12-05 | In Progress |
+| — | 当前无活跃需求 | — | — | — | — | — |
 
 ---
 
@@ -92,6 +91,8 @@
 | REQ-DVP-017 | 网络安全 / 防火墙即代码：SG + NACL（LocalStack）+ Azure NSG 等价 | devops-platform-demo | FR | P2 | 2026-11-30 | #118 |
 | REQ-DVP-016 | Elastic 最小演示：Elasticsearch + Filebeat（compose）+ 查询测试 | devops-platform-demo | DEMO | P3 | 2026-11-30 | #119 |
 | REQ-REPO-01 | 仓库卫生：供应商匿名化 + 根 CLAUDE.md 同步 + 根 CI 路径过滤 / concurrency / timeout | 仓库级 | NFR | P2 | 2026-12-03 | #131、#132 |
+| REQ-REPO-02 | 需求台账与全局索引一致性：补登已关闭需求 + 重算项目级入口 + 废弃 `DRV` 前缀 | 仓库级 | DOC | P3 | 2026-12-04 | #134、REPO-03 收尾 PR |
+| REQ-REPO-03 | 缺陷修复（DVP Bug #6）：`dvp-pr.yml` 总是触发 + `changes` 判定，`DVP / PR Gate` 设为 Ruleset 必需 check；`production` Environment 配审批人 | 仓库级 | BUG | P2 | 2026-12-05 | #137、#138、#139、探针 #140–#142 |
 
 ---
 
@@ -117,7 +118,7 @@
 | `ANDT` | `android-testing-demo-*/` | 0 | 2026-11-07 |
 | `DVP` | `devops-platform-demo/` | 0 | 2026-11-30 |
 | `ADAS` | `adas-log-toolchain-lab/` | 0 | 2026-11-23 |
-| `REPO` | 仓库根目录 | 2 | 2026-12-03 |
+| `REPO` | 仓库根目录 | 0 | 2026-12-05 |
 
 ---
 
@@ -125,6 +126,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-05 | 关闭 | REQ-REPO-03 Done：Bug #6 修复——#139 workflow 改造 + Ruleset 必需 check `DVP / PR Gate` + `production` reviewer；探针 #141 `UNSTABLE` → `BLOCKED`，#140 / #142 `CLEAN`。REQ-REPO-02 Done（#134 已于 2026-12-04 合并） | Michael Zhou |
 | 2026-12-05 | 变更 | REQ-REPO-03 类型 NFR → BUG：确认为 REQ-DVP-001（#44）配置遗漏，关联 DVP Bug #6；§2 新增 `BUG` 类型 | Michael Zhou |
 | 2026-12-05 | 新增 | 登记 REQ-REPO-03（In Progress，Stage 1）：README 声称的必需 check / 审批与 Ruleset 实际不符 | Michael Zhou |
 | 2026-12-03 | 新增 / 补登 | 登记 REQ-REPO-02（In Progress）；§5 补登 9 条已关闭需求（ANDT-001/002、ADAS-01/02、DVP-014~017、REPO-01）；§7 重算活跃数、加 `REPO`、删 `DRV`；§2 新增 `DOC` 类型 | Michael Zhou |

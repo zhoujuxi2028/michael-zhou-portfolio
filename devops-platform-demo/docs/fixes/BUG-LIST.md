@@ -318,10 +318,10 @@ REQ-REPO-03（计划：`docs/superpowers/plans/2026-12-05-repo-03-required-check
 ### 回归测试
 ```bash
 cd devops-platform-demo
-bash tests/test-pr-gate-decision.sh     # Gate 判定真值表（REQ-REPO-03 交付后可用）
-bash tests/test-dvp-pr-workflow.sh      # workflow 结构断言 + actionlint（同上）
+bash tests/test-pr-gate-decision.sh     # Gate 判定真值表
+bash tests/test-dvp-pr-workflow.sh      # workflow 结构断言 + actionlint
 ```
-实测（REQ-REPO-03 Task 8）：故意改坏 RBAC 的探针 PR → `mergeStateStatus` = `BLOCKED`；只改非 DVP 路径的探针 PR → `CLEAN`。
+实测（REQ-REPO-03，#139 合并后）：故意改坏 RBAC 的探针 #141 在 Ruleset 生效前 `UNSTABLE`（红灯仍可合并）→ 生效后 `BLOCKED`；只改非 DVP 路径的探针 #140 / #142 均 `CLEAN`（Gate 约 3 秒）。
 
 ---
 
@@ -378,9 +378,9 @@ chmod +x run-regression-test.sh
 | #3 | 回归脚本日志解析错误 | ✅ 通过 | 无 `39/16` 错误；当前套件 Cypress 17/17、Newman 18 断言 |
 | #4 | Deploy 冒烟测试 newman 未找到 | ✅ 通过 | 本地 ✅；分支手动触发 run 45739365526 ✅（7 请求 / 18 断言 / 0 失败）；main push run 45749279264 ✅（#92 合并后全部 stage 通过；#91 先合并的 run 45749250835 仍失败，符合预期） |
 | #5 | 所有 team 告警发往 QA 频道 | ✅ 通过 | 修复前 23/26 失败（全部落到 `slack-qa-team`）；修复后 `test-alertmanager-routes.sh` 26/26；删除一条 team 路由的变异测试可被检出；`test-alertmanager-delivery.sh` 14/14（旧配置 10/14 失败：消息全部到 `#qa-alerts`） |
-| #6 | PR 门禁不阻断合并、production 不等审批 | ⏳ 待修复 | 已确认：Ruleset 无 `required_status_checks`，`production` 无 `required_reviewers`（2026-12-05 `gh api`）；修复见 REQ-REPO-03 |
+| #6 | PR 门禁不阻断合并、production 不等审批 | ✅ 通过 | 修复前 #141（RBAC 改坏）`UNSTABLE` 可合并 → 修复后 `BLOCKED`；非 DVP 探针 #140 / #142 `CLEAN`；`test-pr-gate-decision.sh` 10/10（变异"放开 skipped"可检出）；`test-dvp-pr-workflow.sh` 27/27；Ruleset 必需 check + `production` reviewer 经 `gh api` 核对（#139） |
 
-**测试日期**: 2026-11-29
+**测试日期**: 2026-12-05
 **测试人**: Michael Zhou
 
 ---

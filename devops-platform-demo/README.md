@@ -370,8 +370,8 @@ Total Pods: 30+
 │                          │                                            │
 │                          ▼                                            │
 │                  ┌───────────────┐                                    │
-│                  │   pr-gate     │ ◄── Required check: planned         │
-│                  │ (aggregator)  │     (REQ-REPO-03, not enforced)     │
+│                  │   pr-gate     │ ◄── Ruleset required check (only)  │
+│                  │ (aggregator)  │     (DVP / PR Gate)                │
 │                  └───────┬───────┘                                    │
 └──────────────────────────┼────────────────────────────────────────────┘
                            │ ✅ all green
@@ -423,7 +423,7 @@ flowchart TD
         UT["DVP / Unit Tests<br/>Postman + Helm + kubeconform"]
         Build["DVP / Build<br/>Docker Buildx"]
         Sec["DVP / Security Scan<br/>npm audit + Trivy"]
-        Gate["DVP / PR Gate<br/>(aggregator · Required Check 待配置)"]
+        Gate["DVP / PR Gate<br/>(aggregator · Required Check)"]
         Lint --> Gate
         UT --> Gate
         Build --> Gate
@@ -431,7 +431,7 @@ flowchart TD
     end
 
     subgraph BP["🛡️ Ruleset · main"]
-        Approve["现状：必须走 PR（0 审批）<br/>目标：+ pr-gate ✅（REQ-REPO-03）"]
+        Approve["必须走 PR（0 审批）<br/>+ pr-gate ✅（必需 check）"]
     end
 
     subgraph DEP["🚀 Deploy Pipeline · dvp-deploy.yml<br/>on: push → main · dry-run"]
@@ -455,18 +455,18 @@ flowchart TD
 
 **配置路径**：`GitHub Repo → Settings → Rules → Rulesets → main`（Ruleset ID `15632087`）
 
-**现状**（2026-12-05 通过 `gh api repos/{owner}/{repo}/rules/branches/main` 核对）：
+**规则**（2026-12-05 REQ-REPO-03 后通过 `gh api repos/{owner}/{repo}/rules/branches/main` 核对）：
 
 | 规则 | 取值 |
 |------|------|
 | `deletion` | ✅ 禁止删除 `main` |
 | `non_fast_forward` | ✅ 禁止 force push |
 | `pull_request` | ✅ 必须走 PR；审批数 0；允许 merge / squash / rebase |
-| `required_status_checks` | ❌ **未配置** —— CI 失败的 PR 仍可合并 |
+| `required_status_checks` | ✅ `DVP / PR Gate`（`integration_id` 15368 = GitHub Actions，防同名 status 伪造） |
 
-> ⚠️ **差距原因**：`dvp-pr.yml` 使用 workflow 级 `paths` 过滤。若将 `DVP / PR Gate` 设为必需 check，只改其他项目（ADAS / Android / EDI）的 PR 不会触发该 workflow，check 永远停在 "Expected — Waiting"，PR 被卡死。需先改为"总是触发 + job 内判断变更路径"，再启用必需 check —— 见 `REQ-REPO-03`。
+> 💡 **为何每个 PR 都触发 `dvp-pr.yml`**：必需 check 必须在每个 PR 上出现，否则只改其他项目（ADAS / Android / EDI）的 PR 会停在 "Expected — Waiting"。因此 workflow 不用 `paths` 过滤，而由 `changes` job（`dorny/paths-filter`）判定：未涉及 DVP 时子 job 全部 skipped，Gate 约 3 秒通过（Bug #6 修复，REQ-REPO-03）。
 
-**目标**（`REQ-REPO-03` 完成后）：
+**Status Check**：
 
 | Status Check 名称 | 来源 Job | 是否必需 |
 |-------------------|----------|----------|
@@ -498,8 +498,8 @@ flowchart TD
 
 | Environment | 配置建议 | 现状（2026-12-05） |
 |-------------|----------|--------------------|
-| `staging` | 自动部署；可选 secrets：`STAGING_KUBECONFIG` | 已创建，无保护规则 |
-| `production` | Required reviewers ≥ 1（手动审批）；wait timer 可选；secrets：`PROD_KUBECONFIG` | 已创建，**未配置 Required reviewers** → 当前不会暂停等待审批 |
+| `staging` | 自动部署；可选 secrets：`STAGING_KUBECONFIG` | 无保护规则（自动部署） |
+| `production` | Required reviewers ≥ 1（手动审批）；wait timer 可选；secrets：`PROD_KUBECONFIG` | Required reviewer `zhoujuxi2028`（允许自审）→ Deploy Production 等待 Approve |
 
 > 在 GitHub-hosted runner 上 deploy job 默认执行 dry-run（`helm template` 渲染产物作为 artifact 上传）。Production 审批需在 GitHub Environment 中配置 Required reviewers；如需真实集群部署，还需在安全评估后配置受限的部署凭据和目标集群。
 
