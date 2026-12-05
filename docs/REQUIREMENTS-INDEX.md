@@ -4,7 +4,7 @@
 >
 > 完整台账（优先级 / 类型 / 状态）见 [requirements/req-register.md](./requirements/req-register.md)。
 >
-> 状态：🟡 进行中 | 最后更新：2026-12-03
+> 状态：🟡 进行中 | 最后更新：2026-12-05
 
 ---
 
@@ -20,8 +20,8 @@
 | `ANDT` | android-testing-demo | 2 |
 | `DVP` | devops-platform-demo | 17 |
 | `ADAS` | adas-log-toolchain-lab | 2 |
-| `REPO` | 仓库级 | 2 |
-| **合计** | | **39** |
+| `REPO` | 仓库级 | 3 |
+| **合计** | | **40** |
 
 ---
 
@@ -129,6 +129,7 @@
 |------|------|------|
 | `REQ-REPO-01` | 仓库卫生：供应商匿名化 + 根 CLAUDE.md 项目列表 + 根 CI 按路径过滤 / concurrency / timeout（#131） | ✅ |
 | `REQ-REPO-02` | 需求台账与全局索引一致性：补登已关闭需求 + 重算项目级入口 + 废弃 `DRV` 前缀 | 🟡 |
+| `REQ-REPO-03` | Ruleset 强制 CI 门禁：`dvp-pr.yml` 改为总是触发 + job 内路径判断，`DVP / PR Gate` 设为必需 check；`production` Environment 配审批人 | 🟡 |
 
 ---
 

@@ -35,6 +35,7 @@
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 提出日期 | 状态 |
 |--------|----------|-------------|------|--------|----------|------|
 | REQ-REPO-02 | 需求台账与全局索引一致性：补登已关闭需求 + 重算项目级入口 + 废弃 `DRV` 前缀 | 仓库级 | DOC | P3 | 2026-12-03 | In Progress |
+| REQ-REPO-03 | Ruleset 强制 CI 门禁：`dvp-pr.yml` 改为总是触发 + job 内路径判断，`DVP / PR Gate` 设为必需 check；`production` Environment 配审批人 | 仓库级 | NFR | P2 | 2026-12-05 | In Progress |
 
 ---
 
@@ -115,7 +116,7 @@
 | `ANDT` | `android-testing-demo-*/` | 0 | 2026-11-07 |
 | `DVP` | `devops-platform-demo/` | 0 | 2026-11-30 |
 | `ADAS` | `adas-log-toolchain-lab/` | 0 | 2026-11-23 |
-| `REPO` | 仓库根目录 | 1 | 2026-12-03 |
+| `REPO` | 仓库根目录 | 2 | 2026-12-03 |
 
 ---
 
@@ -123,6 +124,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-05 | 新增 | 登记 REQ-REPO-03（In Progress，Stage 1）：README 声称的必需 check / 审批与 Ruleset 实际不符 | Michael Zhou |
 | 2026-12-03 | 新增 / 补登 | 登记 REQ-REPO-02（In Progress）；§5 补登 9 条已关闭需求（ANDT-001/002、ADAS-01/02、DVP-014~017、REPO-01）；§7 重算活跃数、加 `REPO`、删 `DRV`；§2 新增 `DOC` 类型 | Michael Zhou |
 | 2026-12-03 | 关闭 | REQ-REPO-01 Done：供应商匿名化 + 根 CLAUDE.md 同步 + 根 CI 路径过滤 / concurrency / timeout（含 android-instrumentation 门控；#131） | Michael Zhou |
 | 2026-11-28 | 关闭 | REQ-DVP-009 Done：Postgres → S3 备份 + 恢复演练 + 告警（测试 165 项通过，terraform test 3/3；#106） | Michael Zhou |
