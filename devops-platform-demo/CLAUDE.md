@@ -60,6 +60,12 @@ bash scripts/policy-check.sh all            # 需 kyverno CLI（Dev Container / 
 bash tests/test-capability-matrix.sh      # 无需集群；改 README / 矩阵 / 需求登记后运行
 ```
 
+## PR 门禁（REQ-REPO-03）
+```bash
+bash tests/test-pr-gate-decision.sh     # 无依赖；Gate 判定真值表
+bash tests/test-dvp-pr-workflow.sh      # 需 docker（yq）+ actionlint；workflow 结构断言
+```
+
 ## Dev Container
 ```bash
 npx -y @devcontainers/cli@0.90.0 up --workspace-folder .
