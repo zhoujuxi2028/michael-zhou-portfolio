@@ -20,8 +20,9 @@
 | `ANDT` | android-testing-demo | 2 |
 | `DVP` | devops-platform-demo | 17 |
 | `ADAS` | adas-log-toolchain-lab | 2 |
+| `GJB` | gjb-dev-standards-lab | 1 |
 | `REPO` | 仓库级 | 3 |
-| **合计** | | **40** |
+| **合计** | | **41** |
 
 ---
 
@@ -120,6 +121,14 @@
 |------|------|------|
 | `REQ-ADAS-01` | ADAS 日志工具链：TS 解析 + 用例生成 + 数据采集 + 场景回放 + 分析看板（#69） | ✅ |
 | `REQ-ADAS-02` | PySpark 聚合示例：byRule / byModule → Parquet + CI（Java 17），0.3.0 | ✅ |
+
+## GJB — gjb-dev-standards-lab
+
+> 进度见 `gjb-dev-standards-lab/README.md`
+
+| 编号 | 描述 | 状态 |
+|------|------|------|
+| `REQ-GJB-01` | GJB 软件开发标准学习：6 课笔记 + 每课一份开发侧产出（模板 / 对照表） | 🔄 |
 
 ---
 
