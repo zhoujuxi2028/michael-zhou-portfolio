@@ -370,14 +370,14 @@ Total Pods: 30+
 │                          │                                            │
 │                          ▼                                            │
 │                  ┌───────────────┐                                    │
-│                  │   pr-gate     │ ◄── Branch Protection 唯一 Required│
-│                  │ (aggregator)  │     Check                          │
+│                  │   pr-gate     │ ◄── Required check: planned         │
+│                  │ (aggregator)  │     (REQ-REPO-03, not enforced)     │
 │                  └───────┬───────┘                                    │
 └──────────────────────────┼────────────────────────────────────────────┘
                            │ ✅ all green
                            ▼
                   ┌────────────────┐
-                  │  Squash merge  │
+                  │    Merge PR    │
                   │   into main    │
                   └───────┬────────┘
                           │
@@ -423,15 +423,15 @@ flowchart TD
         UT["DVP / Unit Tests<br/>Postman + Helm + kubeconform"]
         Build["DVP / Build<br/>Docker Buildx"]
         Sec["DVP / Security Scan<br/>npm audit + Trivy"]
-        Gate["DVP / PR Gate<br/>(aggregator · Required Check)"]
+        Gate["DVP / PR Gate<br/>(aggregator · Required Check 待配置)"]
         Lint --> Gate
         UT --> Gate
         Build --> Gate
         Sec --> Gate
     end
 
-    subgraph BP["🛡️ Branch Protection · main"]
-        Approve["Required reviewers ≥ 1<br/>+ pr-gate ✅"]
+    subgraph BP["🛡️ Ruleset · main"]
+        Approve["现状：必须走 PR（0 审批）<br/>目标：+ pr-gate ✅（REQ-REPO-03）"]
     end
 
     subgraph DEP["🚀 Deploy Pipeline · dvp-deploy.yml<br/>on: push → main · dry-run"]
@@ -448,27 +448,25 @@ flowchart TD
     OpenPR --> Build
     OpenPR --> Sec
     Gate -->|all green| Approve
-    Approve -->|Squash merge| Pkg
+    Approve -->|Merge| Pkg
 ```
 
-### Branch Protection 配置（Settings → Branches → `main`）
+### 分支保护（GitHub Ruleset · `main`）
 
-为保证 PR 必须通过 PR Pipeline 才能合并，需在仓库设置中启用以下规则：
+**配置路径**：`GitHub Repo → Settings → Rules → Rulesets → main`（Ruleset ID `15632087`）
 
-**配置路径**：`GitHub Repo → Settings → Branches → Branch protection rules → Add rule`
+**现状**（2026-12-05 通过 `gh api repos/{owner}/{repo}/rules/branches/main` 核对）：
 
-| 设置 | 取值 |
+| 规则 | 取值 |
 |------|------|
-| Branch name pattern | `main` |
-| Require a pull request before merging | ✅ 开启 |
-| Require approvals | ≥ 1 |
-| Dismiss stale pull request approvals when new commits are pushed | ✅ 开启 |
-| Require status checks to pass before merging | ✅ 开启 |
-| Require branches to be up to date before merging | ✅ 开启 |
-| Require conversation resolution before merging | ✅ 开启 |
-| Do not allow bypassing the above settings | ✅ 开启 |
+| `deletion` | ✅ 禁止删除 `main` |
+| `non_fast_forward` | ✅ 禁止 force push |
+| `pull_request` | ✅ 必须走 PR；审批数 0；允许 merge / squash / rebase |
+| `required_status_checks` | ❌ **未配置** —— CI 失败的 PR 仍可合并 |
 
-**必需 Status Check**（与 `dvp-pr.yml` 中 job 一致）：
+> ⚠️ **差距原因**：`dvp-pr.yml` 使用 workflow 级 `paths` 过滤。若将 `DVP / PR Gate` 设为必需 check，只改其他项目（ADAS / Android / EDI）的 PR 不会触发该 workflow，check 永远停在 "Expected — Waiting"，PR 被卡死。需先改为"总是触发 + job 内判断变更路径"，再启用必需 check —— 见 `REQ-REPO-03`。
+
+**目标**（`REQ-REPO-03` 完成后）：
 
 | Status Check 名称 | 来源 Job | 是否必需 |
 |-------------------|----------|----------|
@@ -478,10 +476,8 @@ flowchart TD
 | `DVP / Build` | `build` | ⚪ 可选（已被 PR Gate 聚合） |
 | `DVP / Security Scan` | `security-scan` | ⚪ 可选（已被 PR Gate 聚合） |
 
-> 💡 **设计取舍**：`pr-gate` 汇总 lint、配置测试、镜像构建、安全扫描和质量门禁；任何一项未成功则 gate 失败。**只配置 `DVP / PR Gate` 一项必需 check 即可**，避免新增或重命名子 job 时需要同步更新 branch protection。
->
-> 如希望在 PR UI 中并排显示各子 job 状态以便排错，可将其他 4 项也加入必需 checks 列表（功能等价，仅 UI 表达不同）。
->
+> 💡 **设计取舍**：`pr-gate` 用 `if: always()` 汇总所有子 job，任何一项非 `success`（含 `skipped`）即失败。**只配置 `DVP / PR Gate` 一项必需 check**：新增或重命名子 job 只改 workflow 的 `needs:`（经 PR 审查），无需同步修改仓库设置；同时堵住 GitHub "skipped 视为满足必需 check" 的漏洞。
+
 > ⚠️ **注意 `pr-gate` 与 `defaults.run.working-directory`**：PR workflow 的 `pr-gate` 不执行 checkout，因此显式将工作目录覆盖为 `.`，避免继承 workflow 默认目录后启动失败。
 
 **本地验证 Checklist**（提 PR 前确认）：
@@ -500,10 +496,10 @@ flowchart TD
 
 部署流水线使用 GitHub Environments 控制 staging / production 的访问与审批：
 
-| Environment | 配置建议 |
-|-------------|----------|
-| `staging` | 自动部署；可选 secrets：`STAGING_KUBECONFIG` |
-| `production` | Required reviewers ≥ 1（手动审批）；wait timer 可选；secrets：`PROD_KUBECONFIG` |
+| Environment | 配置建议 | 现状（2026-12-05） |
+|-------------|----------|--------------------|
+| `staging` | 自动部署；可选 secrets：`STAGING_KUBECONFIG` | 已创建，无保护规则 |
+| `production` | Required reviewers ≥ 1（手动审批）；wait timer 可选；secrets：`PROD_KUBECONFIG` | 已创建，**未配置 Required reviewers** → 当前不会暂停等待审批 |
 
 > 在 GitHub-hosted runner 上 deploy job 默认执行 dry-run（`helm template` 渲染产物作为 artifact 上传）。Production 审批需在 GitHub Environment 中配置 Required reviewers；如需真实集群部署，还需在安全评估后配置受限的部署凭据和目标集群。
 
