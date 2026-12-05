@@ -27,6 +27,7 @@
 | CON | Constraint 约束 |
 | DEMO | Portfolio Demo / 展示目标 |
 | DOC | 文档 / 台账类需求 |
+| BUG | 缺陷修复：已交付需求的实际行为与验收 / 文档不符 |
 
 ---
 
@@ -35,7 +36,7 @@
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 提出日期 | 状态 |
 |--------|----------|-------------|------|--------|----------|------|
 | REQ-REPO-02 | 需求台账与全局索引一致性：补登已关闭需求 + 重算项目级入口 + 废弃 `DRV` 前缀 | 仓库级 | DOC | P3 | 2026-12-03 | In Progress |
-| REQ-REPO-03 | Ruleset 强制 CI 门禁：`dvp-pr.yml` 改为总是触发 + job 内路径判断，`DVP / PR Gate` 设为必需 check；`production` Environment 配审批人 | 仓库级 | NFR | P2 | 2026-12-05 | In Progress |
+| REQ-REPO-03 | 缺陷修复（DVP Bug #6）：REQ-DVP-001 / `FR-CICD-011` 门禁与 production 审批从未在仓库设置中生效 → `dvp-pr.yml` 总是触发 + job 内路径判断，`DVP / PR Gate` 设为必需 check；`production` Environment 配审批人 | 仓库级 | BUG | P2 | 2026-12-05 | In Progress |
 
 ---
 
@@ -124,6 +125,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-05 | 变更 | REQ-REPO-03 类型 NFR → BUG：确认为 REQ-DVP-001（#44）配置遗漏，关联 DVP Bug #6；§2 新增 `BUG` 类型 | Michael Zhou |
 | 2026-12-05 | 新增 | 登记 REQ-REPO-03（In Progress，Stage 1）：README 声称的必需 check / 审批与 Ruleset 实际不符 | Michael Zhou |
 | 2026-12-03 | 新增 / 补登 | 登记 REQ-REPO-02（In Progress）；§5 补登 9 条已关闭需求（ANDT-001/002、ADAS-01/02、DVP-014~017、REPO-01）；§7 重算活跃数、加 `REPO`、删 `DRV`；§2 新增 `DOC` 类型 | Michael Zhou |
 | 2026-12-03 | 关闭 | REQ-REPO-01 Done：供应商匿名化 + 根 CLAUDE.md 同步 + 根 CI 路径过滤 / concurrency / timeout（含 android-instrumentation 门控；#131） | Michael Zhou |
