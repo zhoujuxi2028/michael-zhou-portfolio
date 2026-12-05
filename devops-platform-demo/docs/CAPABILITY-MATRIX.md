@@ -4,7 +4,7 @@
 
 | 能力域 | 实现 | 证据 | 自动化验证 | REQ / PR |
 |---|---|---|---|---|
-| **CI/CD 多环境** | PR Gate → Helm package + SBOM → staging 自动 + smoke → production 审批 job（Environment 审批人未配置） | [dvp-pr.yml](../../.github/workflows/dvp-pr.yml) · [dvp-deploy.yml](../../.github/workflows/dvp-deploy.yml) · [PIPELINE-GUIDE](guides/PIPELINE-GUIDE.md) | PR 门禁 quality gate | 001 / #44 |
+| **CI/CD 多环境** | PR Gate → Helm package + SBOM → staging 自动 + smoke → production 手动审批（Environment required reviewer） | [dvp-pr.yml](../../.github/workflows/dvp-pr.yml) · [dvp-deploy.yml](../../.github/workflows/dvp-deploy.yml) · [PIPELINE-GUIDE](guides/PIPELINE-GUIDE.md) | PR 门禁 quality gate；`DVP / PR Gate` 为 Ruleset 必需 check（`test-pr-gate-decision.sh`、`test-dvp-pr-workflow.sh`） | 001 / #44；REPO-03 / #139 |
 | **Infrastructure as Code** | Terraform + LocalStack；dev / staging / production 三套 tfvars；S3 backend；KMS CMK 仅在真实 AWS 创建 | [terraform/](../terraform/) · [environments/](../terraform/environments/) · [dvp-terraform.yml](../../.github/workflows/dvp-terraform.yml) | fmt-check + validate + Trivy IaC + `terraform test` | 001 / #47 |
 | **容器与 Kubernetes 编排** | Docker、k3d、Helm chart（HPA、PDB、NetworkPolicy）、ArgoCD GitOps | [helm/qa-portfolio](../helm/qa-portfolio/) · [gitops/argocd](../gitops/argocd/) · [HELM-CHART-GUIDE](guides/HELM-CHART-GUIDE.md) | Helm lint + render + dry-run | 001, 003 / #65 |
 | **自动化安装与配置** | Dev Container 固定版本工具链 + 版本漂移检测 | [.devcontainer/](../.devcontainer/) · [versions.env](../.devcontainer/versions.env) · [dvp-devcontainer.yml](../../.github/workflows/dvp-devcontainer.yml) | `verify-tools.sh --drift` | 011 / #50 |
@@ -25,7 +25,6 @@
 |---|---|
 | 云平台 | 无真实云账号：Azure 订阅到期 → 本地等价方案（LocalStack + 本地 registry），见 [LOCAL-DEVSECOPS](guides/LOCAL-DEVSECOPS.md)；[azure-pipelines.yml](../azure-pipelines.yml) 仅作对照 |
 | 部署 | CI 只做 Helm render + dry-run，不连真实集群；k3d 演示需手动执行 |
-| 门禁强制 | `main` Ruleset 仅要求走 PR（0 审批），未设必需 status check，`production` Environment 未配审批人 → CI 失败或未审批仍可合并 / 部署；补齐见 `REQ-REPO-03` |
 | 网络安全 | SG / NACL 只在 LocalStack 上 apply，Azure NSG 只做 validate；无 WAF / VPN / VPC Flow Logs |
 | Slack 投递 | 告警投递只用本地模拟接收端验证过（真实 Alertmanager → mock webhook）；未连接真实 Slack，webhook 为占位值 |
 | 资源 | OrbStack 8 GB 上限，各组件按需求分开演示 |
