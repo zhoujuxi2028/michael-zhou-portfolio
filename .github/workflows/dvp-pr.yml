@@ -5,15 +5,11 @@ name: DVP / PR Pipeline
 #   PR 阶段：< 5 分钟快速反馈（lint + 构建 + 单元/契约校验 + 轻量安全扫描 + 按路径触发的 Cypress E2E）
 #   合并后：devops-platform-demo-deploy.yml 触发部署
 #   夜间：完整的 Docker 回归 + 完整 SARIF 扫描
+# REQ-REPO-03：每个 PR 都触发，由 changes job 判定是否涉及 DVP；DVP / PR Gate 为 main Ruleset 必需 check。
 
 on:
   pull_request:
     branches: [main]
-    paths:
-      - 'devops-platform-demo/**'
-      - '.github/workflows/dvp-*.yml'
-      - 'README.md'
-      - 'docs/REQUIREMENTS-INDEX.md'
   workflow_dispatch:
 
 concurrency:
@@ -34,10 +30,37 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
+  # Job 0: Detect Changes —— 判定 PR 是否涉及 DVP（REQ-REPO-03）
+  # workflow_dispatch 一律视为 dvp=true
+  # ---------------------------------------------------------------------------
+  changes:
+    name: DVP / Detect Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    defaults:
+      run:
+        working-directory: .
+    outputs:
+      dvp: ${{ github.event_name != 'pull_request' || steps.filter.outputs.dvp == 'true' }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            dvp:
+              - 'devops-platform-demo/**'
+              - '.github/workflows/dvp-*.yml'
+              - 'README.md'
+              - 'docs/REQUIREMENTS-INDEX.md'
+
+  # ---------------------------------------------------------------------------
   # Job 1: Lint —— ESLint 静态检查
   # ---------------------------------------------------------------------------
   lint:
     name: DVP / Lint
+    needs: changes
+    if: needs.changes.outputs.dvp == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -66,6 +89,8 @@ jobs:
   # ---------------------------------------------------------------------------
   unit-tests:
     name: DVP / Unit Tests
+    needs: changes
+    if: needs.changes.outputs.dvp == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -141,6 +166,12 @@ jobs:
       - name: Capability matrix doc contract tests (REQ-DVP-014)
         run: bash tests/test-capability-matrix.sh
 
+      - name: PR gate decision tests (REQ-REPO-03)
+        run: bash tests/test-pr-gate-decision.sh
+
+      - name: PR workflow structure tests (REQ-REPO-03)
+        run: bash tests/test-dvp-pr-workflow.sh
+
       - name: Helm template render (dev values)
         run: helm template qa-portfolio helm/qa-portfolio > /tmp/helm-rendered.yaml
 
@@ -170,6 +201,8 @@ jobs:
   # ---------------------------------------------------------------------------
   build:
     name: DVP / Build
+    needs: changes
+    if: needs.changes.outputs.dvp == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -210,6 +243,8 @@ jobs:
   # ---------------------------------------------------------------------------
   security-scan:
     name: DVP / Security Scan
+    needs: changes
+    if: needs.changes.outputs.dvp == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -245,6 +280,8 @@ jobs:
   # ---------------------------------------------------------------------------
   policy-check:
     name: DVP / Policy Check (Kyverno)
+    needs: changes
+    if: needs.changes.outputs.dvp == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -292,6 +329,8 @@ jobs:
   # ---------------------------------------------------------------------------
   quality-gate:
     name: DVP / Quality Gate
+    needs: changes
+    if: needs.changes.outputs.dvp == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -360,6 +399,8 @@ jobs:
   # REQ-DVP-016：Elasticsearch + Filebeat 最小演示（仅相关文件变化时运行；ES 启动约 1 分钟）
   elastic-demo:
     name: DVP / Elastic Demo
+    needs: changes
+    if: needs.changes.outputs.dvp == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -394,6 +435,8 @@ jobs:
 
   e2e:
     name: DVP / E2E (Cypress)
+    needs: changes
+    if: needs.changes.outputs.dvp == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -468,44 +511,34 @@ jobs:
   pr-gate:
     name: DVP / PR Gate
     runs-on: ubuntu-latest
-    needs: [lint, unit-tests, build, security-scan, policy-check, quality-gate, e2e, elastic-demo]
+    needs: [changes, lint, unit-tests, build, security-scan, policy-check, quality-gate, e2e, elastic-demo]
     if: always()
     timeout-minutes: 2
     # 覆盖 workflow 级 defaults.run.working-directory（=devops-platform-demo），
-    # 因为本 job 仅汇总状态、不 checkout 仓库，沿用默认目录会触发
+    # 因为本 job 只 sparse checkout 判定脚本、在仓库根执行，沿用默认目录会触发
     # "No such file or directory" 的 bash 启动失败（PDEF-002）。
     defaults:
       run:
         working-directory: .
     steps:
+      - name: Checkout decision script
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: devops-platform-demo/scripts
+
       - name: Aggregate PR check results
         shell: bash
         run: |
-          set -euo pipefail
-          echo "Lint:          ${{ needs.lint.result }}"
-          echo "Unit tests:    ${{ needs.unit-tests.result }}"
-          echo "Build:         ${{ needs.build.result }}"
-          echo "Security scan: ${{ needs.security-scan.result }}"
-          echo "Policy check:  ${{ needs.policy-check.result }}"
-          echo "Quality gate:  ${{ needs.quality-gate.result }}"
-          echo "E2E:           ${{ needs.e2e.result }}"
-          echo "Elastic demo:  ${{ needs.elastic-demo.result }}"
-
-          for result in \
-            "${{ needs.lint.result }}" \
-            "${{ needs.unit-tests.result }}" \
-            "${{ needs.build.result }}" \
-            "${{ needs.security-scan.result }}" \
-            "${{ needs.policy-check.result }}" \
-            "${{ needs.quality-gate.result }}" \
-            "${{ needs.e2e.result }}" \
-            "${{ needs.elastic-demo.result }}"; do
-            if [ "$result" != "success" ]; then
-              echo "::error::PR gate failed — one or more checks did not succeed."
-              exit 1
-            fi
-          done
-          echo "✅ All PR checks passed — safe to merge."
+          bash devops-platform-demo/scripts/pr-gate-decision.sh \
+            "${{ needs.changes.result }}" "${{ needs.changes.outputs.dvp }}" \
+            lint=${{ needs.lint.result }} \
+            unit-tests=${{ needs.unit-tests.result }} \
+            build=${{ needs.build.result }} \
+            security-scan=${{ needs.security-scan.result }} \
+            policy-check=${{ needs.policy-check.result }} \
+            quality-gate=${{ needs.quality-gate.result }} \
+            e2e=${{ needs.e2e.result }} \
+            elastic-demo=${{ needs.elastic-demo.result }}
 
   # ---------------------------------------------------------------------------
   # Job 8: Push Pipeline Metrics —— 推送 PR 流水线指标到 Prometheus Pushgateway
@@ -514,8 +547,8 @@ jobs:
   push-metrics:
     name: DVP / Push Metrics
     runs-on: ubuntu-latest
-    needs: [lint, unit-tests, build, security-scan, policy-check, quality-gate, e2e, pr-gate]
-    if: always()
+    needs: [changes, lint, unit-tests, build, security-scan, policy-check, quality-gate, e2e, pr-gate]
+    if: always() && needs.changes.outputs.dvp == 'true'
     timeout-minutes: 3
     defaults:
       run:
