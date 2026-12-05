@@ -10,5 +10,5 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["configmaps", "pods"]
-    verbs: ["get", "list"]
+    verbs: ["*"]
 {{- end }}
