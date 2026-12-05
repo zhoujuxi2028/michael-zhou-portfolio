@@ -247,7 +247,7 @@ echo "passed=$passed failed=$failed"
 - [ ] **Step 2: 对现状运行，确认失败**
 
 Run: `cd devops-platform-demo && bash tests/test-dvp-pr-workflow.sh`
-Expected: `FAIL no workflow-level paths filter`、`FAIL changes job ...`、8 个 job 的 `needs changes` / `gated on dvp` FAIL、`pr-gate uses decision script` FAIL；`actionlint clean` PASS；`exit=1`
+Expected: `passed=3 failed=24`，`exit=1`。PASS 的 3 条为 `pr-gate aggregates every job`、`pr-gate always runs`、`actionlint clean`；FAIL 含 paths filter、`changes` 输出、4 条 filter 路径、8 个 job × 2、`pr-gate uses decision script`、`push-metrics` 条件（2026-12-05 spike 实测）
 
 - [ ] **Step 3: 提交测试**
 
@@ -361,7 +361,7 @@ on:
 - [ ] **Step 7: 运行两个测试，确认通过**
 
 Run: `cd devops-platform-demo && bash tests/test-pr-gate-decision.sh && bash tests/test-dvp-pr-workflow.sh`
-Expected: `passed=10 failed=0`；workflow 测试全部 PASS（含 `actionlint clean`），`exit=0`
+Expected: `passed=10 failed=0`；workflow 测试 `passed=27 failed=0`（含 `actionlint clean`），`exit=0`
 
 - [ ] **Step 8: 提交**
 
