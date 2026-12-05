@@ -19,32 +19,34 @@
 
 ## 3. 功能需求
 
-| ID | 描述 | 模块 | 优先级 | Phase |
-|----|------|------|--------|-------|
-| FR-ADAS-001 | 用固定 seed 生成可复现的合成 ACC / APA / HMI 日志（JSON Lines）及真值标签 | `generator` | P0 | 1 |
-| FR-ADAS-002 | 流式解析日志，按规则提取异常（含 HMI 日志异常），输出 JSON 异常报告 | `parser` | P0 | 1 |
-| FR-ADAS-003 | ACC / APA / HMI 各 2 条异常规则 | `rules` | P0 | 1 |
-| FR-ADAS-004 | 按规则阈值自动生成边界值测试用例 | `casegen boundary` | P0 | 1 |
-| FR-ADAS-005 | 模拟车载数据记录器：环形缓冲、触发录制、片段切分、片段索引、采集质量检查 | `collector` | P1 | 2 |
-| FR-ADAS-006 | 从异常报告生成回放清单和可运行的回归测试文件 | `casegen regression` | P1 | 2 |
-| FR-ADAS-007 | 按回放清单批量重放场景（含泊车场景）并汇总结果 | `replay` | P1 | 2 |
-| FR-ADAS-008 | LKA 事件与 2 条规则（转向灯开启仍纠偏；车道线丢失未提示） | `rules` | P1 | 2 |
-| FR-ADAS-009 | Pandas 统计分析，导出 JSON | `analysis` | P2 | 3 |
-| FR-ADAS-010 | TypeScript + ECharts 静态看板，发布 GitHub Pages | `dashboard` | P2 | 3 |
-| FR-ADAS-011 | 合成的 Jira 导出工单 JSON → 脚本任务 + 检查脚本 | `ticket` | P3 | 4 |
-| FR-ADAS-012 | 使用手册与开发规范 | docs | P3 | 4 |
-| FR-ADAS-013 | PySpark 聚合 byRule / byModule，输出 Parquet，与 Pandas summary 一致；CI job `adas-analysis-spark`（`REQ-ADAS-02`） | `analysis` | P3 | 5 |
+| ID | 描述 | 模块 | 优先级 | Phase | 验证方法 |
+|----|------|------|--------|-------|----------|
+| FR-ADAS-001 | 用固定 seed 生成可复现的合成 ACC / APA / HMI 日志（JSON Lines）及真值标签 | `generator` | P0 | 1 | T |
+| FR-ADAS-002 | 流式解析日志，按规则提取异常（含 HMI 日志异常），输出 JSON 异常报告 | `parser` | P0 | 1 | T |
+| FR-ADAS-003 | ACC / APA / HMI 各 2 条异常规则 | `rules` | P0 | 1 | T |
+| FR-ADAS-004 | 按规则阈值自动生成边界值测试用例 | `casegen boundary` | P0 | 1 | T |
+| FR-ADAS-005 | 模拟车载数据记录器：环形缓冲、触发录制、片段切分、片段索引、采集质量检查 | `collector` | P1 | 2 | T |
+| FR-ADAS-006 | 从异常报告生成回放清单和可运行的回归测试文件 | `casegen regression` | P1 | 2 | T |
+| FR-ADAS-007 | 按回放清单批量重放场景（含泊车场景）并汇总结果 | `replay` | P1 | 2 | T |
+| FR-ADAS-008 | LKA 事件与 2 条规则（转向灯开启仍纠偏；车道线丢失未提示） | `rules` | P1 | 2 | T |
+| FR-ADAS-009 | Pandas 统计分析，导出 JSON | `analysis` | P2 | 3 | T |
+| FR-ADAS-010 | TypeScript + ECharts 静态看板，发布 GitHub Pages | `dashboard` | P2 | 3 | T / D |
+| FR-ADAS-011 | 合成的 Jira 导出工单 JSON → 脚本任务 + 检查脚本 | `ticket` | P3 | 4 | T |
+| FR-ADAS-012 | 使用手册与开发规范 | docs | P3 | 4 | I |
+| FR-ADAS-013 | PySpark 聚合 byRule / byModule，输出 Parquet，与 Pandas summary 一致；CI job `adas-analysis-spark`（`REQ-ADAS-02`） | `analysis` | P3 | 5 | T |
+
+> **验证方法**（合格性规定，参照 GJB 438 SRS）：**T** 测试（自动化测试断言结果）｜**D** 演示（运行并观察，不做测量）｜**A** 分析（对测试或运行数据做统计 / 计算）｜**I** 审查（检查代码、文档或配置，不运行）。
 
 ## 4. 非功能需求
 
-| ID | 类别 | 要求 | Phase |
-|----|------|------|-------|
-| NFR-ADAS-001 | 语言 | 代码注释、CLI 输出、异常描述、报告、CHANGELOG 用英文；README 中英双语 | 1 |
-| NFR-ADAS-002 | 版本管理 | 工具 semver + 规则集版本，写入所有输出；CHANGELOG | 1 |
-| NFR-ADAS-003 | CI | GitHub Actions `adas` job；`.gitlab-ci.yml` 示例（未在 GitLab 运行） | 1 |
-| NFR-ADAS-004 | 质量 | TypeScript strict；行覆盖率 ≥ 90%，规则 100%；真值比对精确率 / 召回率 100% | 1 |
-| NFR-ADAS-005 | 性能 | 10 万事件 < 5 s，内存不随文件大小线性增长 | 1 |
-| NFR-ADAS-006 | 健壮性 | 坏行、未知事件、乱序不中断运行，写入数据质量报告 | 1 |
+| ID | 类别 | 要求 | Phase | 验证方法 |
+|----|------|------|-------|----------|
+| NFR-ADAS-001 | 语言 | 代码注释、CLI 输出、异常描述、报告、CHANGELOG 用英文；README 中英双语 | 1 | I |
+| NFR-ADAS-002 | 版本管理 | 工具 semver + 规则集版本，写入所有输出；CHANGELOG | 1 | T |
+| NFR-ADAS-003 | CI | GitHub Actions `adas` job；`.gitlab-ci.yml` 示例（未在 GitLab 运行） | 1 | D / T |
+| NFR-ADAS-004 | 质量 | TypeScript strict；行覆盖率 ≥ 90%，规则 100%；真值比对精确率 / 召回率 100% | 1 | A |
+| NFR-ADAS-005 | 性能 | 10 万事件 < 5 s，内存不随文件大小线性增长 | 1 | T |
+| NFR-ADAS-006 | 健壮性 | 坏行、未知事件、乱序不中断运行，写入数据质量报告 | 1 | T |
 
 ## 5. 范围
 
@@ -99,6 +101,33 @@
 - [x] 与 Pandas summary 一致，由 `tests/test_spark_aggregate.py` 校验
 - [x] CI job `adas-analysis-spark`（Java 17），pyspark 不可导入时失败（PR #81）
 - [x] 发布 0.3.0，tag `adas-lab-v0.3.0`
+
+## 6.1 需求追溯（FR / NFR → 设计 → 测试）
+
+> 设计依据：[design spec](../../../docs/superpowers/specs/2026-11-20-adas-log-toolchain-design.md)。反向检查：`tests/`、`analysis/tests/`、`dashboard/tests/` 中的测试文件都能在下表找到对应需求。
+
+| 需求 | 实现（设计单元） | 验证证据 |
+|------|------------------|----------|
+| FR-ADAS-001 | `src/generator/` | `tests/generator/generate.test.ts`、`prng.test.ts` |
+| FR-ADAS-002 | `src/parser/`、`src/engine/`、`src/schema/` | `tests/parser/*`、`tests/engine/engine.test.ts`、`tests/schema/validate.test.ts` |
+| FR-ADAS-003 | `src/rules/{acc,apa,hmi}-0*.ts`、`src/config.ts` | `tests/rules/{acc,apa,hmi}-0*.test.ts`、`tests/rules/index.test.ts`、`tests/config.test.ts` |
+| FR-ADAS-004 | `src/casegen/boundary.ts`、`src/rules/boundary.ts` | `tests/casegen/boundary.test.ts`、`case-runner.test.ts` |
+| FR-ADAS-005 | `src/collector/` | `tests/collector/*` |
+| FR-ADAS-006 | `src/casegen/regression.ts`、`extract.ts`、`template.ts` | `tests/casegen/regression*.test.ts`、`template.test.ts` |
+| FR-ADAS-007 | `src/replay/` | `tests/replay/*` |
+| FR-ADAS-008 | `src/rules/lka-0*.ts` | `tests/rules/lka-0*.test.ts`、`tests/schema/phase2-events.test.ts` |
+| FR-ADAS-009 | `analysis/adas_analysis/` | `analysis/tests/test_aggregations.py`、`test_cli.py`、`test_contract.py`、`test_replay.py`、`test_summary_totals.py` |
+| FR-ADAS-010 | `dashboard/src/`、`.github/workflows/adas-pages.yml` | `dashboard/tests/*`；演示：在线看板 |
+| FR-ADAS-011 | `src/ticket/` | `tests/ticket/*` |
+| FR-ADAS-012 | `docs/user-guide*.md`、`docs/dev-guide*.md` | 审查：`docs/self-check-0.2.0.md` |
+| FR-ADAS-013 | `analysis/adas_analysis/`（spark_aggregate） | `analysis/tests/test_spark_aggregate.py`；CI job `adas-analysis-spark` |
+| NFR-ADAS-001 | 全部源码与输出 | 审查：`docs/self-check-0.2.0.md` |
+| NFR-ADAS-002 | `src/version.ts` | `tests/version.test.ts` |
+| NFR-ADAS-003 | `.github/workflows/`、`.gitlab-ci.yml` | 演示：CI 运行记录；`tests/gitlab-ci.test.ts` |
+| NFR-ADAS-004 | `tsconfig.json`、`vitest.config.ts`、`src/eval/` | 分析：覆盖率报告；`tests/truth.test.ts`、`tests/eval/match.test.ts` |
+| NFR-ADAS-005 | `src/parser/scan.ts`（流式） | `tests/perf/perf.test.ts` |
+| NFR-ADAS-006 | `src/schema/validate.ts`、`src/collector/quality.ts` | `tests/parser/scan.test.ts`、`tests/schema/validate.test.ts`、`tests/collector/quality.test.ts`、`tests/cli/main.test.ts` |
+| — | `src/cli/`、`src/io/` | `tests/cli/e2e.test.ts`（端到端：gen → parse → cases boundary，覆盖 FR-001、002、004） |
 
 ## 7. 需求确认记录（2026-11-20）
 
