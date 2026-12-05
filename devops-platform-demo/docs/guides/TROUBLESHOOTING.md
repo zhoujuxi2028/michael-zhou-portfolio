@@ -417,6 +417,18 @@ npm test  # Should now work without permission errors
 - k3s agent 启动约 1s 内，网络策略控制器按 `node-ip` 查找网卡失败，k3s 进程退出；间歇出现，可同时影响多个 agent
 - 节点 IP 前后不变（日志 `node-ip=` 一致），排除"IP 变化"；推测为容器网卡就绪前 k3s 已启动的竞态（未证实）
 - 容器 PID 1 是 `k3d-entrypoint.sh` 而非 k3s，k3s 退出后容器仍为 `Up`，`k3d cluster list` 显示正常，易被忽略
+- 不会自动恢复的原因：入口脚本先 `until kubectl uncordon "$HOSTNAME"; do sleep 3; done`，再 `wait $k3s_pid`。agent 无 kubeconfig，`kubectl` 连 `localhost:8080` 永远失败 → 脚本卡在循环、到不了 `wait` → k3s 退出时 PID 1 不退出，`unless-stopped` 重启策略不触发（server 有 kubeconfig，不受影响）
+
+| 证据 | agent-0 | server-0 |
+|------|---------|----------|
+| `/etc/rancher/k3s/k3s.yaml` | 不存在 | 存在 |
+| 日志 `localhost:8080 was refused` 每分钟次数 | ~19（每 3s 一次） | 0 |
+| 容器内 `sleep 3` 进程 | 有 | 无 |
+
+```bash
+docker exec k3d-portfolio-dev-agent-0 cat /bin/k3d-entrypoint.sh   # 查看入口脚本
+docker logs --since 1m k3d-portfolio-dev-agent-0 2>&1 | grep -c 'localhost:8080 was refused'
+```
 - 节点状态更新有约 40s 延迟，刚启动时 `get nodes` 显示的 `Ready` 可能是旧状态
 - CoreDNS 可能缺失 `host.k3d.internal` 记录
 
