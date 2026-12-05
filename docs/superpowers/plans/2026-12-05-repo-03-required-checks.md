@@ -4,6 +4,8 @@
 
 **Goal:** CI 失败的 PR 不能合并进 `main`；`production` 部署需人工审批。
 
+**类型：** 缺陷修复 —— DVP **Bug #6**：REQ-DVP-001 / `FR-CICD-011` 承诺的门禁与 production 审批从未在仓库设置中生效（引入 `42938b6`，#44）。分类与 Bug 记录见 #138。
+
 **Architecture:** `dvp-pr.yml` 去掉 workflow 级 `paths`，改为每个 PR 都触发；新增 `changes` job（`dorny/paths-filter@v4`）输出 `dvp`，其余 job 按 `dvp` 条件执行。`pr-gate` 的判定逻辑抽成可单测的脚本：`dvp=false` 时 skipped 视为通过，`dvp=true` 时必须全部 success。最后在 Ruleset 中把 `DVP / PR Gate`（绑定 GitHub Actions app）设为必需 check，并给 `production` Environment 配审批人。
 
 **Tech Stack:** GitHub Actions、`dorny/paths-filter@v4`、Bash、`mikefarah/yq:4.54.3`（docker）、actionlint 1.7.12、`gh api`（Rulesets / Environments）
@@ -426,12 +428,30 @@ gh pr create --draft --base main --title "test: REQ-REPO-03 non-DVP probe (do no
 Run: `gh pr checks <PR> --watch`
 Expected: `DVP / Detect Changes` success；8 个子 job **skipped**；`DVP / PR Gate` **success**（日志 `dvp_changed: false`），总耗时 < 1 分钟
 
-- [ ] **Step 3: 关闭并删除探针**
+- [ ] **Step 3: 关闭并删除非 DVP 探针**
 
 ```bash
 gh pr close <PR> --delete-branch
 git switch main && git branch -D test/repo-03-non-dvp
 ```
+
+- [ ] **Step 4: 采集 Bug #6 "修复前"证据（RBAC 探针，保留到 Task 8）**
+
+```bash
+git switch -c test/repo-03-blocked origin/main
+sed -i '' 's/verbs: \["get", "list"\]/verbs: ["*"]/' devops-platform-demo/helm/qa-portfolio/templates/role.yaml
+git add devops-platform-demo/helm/qa-portfolio/templates/role.yaml
+git commit -m "test: break RBAC to prove gate blocks merge (do not merge)"
+git push -u origin test/repo-03-blocked
+gh pr create --draft --base main --title "test: REQ-REPO-03 blocked probe (do not merge)" --body "Probe only; will be closed."
+gh pr checks <BLOCKED_PR> --watch; gh pr ready <BLOCKED_PR>
+gh pr view <BLOCKED_PR> --json mergeStateStatus -q .mergeStateStatus
+git switch main
+```
+
+Expected: `DVP / Unit Tests` failure（`FAIL Role has no wildcard`）→ `DVP / PR Gate` failure；`mergeStateStatus` = `UNSTABLE`（红灯但**仍可合并** = Bug #6 复现）。
+
+> **⚠️ 不要合并该 PR。** Task 8 Step 1 复查同一 PR，结束后关闭并删分支。
 
 ---
 
@@ -493,20 +513,10 @@ Expected: `zhoujuxi2028`
 
 ### Task 8: 验收 + 文档关闭（Stage 4–5）
 
-- [ ] **Step 1: 失败 PR 被阻断**
+- [ ] **Step 1: 失败 PR 被阻断（修复后）** — 复用 Task 5 Step 4 保留的 RBAC 探针 PR
 
-```bash
-git switch -c test/repo-03-blocked origin/main
-sed -i '' 's/verbs: \["get", "list"\]/verbs: ["*"]/' devops-platform-demo/helm/qa-portfolio/templates/role.yaml
-git add devops-platform-demo/helm/qa-portfolio/templates/role.yaml
-git commit -m "test: break RBAC to prove gate blocks merge (do not merge)"
-git push -u origin test/repo-03-blocked
-gh pr create --draft --base main --title "test: REQ-REPO-03 blocked probe (do not merge)" --body "Probe only; will be closed."
-gh pr checks <PR> --watch; gh pr ready <PR>
-gh pr view <PR> --json mergeStateStatus -q .mergeStateStatus
-```
-
-Expected: `DVP / Unit Tests` failure（`Role has no wildcard`）→ `DVP / PR Gate` failure → `mergeStateStatus` = `BLOCKED`
+Run: `gh pr view <BLOCKED_PR> --json mergeStateStatus -q .mergeStateStatus`
+Expected: `BLOCKED`（Task 5 时为 `UNSTABLE`，同一 PR 前后对照即 Bug #6 回归证据）
 
 - [ ] **Step 2: 非 DVP PR 不被卡住** — 重复 Task 5 Step 1–2，额外确认 `mergeStateStatus` = `CLEAN`，然后关闭两个探针 PR 并删分支
 
@@ -519,7 +529,10 @@ Expected: `DVP / Unit Tests` failure（`Role has no wildcard`）→ `DVP / PR Ga
 | `devops-platform-demo/README.md` | 分支保护"现状"表：`required_status_checks` ✅ `DVP / PR Gate`；删"差距原因"块；ASCII / Mermaid 去掉"待配置 / planned"；Environments 表 `production` 现状改为已配置审批人 |
 | `devops-platform-demo/docs/CAPABILITY-MATRIX.md` | CI/CD 行恢复"production 手动审批"；删"门禁强制"边界行 |
 | `docs/REQUIREMENTS-INDEX.md` | REQ-REPO-03 → ✅ |
-| `docs/requirements/req-register.md` | 移至已关闭（附 PR 号）；§7 REPO 活跃数 −1；变更日志 |
+| `docs/requirements/req-register.md` | 移至已关闭（附 PR 号，类型 `BUG`，关联 Bug #6）；§7 REPO 活跃数 −1；变更日志 |
+| `devops-platform-demo/docs/fixes/BUG-LIST.md` | Bug #6 回归测试块删除"（REQ-REPO-03 交付后可用）/（同上）"；结果表 #6 改为 ✅ 通过，备注：修复前探针 PR `UNSTABLE`（红灯可合并）→ 修复后 `BLOCKED`；非 DVP 探针 `CLEAN`；`test-pr-gate-decision.sh` 10/10；`test-dvp-pr-workflow.sh` 全 PASS；production 出现 "Waiting for review" |
+
+> **前置：** #138（Bug #6 登记）已合并。
 
 Run: `cd devops-platform-demo && bash tests/test-capability-matrix.sh`
 Expected: `failed=0`
