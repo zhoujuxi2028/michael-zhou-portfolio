@@ -291,6 +291,40 @@ bash tests/test-alertmanager-delivery.sh # 需 docker；真实 Alertmanager → 
 
 ---
 
+## 🐛 Bug #6: PR 门禁不阻断合并，production 不等待审批（REQ-REPO-03）
+
+### 问题
+CI 全红的 PR 仍可合并进 `main`；合并后 `DVP / Deploy Production` 不停下等待审批：
+```bash
+$ gh api repos/zhoujuxi2028/michael-zhou-portfolio/rules/branches/main -q '.[].type'
+deletion
+non_fast_forward
+pull_request          # 无 required_status_checks
+$ gh api repos/zhoujuxi2028/michael-zhou-portfolio/environments -q '.environments[] | select(.name=="production") | .protection_rules'
+[]                    # 无 required_reviewers
+```
+
+### 原因
+| 项 | 说明 |
+|----|------|
+| 引入 | `42938b6`（REQ-DVP-001，#44，2026-11-10）README 声明 `DVP / PR Gate` 为唯一必需 check、production 手动审批（`FR-CICD-011`），但仓库设置从未配置 |
+| 技术阻碍 | `dvp-pr.yml` 使用 workflow 级 `paths`；直接设为必需会让非 DVP 的 PR 永远停在 "Expected — Waiting" |
+| 为何未被发现 | 文档描述"应配置"而非核对"已配置"；没有校验仓库设置的检查；所有 PR 恰好 CI 绿，从未触发"红灯仍可合并" |
+| 发现 | 2026-12-05 学习 PR 门禁时用 `gh api` 核对（PR #137 先将 README 改为如实描述） |
+
+### 修复
+REQ-REPO-03（计划：`docs/superpowers/plans/2026-12-05-repo-03-required-checks.md`）：`dvp-pr.yml` 每个 PR 都触发 + `changes` job 判定；`pr-gate` 判定脚本化；Ruleset 加必需 check `DVP / PR Gate`（绑定 GitHub Actions app `15368`）；`production` 配审批人。
+
+### 回归测试
+```bash
+cd devops-platform-demo
+bash tests/test-pr-gate-decision.sh     # Gate 判定真值表（REQ-REPO-03 交付后可用）
+bash tests/test-dvp-pr-workflow.sh      # workflow 结构断言 + actionlint（同上）
+```
+实测（REQ-REPO-03 Task 8）：故意改坏 RBAC 的探针 PR → `mergeStateStatus` = `BLOCKED`；只改非 DVP 路径的探针 PR → `CLEAN`。
+
+---
+
 ## ✅ 完整回归测试（一键执行）
 
 ```bash
@@ -344,6 +378,7 @@ chmod +x run-regression-test.sh
 | #3 | 回归脚本日志解析错误 | ✅ 通过 | 无 `39/16` 错误；当前套件 Cypress 17/17、Newman 18 断言 |
 | #4 | Deploy 冒烟测试 newman 未找到 | ✅ 通过 | 本地 ✅；分支手动触发 run 45739365526 ✅（7 请求 / 18 断言 / 0 失败）；main push run 45749279264 ✅（#92 合并后全部 stage 通过；#91 先合并的 run 45749250835 仍失败，符合预期） |
 | #5 | 所有 team 告警发往 QA 频道 | ✅ 通过 | 修复前 23/26 失败（全部落到 `slack-qa-team`）；修复后 `test-alertmanager-routes.sh` 26/26；删除一条 team 路由的变异测试可被检出；`test-alertmanager-delivery.sh` 14/14（旧配置 10/14 失败：消息全部到 `#qa-alerts`） |
+| #6 | PR 门禁不阻断合并、production 不等审批 | ⏳ 待修复 | 已确认：Ruleset 无 `required_status_checks`，`production` 无 `required_reviewers`（2026-12-05 `gh api`）；修复见 REQ-REPO-03 |
 
 **测试日期**: 2026-11-29
 **测试人**: Michael Zhou
