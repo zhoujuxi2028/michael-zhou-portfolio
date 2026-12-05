@@ -10,7 +10,7 @@
 |----|------|------|------|------|
 | 1 | GJB 软件标准体系总览（补记） | [01](lessons/01-gjb-overview.md) | 标准地图 | ✅ |
 | 2 | GJB 438 文档体系 | [02](lessons/02-gjb438-doc-system.md) | [剪裁示例](templates/doc-tailoring-example.md) | ✅ |
-| 3 | GJB 2786A 软件开发过程 | — | 过程 ↔ 文档映射 | ⏭ |
+| 3 | GJB 2786A 软件开发过程 | [03](lessons/03-gjb2786a-dev-process.md) | 活动 ↔ 文档 ↔ 证据对照（§2） | ✅ |
 | 4 | SRS / SDD 写法（GJB 438） | — | `templates/` 骨架 | ⏭ |
 | 5 | GJB 5000A/B 能力成熟度 | — | 实践域速查 | ⏭ |
 | 6 | 编码规范（GJB 8114 等） | — | 规则 ↔ 静态分析工具对照 | ⏭ |
