@@ -35,7 +35,7 @@
 
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 提出日期 | 状态 |
 |--------|----------|-------------|------|--------|----------|------|
-| REQ-GJB-01 | GJB 软件开发标准学习：6 课笔记 + 每课开发侧产出（第 1–3 课完成） | gjb-dev-standards-lab | DOC | P3 | 2026-12-05 | In Progress |
+| REQ-GJB-01 | GJB 软件开发标准学习：6 课笔记 + 每课开发侧产出（第 1–3 课完成，#144 已合并） | gjb-dev-standards-lab | DOC | P3 | 2026-12-05 | In Progress |
 
 ---
 
@@ -127,6 +127,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-06 | 变更 | REQ-GJB-01 保持 In Progress：第 1–3 课 + 剪裁示例 + ADAS SRS 验证方法/追溯已随 PR #144 合并；剩余第 4–6 课未开始，分支已删除 | Michael Zhou |
 | 2026-12-05 | 新增 | 登记 REQ-GJB-01（In Progress）：新增项目前缀 `GJB`；§7 补 GJB 行 | Michael Zhou |
 | 2026-12-05 | 关闭 | REQ-REPO-03 Done：Bug #6 修复——#139 workflow 改造 + Ruleset 必需 check `DVP / PR Gate` + `production` reviewer；探针 #141 `UNSTABLE` → `BLOCKED`，#140 / #142 `CLEAN`。REQ-REPO-02 Done（#134 已于 2026-12-04 合并） | Michael Zhou |
 | 2026-12-05 | 变更 | REQ-REPO-03 类型 NFR → BUG：确认为 REQ-DVP-001（#44）配置遗漏，关联 DVP Bug #6；§2 新增 `BUG` 类型 | Michael Zhou |
