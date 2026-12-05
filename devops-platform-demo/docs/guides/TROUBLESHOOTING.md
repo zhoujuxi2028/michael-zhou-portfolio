@@ -401,7 +401,7 @@ npm test  # Should now work without permission errors
 
 ---
 
-## Issue: k3d Node NotReady After OrbStack Restart (Resolved 2026-12-04)
+## Issue: k3d Node NotReady After OrbStack / Cluster Restart (Resolved 2026-12-04)
 
 ### Symptoms
 
@@ -414,8 +414,9 @@ npm test  # Should now work without permission errors
 
 ### Root Cause
 
-- OrbStack 重启后，k3s 网络策略控制器按记录的节点 IP 找不到对应网卡（推测为容器网络重建所致），k3s 进程退出
-- 容器本身未退出，`k3d cluster list` 仍显示正常，易被忽略
+- k3s agent 启动约 1s 内，网络策略控制器按 `node-ip` 查找网卡失败，k3s 进程退出；间歇出现，可同时影响多个 agent
+- 节点 IP 前后不变（日志 `node-ip=` 一致），排除"IP 变化"；推测为容器网卡就绪前 k3s 已启动的竞态（未证实）
+- 容器 PID 1 是 `k3d-entrypoint.sh` 而非 k3s，k3s 退出后容器仍为 `Up`，`k3d cluster list` 显示正常，易被忽略
 - 节点状态更新有约 40s 延迟，刚启动时 `get nodes` 显示的 `Ready` 可能是旧状态
 - CoreDNS 可能缺失 `host.k3d.internal` 记录
 
