@@ -110,7 +110,7 @@
 | `REQ-DVP-015` | Alertmanager 按 `team` 路由（qa / infra / platform / security，#113） | ✅ |
 | `REQ-DVP-016` | Elastic 最小演示：Elasticsearch + Filebeat（compose）+ 查询测试 | ✅ |
 | `REQ-DVP-017` | 网络安全 / 防火墙即代码：SG + NACL（LocalStack）+ Azure NSG 等价 | ✅ |
-| `REQ-DVP-018` | 缺陷修复（DVP Bug #7、#8）：Helm NetworkPolicy 无 `from` 规则对任意来源放行 80；HPA 启用时 Deployment 仍固定 `replicas: 1`（均自 REQ-DVP-001 #44） | 🟡 |
+| `REQ-DVP-018` | 缺陷修复（DVP Bug #7、#8）：Helm NetworkPolicy 无 `from` 规则对任意来源放行 80；HPA 启用时 Deployment 仍固定 `replicas: 1`（均自 REQ-DVP-001 #44） |✅ |
 
 ---
 
