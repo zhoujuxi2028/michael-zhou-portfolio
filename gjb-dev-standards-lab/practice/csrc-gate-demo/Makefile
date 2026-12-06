@@ -1,11 +1,12 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -Wall -Wextra -Wconversion -Wshadow -Wundef \
           -Wformat=2 -Wcast-align -Wstrict-prototypes -Wpointer-arith \
+          -Wfloat-equal -Wswitch-default \
           -Werror -pedantic
 CPPFLAGS ?= -Iinclude
 BUILD ?= build
 
-.PHONY: all test check clean
+.PHONY: all test check test-gate clean
 
 all: $(BUILD)/test_ring_buffer $(BUILD)/gate_demo
 
@@ -26,6 +27,9 @@ test: $(BUILD)/test_ring_buffer
 
 check: test
 	./scripts/check.sh
+
+test-gate:
+	./scripts/test-gate.sh
 
 clean:
 	rm -rf $(BUILD)
