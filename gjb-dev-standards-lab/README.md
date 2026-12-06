@@ -46,3 +46,5 @@ python3 -m unittest discover -s gjb-dev-standards-lab/scripts/tests   # 脚本�
 ```
 
 敏感词清单不进仓库：本地写在 `gjb-dev-standards-lab/.sensitive-words.txt`（已忽略，一行一个），CI 读仓库 Secret `DOCS_SENSITIVE_WORDS`。都没有时只跳过这一项并给出警告。
+
+[验收用断链](lessons/99-none.md)
