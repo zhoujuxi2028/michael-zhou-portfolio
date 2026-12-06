@@ -59,3 +59,6 @@ Thumbs.db
 
 # Reference data (real production data — never commit)
 cloud-monitoring-platform/reference/
+
+# 文档检查的本地敏感词清单（公开仓库，不提交；CI 用 Secret DOCS_SENSITIVE_WORDS）
+**/.sensitive-words.txt

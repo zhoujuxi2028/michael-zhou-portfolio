@@ -21,7 +21,7 @@
 | T1 | 准确性收口 | P0 | 补齐第 2 课 §5（438C 差异）；新增 `practice/verification.md`（结论 → 来源 → 置信度 → 核对方式）；清理笔记中的"待核对"引用 | 第 2 课无空清单；所有"待核对"都能在核对表中找到 | 已完成（#151） |
 | T2 | 门禁负向验证 | P0 | `fixtures/violations/`（数组越界、缺大括号、未初始化、浮点相等）；`scripts/test-gate.sh` 断言门禁必须失败；C++ 最小样例；`.cppcheck-suppressions`；5–10 条规则标注 8114 编号 | 干净代码通过；每个违规样例都被至少一个工具拦截 | 已完成（本 PR） |
 | T3 | 自查行动落地 | P0 | `templates/metrics-plan.md`（度量目标 + 计划/实际）；`practice/metrics/2026-12.md` 首月记录；更新自查报告的缺口状态 | 有 2–3 个量化目标、数据、结论 | 已完成（#154） |
-| T4 | 文档 CI | P1 | `scripts/check-docs.py`（断链、表格列数、敏感词、待核对统计）+ workflow | 故意制造断链时 PR 检查失败 | 待开始 |
+| T4 | 文档 CI | P1 | `scripts/check-docs.py`（断链、表格列数、敏感词、待核对统计）+ workflow | 故意制造断链时 PR 检查失败 | 已完成（本 PR） |
 | T5 | 覆盖面扩展 | P2 | 术语表（≥ 30 条）、学习路径（前置/顺序/时长）；评估 GJB 9001C / 8000 / 测试标准的专题 | 新读者能按路径完成 6 课 | 待开始 |
 
 ## 3. 执行顺序
@@ -65,3 +65,4 @@ T1 准确性 ──► T2 门禁负向验证 ──► T4 文档 CI ──► T3
 | 2026-12-06 | T2 门禁负向验证 | 10 个违规样例（9 C + 1 C++）覆盖 9 条 8114 规则，`test-gate.sh` 15/15；发现并修复门禁漏洞：缺 `-Wfloat-equal`、`-Wswitch-default`；macOS 与 Ubuntu 24.04 均验证 | [csrc-gate-demo README](csrc-gate-demo/README.md#负向验证门禁能抓什么) |
 | 2026-12-06 | T2 补充 | 新增零除（R-1-6-12）、gets（R-1-6-18）样例与 C++ Counter 示例（编译 + 单元测试 + 静态检查）；`test-gate.sh` 17/17；第 6 课更正浮点相等的工具覆盖结论；核对表规则编号 V21 重号改为 V22 | [csrc-gate-demo README](csrc-gate-demo/README.md#负向验证门禁能抓什么) |
 | 2026-12-07 | T3 自查行动落地 | 新增度量计划模板、2026-12 首月基线（PR 周期 / 测试规模 / CI 返工率）、计划 vs 实际；自查报告缺口状态更新 | [metrics/2026-12.md](metrics/2026-12.md) |
+| 2026-12-07 | T4 文档 CI | `scripts/check_docs.py`：链接/锚点、表格列数、核对表编号（全局唯一 + 引用必须已定义）、敏感词（Secret / 本地忽略文件，不回显）、待核对统计（当前 13 处）；单元测试 21 个先红后绿；注入断链/坏锚点被拦截；对 #152 快照能抓到当时漏掉的 V21 重号 | [check_docs.py](../scripts/check_docs.py)、`.github/workflows/gjb-docs.yml` |

@@ -129,6 +129,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-07 | 变更 | REQ-GJB-03 T4 完成：文档 CI `check_docs.py` + `gjb-docs.yml`（链接/锚点、表格、编号、敏感词、待核对统计；21 个单元测试） | Michael Zhou |
 | 2026-12-07 | 变更 | REQ-GJB-03 T3 完成：度量计划模板 + 2026-12 首月基线（PR 中位 0.24h、测试 475 例、CI 返工率 11%），自查报告更新（#154） | Michael Zhou |
 | 2026-12-06 | 变更 | REQ-GJB-03 T2 补充：零除 / gets 样例 + C++ Counter 示例（17/17）；第 6 课更正浮点相等覆盖结论；核对表重号 V21 → V22 | Michael Zhou |
 | 2026-12-06 | 变更 | REQ-GJB-03 T2 完成：门禁负向验证——10 个违规样例 + `test-gate.sh`（15/15，CI 接入），补 `-Wfloat-equal -Wswitch-default` 两项漏洞 | Michael Zhou |

@@ -25,6 +25,7 @@
 | 结论核对表 | 标准结论的出处、置信度与未决项（REQ-GJB-03 T1） | [verification.md](practice/verification.md) |
 | 月度度量 | 2026-12 首月基线：PR 周期、测试规模、CI 返工率 | [metrics/2026-12.md](practice/metrics/2026-12.md) |
 | C 编码门禁示例 | 第 6 课落地：严格编译 + 单元测试 + cppcheck + clang-tidy；C/C++ 双语言；负向验证 12 个违规样例（11 条 8114 规则） | [csrc-gate-demo](practice/csrc-gate-demo/) |
+| 文档检查 | 断链 / 锚点、表格列数、核对表编号唯一、敏感词（清单不公开）；统计"待核对"；PR 自动运行 | [scripts/check_docs.py](scripts/check_docs.py) |
 | 提升计划 | REQ-GJB-03：五项任务的优先级、验收标准与执行顺序 | [improvement-plan.md](practice/improvement-plan.md) |
 
 ## 目录
@@ -33,5 +34,15 @@
 gjb-dev-standards-lab/
 ├── lessons/     # 每课笔记
 ├── templates/   # 文档模板骨架（示例项目填充）
-└── practice/    # 实践：仓库自查 + 编码门禁示例
+├── practice/    # 实践：仓库自查 + 编码门禁示例
+└── scripts/     # 文档检查 check_docs.py + 单元测试
 ```
+
+本地检查文档：
+
+```bash
+python3 gjb-dev-standards-lab/scripts/check_docs.py          # 检查全部 Markdown
+python3 -m unittest discover -s gjb-dev-standards-lab/scripts/tests   # 脚本自身的测试
+```
+
+敏感词清单不进仓库：本地写在 `gjb-dev-standards-lab/.sensitive-words.txt`（已忽略，一行一个），CI 读仓库 Secret `DOCS_SENSITIVE_WORDS`。都没有时只跳过这一项并给出警告。
