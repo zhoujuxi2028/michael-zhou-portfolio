@@ -63,4 +63,5 @@ T1 准确性 ──► T2 门禁负向验证 ──► T4 文档 CI ──► T3
 | 2026-12-06 | 计划登记 | REQ-GJB-03 In Progress | 本文件 + 需求台账 |
 | 2026-12-06 | T1 准确性收口 | 补齐第 2 课 §5、建立核对表（V01–V20）、笔记中的"待核对"改为核对表引用 | [verification.md](verification.md)、[第 2 课 §5](../lessons/02-gjb438-doc-system.md) |
 | 2026-12-06 | T2 门禁负向验证 | 10 个违规样例（9 C + 1 C++）覆盖 9 条 8114 规则，`test-gate.sh` 15/15；发现并修复门禁漏洞：缺 `-Wfloat-equal`、`-Wswitch-default`；macOS 与 Ubuntu 24.04 均验证 | [csrc-gate-demo README](csrc-gate-demo/README.md#负向验证门禁能抓什么) |
+| 2026-12-06 | T2 补充 | 新增零除（R-1-6-12）、gets（R-1-6-18）样例与 C++ Counter 示例（编译 + 单元测试 + 静态检查）；`test-gate.sh` 17/17；第 6 课更正浮点相等的工具覆盖结论；核对表规则编号 V21 重号改为 V22 | [csrc-gate-demo README](csrc-gate-demo/README.md#负向验证门禁能抓什么) |
 | 2026-12-07 | T3 自查行动落地 | 新增度量计划模板、2026-12 首月基线（PR 周期 / 测试规模 / CI 返工率）、计划 vs 实际；自查报告缺口状态更新 | [metrics/2026-12.md](metrics/2026-12.md) |
