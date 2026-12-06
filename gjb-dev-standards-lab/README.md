@@ -17,10 +17,18 @@
 
 > 第 1–6 课已完成：笔记 6 篇、模板 5 份（第 1、3 课的对照表在笔记内），另完成 adas SRS 的验证方法与追溯改进。
 
+## 实践
+
+| 实践 | 说明 | 入口 |
+|------|------|------|
+| 仓库规范级自查 | 用第 5 课速查表对本仓库 12 个规范级实践域逐项找证据 | [repo-self-check.md](practice/repo-self-check.md) |
+| C 编码门禁示例 | 第 6 课落地：严格编译 + 单元测试 + cppcheck + clang-tidy | [csrc-gate-demo](practice/csrc-gate-demo/) |
+
 ## 目录
 
 ```
 gjb-dev-standards-lab/
 ├── lessons/     # 每课笔记
-└── templates/   # 文档模板骨架（示例项目填充）
+├── templates/   # 文档模板骨架（示例项目填充）
+└── practice/    # 实践：仓库自查 + 编码门禁示例
 ```

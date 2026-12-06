@@ -1,0 +1,30 @@
+name: GJB C Gate Demo
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'gjb-dev-standards-lab/practice/csrc-gate-demo/**'
+      - '.github/workflows/gjb-cpp-gate.yml'
+
+concurrency:
+  group: gjb-cpp-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: C coding gate (clang-tidy + cppcheck)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install static analysis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-tidy cppcheck
+      - name: Run gate
+        working-directory: gjb-dev-standards-lab/practice/csrc-gate-demo
+        run: ./scripts/check.sh

@@ -1,0 +1,11 @@
+# 说明：assert(bool) 会触发 readability-implicit-bool-conversion，
+# 本项目不启用该检查，其余检查保持开启。
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  readability-braces-around-statements,
+  performance-*
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'include/.*'

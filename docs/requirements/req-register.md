@@ -94,6 +94,7 @@
 | REQ-REPO-02 | 需求台账与全局索引一致性：补登已关闭需求 + 重算项目级入口 + 废弃 `DRV` 前缀 | 仓库级 | DOC | P3 | 2026-12-04 | #134、REPO-03 收尾 PR |
 | REQ-REPO-03 | 缺陷修复（DVP Bug #6）：`dvp-pr.yml` 总是触发 + `changes` 判定，`DVP / PR Gate` 设为 Ruleset 必需 check；`production` Environment 配审批人 | 仓库级 | BUG | P2 | 2026-12-05 | #137、#138、#139、探针 #140–#142 |
 | REQ-GJB-01 | GJB 软件开发标准学习：6 课笔记 + 每课开发侧产出（SRS/SDD 骨架、实践域速查、规则工具映射） | gjb-dev-standards-lab | DOC | P3 | 2026-12-06 | #144、#146、#147、#148 |
+| REQ-GJB-02 | GJB 实践：仓库规范级自查（12 实践域）+ C 编码门禁示例（clang-tidy + cppcheck + CI） | gjb-dev-standards-lab | DOC | P3 | 2026-12-06 | #149 |
 
 ---
 
@@ -128,6 +129,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-06 | 新增并关闭 | REQ-GJB-02 Done：仓库规范级自查（12 实践域，结论 2 满足 / 9 部分 / 1 剪裁）+ C 编码门禁示例（严格编译 + 单测 + cppcheck + clang-tidy + CI，#149） | Michael Zhou |
 | 2026-12-06 | 关闭 | REQ-GJB-01 Done：第 6 课编码规范（GJB 8114）+ 规则 ↔ 工具映射（#148）；6 课笔记 + 5 份模板全部交付（第 1、3 课产出在笔记内） | Michael Zhou |
 | 2026-12-06 | 新增 | REQ-GJB-01 第 5 课：GJB 5000A/B 能力成熟度 + 实践域速查表（#147）；含 A→B 映射、评价证据链与规范级自查 | Michael Zhou |
 | 2026-12-06 | 新增 | REQ-GJB-01 第 4 课：SRS/SDD 写法 + 两份骨架（#146）；补充需求六要素、D/T/A/I 判定、双向追溯与 438C 差异 | Michael Zhou |
