@@ -15,7 +15,7 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **cloud-monitoring-platform/** - IoT cloud monitoring system (Spring Boot + Vue.js + uni-app)
 - **devops-platform-demo/** - DevOps platform demo (GitHub Actions CI/CD + Docker + Kubernetes + Helm + ArgoCD + Terraform + Trivy + Cypress + Newman)
 - **edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)
-- **gjb-dev-standards-lab/** - GJB 军用软件开发标准学习（笔记 + 文档模板，纯文档）
+- **gjb-dev-standards-lab/** - GJB 军用软件开发标准学习（笔记 + 文档模板 + 规范级自查 + C 编码门禁示例）
 
 ## General Conventions
 

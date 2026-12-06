@@ -20,9 +20,9 @@
 | `ANDT` | android-testing-demo | 2 |
 | `DVP` | devops-platform-demo | 17 |
 | `ADAS` | adas-log-toolchain-lab | 2 |
-| `GJB` | gjb-dev-standards-lab | 1 |
+| `GJB` | gjb-dev-standards-lab | 2 |
 | `REPO` | 仓库级 | 3 |
-| **合计** | | **41** |
+| **合计** | | **42** |
 
 ---
 
@@ -129,6 +129,7 @@
 | 编号 | 描述 | 状态 |
 |------|------|------|
 | `REQ-GJB-01` | GJB 软件开发标准学习：6 课笔记 + 每课一份开发侧产出（模板 / 对照表）；6 课全部完成 | ✅ |
+| `REQ-GJB-02` | GJB 实践：本仓库规范级自查（12 实践域）+ C 编码门禁示例（clang-tidy + cppcheck + CI） | ✅ |
 
 ---
 
