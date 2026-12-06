@@ -12,13 +12,10 @@ spec:
   policyTypes:
     - Ingress
     - Egress
+  # 入站只放行 allowFromNamespaces（如 ingress-nginx）；为空时 ingress 为 []，即拒绝全部入站。
+  # 注意：不带 from 的规则 = 允许任意来源（Bug #7），不要再加。
+  {{- if .Values.networkPolicy.allowFromNamespaces }}
   ingress:
-    # 允许来自 Ingress 控制器的流量（HTTP/80）
-    - ports:
-        - port: 80
-          protocol: TCP
-    {{- if .Values.networkPolicy.allowFromNamespaces }}
-    # 允许来自指定命名空间的流量
     - from:
         {{- range .Values.networkPolicy.allowFromNamespaces }}
         - namespaceSelector:
@@ -28,7 +25,9 @@ spec:
       ports:
         - port: 80
           protocol: TCP
-    {{- end }}
+  {{- else }}
+  ingress: []
+  {{- end }}
   egress:
     # 允许 DNS 查询
     - ports:
