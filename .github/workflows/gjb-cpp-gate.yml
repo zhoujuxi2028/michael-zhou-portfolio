@@ -24,7 +24,10 @@ jobs:
       - name: Install static analysis tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-tidy cppcheck
+          sudo apt-get install -y --no-install-recommends g++ clang-tidy cppcheck
       - name: Run gate
         working-directory: gjb-dev-standards-lab/practice/csrc-gate-demo
         run: ./scripts/check.sh
+      - name: Negative gate test (violations must be caught)
+        working-directory: gjb-dev-standards-lab/practice/csrc-gate-demo
+        run: ./scripts/test-gate.sh
