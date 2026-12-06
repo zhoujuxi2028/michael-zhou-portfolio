@@ -138,6 +138,9 @@ jobs:
       - name: Helm render tests (RBAC + External Secrets)
         run: bash tests/test-helm-secrets-rbac.sh
 
+      - name: Helm production safety render tests (Bug #7, #8)
+        run: bash tests/test-helm-production-safety.sh
+
       - name: Alertmanager values tests
         run: bash tests/test-alertmanager-values.sh
 
