@@ -36,6 +36,7 @@
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 提出日期 | 状态 |
 |--------|----------|-------------|------|--------|----------|------|
 | REQ-GJB-03 | GJB 学习资料提升：准确性收口、门禁负向验证、自查落地、文档 CI、覆盖面扩展 | gjb-dev-standards-lab | DOC | P2 | 2026-12-06 | In Progress |
+| REQ-DVP-018 | 缺陷修复（DVP Bug #7、#8）：Helm NetworkPolicy 无 `from` 规则对任意来源放行 80；HPA 启用时 Deployment 仍固定 `replicas: 1`（均自 REQ-DVP-001 #44） | devops-platform-demo | BUG | P2 | 2026-12-07 | In Progress |
 
 ---
 
@@ -118,7 +119,7 @@
 | `CA` | `docs/claude-api-journey/` | 0 | — |
 | `AND` | `android-app/` | 0 | 2026-11-06 |
 | `ANDT` | `android-testing-demo-*/` | 0 | 2026-11-07 |
-| `DVP` | `devops-platform-demo/` | 0 | 2026-11-30 |
+| `DVP` | `devops-platform-demo/` | 1 | 2026-11-30 |
 | `ADAS` | `adas-log-toolchain-lab/` | 0 | 2026-11-23 |
 | `GJB` | `gjb-dev-standards-lab/` | 1 | 2026-12-06 |
 | `REPO` | 仓库根目录 | 0 | 2026-12-05 |
@@ -129,6 +130,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-07 | 新增 | 登记 REQ-DVP-018（BUG，In Progress）：学习模块 4 渲染对比发现 Bug #7 NetworkPolicy 放行任意来源、Bug #8 HPA 与固定 replicas 冲突 | Michael Zhou |
 | 2026-12-07 | 变更 | REQ-GJB-03 T3 完成：度量计划模板 + 2026-12 首月基线（PR 中位 0.24h、测试 475 例、CI 返工率 11%），自查报告更新（#154） | Michael Zhou |
 | 2026-12-06 | 变更 | REQ-GJB-03 T2 补充：零除 / gets 样例 + C++ Counter 示例（17/17）；第 6 课更正浮点相等覆盖结论；核对表重号 V21 → V22 | Michael Zhou |
 | 2026-12-06 | 变更 | REQ-GJB-03 T2 完成：门禁负向验证——10 个违规样例 + `test-gate.sh`（15/15，CI 接入），补 `-Wfloat-equal -Wswitch-default` 两项漏洞 | Michael Zhou |

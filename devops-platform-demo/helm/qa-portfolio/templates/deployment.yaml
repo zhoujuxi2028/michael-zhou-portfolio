@@ -5,7 +5,10 @@ metadata:
   labels:
     {{- include "qa-portfolio.resultsServer.labels" . | nindent 4 }}
 spec:
+  {{- /* HPA 启用时由 HPA 管理副本数；固定 replicas 会在每次 upgrade / ArgoCD 同步时与 HPA 互相覆盖（Bug #8） */}}
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "qa-portfolio.resultsServer.selectorLabels" . | nindent 6 }}

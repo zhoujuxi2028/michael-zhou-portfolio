@@ -325,6 +325,53 @@ bash tests/test-dvp-pr-workflow.sh      # workflow 结构断言 + actionlint
 
 ---
 
+## 🐛 Bug #7: NetworkPolicy 对任意来源放行 80 端口（REQ-DVP-018）
+
+### 问题
+`values-production.yaml` 意图只允许 `ingress-nginx` 命名空间访问 results-server，渲染结果却有一条**不带 `from`** 的 ingress 规则：
+```yaml
+ingress:
+  - ports: [{port: 80}]          # 无 from = 任意来源
+  - from: [{namespaceSelector: ingress-nginx}]
+    ports: [{port: 80}]          # 规则之间为 OR → 此条形同虚设
+```
+`allowFromNamespaces` 为空时同样对所有来源开放 80，而非拒绝全部入站。
+
+### 原因
+| 项 | 说明 |
+|----|------|
+| 引入 | `42938b6`（REQ-DVP-001，#44，2026-11-10）`templates/networkpolicy.yaml` 第一条规则注释为"允许来自 Ingress 控制器"，但没写 `from` |
+| 为何未被发现 | 渲染测试只覆盖 RBAC / ESO；`helm lint`、kubeconform 只校验结构，不校验 NetworkPolicy 语义 |
+| 发现 | 2026-12-06 学习模块 4 渲染三套环境对比时 |
+
+### 修复
+删除无 `from` 的规则，只保留 `namespaceSelector` 规则；`allowFromNamespaces` 为空时渲染 `ingress: []`（拒绝全部入站）。
+
+---
+
+## 🐛 Bug #8: HPA 启用时 Deployment 仍固定 `replicas: 1`（REQ-DVP-018）
+
+### 问题
+production 渲染同时包含 `Deployment.spec.replicas: 1` 和 `HPA.minReplicas: 2`。每次 `helm upgrade` 或 ArgoCD 同步都把副本数重置为 1，HPA 再扩回 2 → Pod 反复重建，重置瞬间低于 HPA 下限。
+
+### 原因
+| 项 | 说明 |
+|----|------|
+| 引入 | `42938b6`（REQ-DVP-001，#44）`templates/deployment.yaml` 无条件 `replicas: {{ .Values.replicaCount }}` |
+| 缓解不完整 | ArgoCD production 应用对 `/spec/replicas` 有 `ignoreDifferences`，但未开 `RespectIgnoreDifferences` → 只隐藏差异，同步仍写回 1；`helm upgrade` 路径不受其影响 |
+| 发现 | 同 Bug #7 |
+
+### 修复
+`{{- if not .Values.autoscaling.enabled }} replicas: ... {{- end }}`：HPA 启用时由 HPA 管理副本数（Helm 官方脚手架写法）。
+
+### 回归测试（Bug #7、#8）
+```bash
+cd devops-platform-demo
+bash tests/test-helm-production-safety.sh   # 需 docker（yq）+ jq；10 断言，进入 PR 门禁
+```
+
+---
+
 ## ✅ 完整回归测试（一键执行）
 
 ```bash
@@ -379,8 +426,10 @@ chmod +x run-regression-test.sh
 | #4 | Deploy 冒烟测试 newman 未找到 | ✅ 通过 | 本地 ✅；分支手动触发 run 45739365526 ✅（7 请求 / 18 断言 / 0 失败）；main push run 45749279264 ✅（#92 合并后全部 stage 通过；#91 先合并的 run 45749250835 仍失败，符合预期） |
 | #5 | 所有 team 告警发往 QA 频道 | ✅ 通过 | 修复前 23/26 失败（全部落到 `slack-qa-team`）；修复后 `test-alertmanager-routes.sh` 26/26；删除一条 team 路由的变异测试可被检出；`test-alertmanager-delivery.sh` 14/14（旧配置 10/14 失败：消息全部到 `#qa-alerts`） |
 | #6 | PR 门禁不阻断合并、production 不等审批 | ✅ 通过 | 修复前 #141（RBAC 改坏）`UNSTABLE` 可合并 → 修复后 `BLOCKED`；非 DVP 探针 #140 / #142 `CLEAN`；`test-pr-gate-decision.sh` 10/10（变异"放开 skipped"可检出）；`test-dvp-pr-workflow.sh` 27/27；Ruleset 必需 check + `production` reviewer 经 `gh api` 核对（#139） |
+| #7 | NetworkPolicy 对任意来源放行 80 | ✅ 通过 | 修复前 `test-helm-production-safety.sh` 3 条 FAIL（无 from 规则、空列表未拒绝、HPA replicas）；修复后 10/10；`helm lint` 4 套 values 通过 |
+| #8 | HPA 启用时固定 replicas=1 | ✅ 通过 | 修复后 production 渲染无 `spec.replicas`，默认渲染保留 `replicas: 1` |
 
-**测试日期**: 2026-12-05
+**测试日期**: 2026-12-07
 **测试人**: Michael Zhou
 
 ---

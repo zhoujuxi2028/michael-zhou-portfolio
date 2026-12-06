@@ -485,7 +485,7 @@ flowchart TD
 - [ ] `cd devops-platform-demo && npm ci` 安装依赖成功
 - [ ] `npm run lint`（ESLint）无错误
 - [ ] `npm test`（如适用）通过
-- [ ] `helm lint helm/qa-portfolio --values helm/qa-portfolio/values-dev.yaml` 通过
+- [ ] `helm lint helm/qa-portfolio`（dev = 默认 `values.yaml`）及 `-f values-staging.yaml` / `-f values-production.yaml` 通过
 - [ ] `helm template ... | kubeconform -strict -summary -` 通过
 - [ ] `docker build -f Dockerfile.newman -t devops-platform-demo:pr-check .` 成功
 - [ ] `npm audit --omit=dev --audit-level=moderate` 无 ≥ moderate 漏洞
