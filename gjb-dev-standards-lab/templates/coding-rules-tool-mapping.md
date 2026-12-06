@@ -26,7 +26,7 @@
 | 5 | 初始化 | 变量/数组/指针未初始化 | GCC `-Wuninitialized`、clang-tidy、cppcheck | Coverity、Polyspace | 阻断 |
 | 6 | 变量使用 | 命名区分度、遮蔽、volatile、符号性 | GCC `-Wshadow`、clang-tidy | 各 SAST 工具 | 强制项阻断 |
 | 7 | 循环控制 | 循环变量边界、死循环、循环体大括号 | clang-tidy、cppcheck | 各 SAST 工具 | 建议项告警 |
-| 8 | 比较判断 | 浮点相等、有符号/无符号、短路求值 | clang-tidy、cppcheck | Polyspace、CoBOT | 强制项阻断 |
+| 8 | 比较判断 | 浮点相等、有符号/无符号、短路求值 | 编译器 `-Wfloat-equal`（浮点相等）、clang-tidy、cppcheck | Polyspace、CoBOT | 强制项阻断 |
 | 9 | 类型转换 | 隐式转换、精度丢失、符号扩展 | GCC `-Wconversion`、clang-tidy | Coverity、Polyspace | 阻断 |
 | 10 | 语句使用 | switch 穿透、空语句、return 一致性 | clang-tidy、cppcheck | 各 SAST 工具 | 建议项告警 |
 | 11 | 跳转控制 | goto 使用、递归深度、break/continue | cppcheck、clang-tidy | 各 SAST 工具 | 建议项评审 |
@@ -42,6 +42,7 @@
 gcc -std=c11 \
     -Wall -Wextra -Wconversion -Wshadow -Wundef \
     -Wformat=2 -Wcast-align -Wstrict-prototypes -Wpointer-arith \
+    -Wfloat-equal -Wswitch-default \
     -Werror -c src/*.c
 ```
 
@@ -71,7 +72,11 @@ cppcheck --enable=warning,style,performance,portability \
          src/
 ```
 
-### 3.4 存量项目三阶段
+### 3.4 门禁负向自测
+
+门禁上线前，先证明它"能抓"：每条要守的规则配一个违规样例，断言工具失败且原因是该规则；再配一个干净样例作对照。样例清单、断言脚本与红/绿记录见 [csrc-gate-demo](../practice/csrc-gate-demo/README.md#负向验证门禁能抓什么)。
+
+### 3.5 存量项目三阶段
 
 | 阶段 | 配置 | 判定 |
 |------|------|------|

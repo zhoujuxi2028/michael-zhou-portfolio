@@ -191,7 +191,7 @@ dst[sizeof(dst) - 1] = '\0';
 | 数组越界 | 部分 | 部分 | 部分 | 常量下标易查，动态下标难 |
 | 类型转换 | 支持（`-Wconversion`） | 支持 | 支持 | 编译选项性价比最高 |
 | 未初始化 | 支持（`-Wuninitialized`） | 支持 | 支持 | 开启优化后更准 |
-| 浮点比较 | — | 支持 | 支持 | 自定义检查或规则 |
+| 浮点相等比较 | 支持（`-Wfloat-equal`） | — | — | 本仓库实测：所选 clang-tidy 检查集和 cppcheck 都没拦截，靠编译器选项（见 §5.4） |
 | 除零 | 部分 | 支持 | 支持 | 常量可查，变量需区间分析 |
 | 资源释放 | — | 部分 | 支持 | 需跨函数分析 |
 
@@ -203,6 +203,7 @@ dst[sizeof(dst) - 1] = '\0';
 # 1) 编译器警告当成错误（成本最低，收益最高）
 gcc -std=c11 -Wall -Wextra -Wconversion -Wshadow -Werror \
     -Wformat=2 -Wundef -Wcast-align -Wstrict-prototypes \
+    -Wfloat-equal -Wswitch-default \
     -c src/*.c
 
 # 2) clang-tidy（可加载 GJB-8114 检查插件）
@@ -224,6 +225,16 @@ cppcheck --enable=warning,style,performance,portability \
 | 3 收敛 | 按规则类别制定清理计划，定期下降 | 逐步达标 |
 
 度量建议：**违规密度（条/千行）**、**按规则类别的 Top N**、**豁免数量与到期情况**。这三项可直接作为 5000B `MPM` / `QA` 的证据。
+
+### 5.4 门禁也要自测（负向验证）
+
+只证明"干净代码能通过"，证明不了门禁有效。做法：
+
+1. 为每条要守的规则准备一个**故意违规**的样例，放在 `fixtures/`，不进产品代码。
+2. 用**同一套**工具和参数跑样例，断言：工具失败，且失败原因正是预期规则（只看"非 0"会把别的错误当成拦截）。
+3. 再放一个干净样例作对照组，防止"什么都拦"。
+
+本仓库实践：[csrc-gate-demo 负向验证](../practice/csrc-gate-demo/README.md#负向验证门禁能抓什么)。第一轮红灯就发现门禁漏了浮点相等（R-1-12-3）和 switch 缺 default（R-1-4-6），补上 `-Wfloat-equal -Wswitch-default` 后才变绿——**只跑正向门禁看不出这类漏洞**。
 
 ## 6. 裁剪、豁免与评审
 
