@@ -13,7 +13,9 @@
 | 3 | GJB 2786A 软件开发过程 | [03](lessons/03-gjb2786a-dev-process.md) | 活动 ↔ 文档 ↔ 证据对照（§2） | ✅ |
 | 4 | SRS / SDD 写法（GJB 438） | [04](lessons/04-srs-sdd-writing.md) | [SRS 骨架](templates/srs-skeleton.md)、[SDD 骨架](templates/sdd-skeleton.md) | ✅ |
 | 5 | GJB 5000A/B 能力成熟度 | [05](lessons/05-gjb5000-maturity.md) | [实践域速查表](templates/practice-area-cheatsheet.md) | ✅ |
-| 6 | 编码规范（GJB 8114 等） | — | 规则 ↔ 静态分析工具对照 | ⏭ |
+| 6 | 编码规范（GJB 8114 等） | [06](lessons/06-coding-standards-gjb8114.md) | [规则 ↔ 工具映射表](templates/coding-rules-tool-mapping.md) | ✅ |
+
+> 第 1–6 课已完成：笔记 6 篇、模板 5 份（第 1、3 课的对照表在笔记内），另完成 adas SRS 的验证方法与追溯改进。
 
 ## 目录
 
