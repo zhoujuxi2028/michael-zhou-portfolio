@@ -23,6 +23,7 @@
 |------|------|------|
 | 仓库规范级自查 | 用第 5 课速查表对本仓库 12 个规范级实践域逐项找证据 | [repo-self-check.md](practice/repo-self-check.md) |
 | C 编码门禁示例 | 第 6 课落地：严格编译 + 单元测试 + cppcheck + clang-tidy | [csrc-gate-demo](practice/csrc-gate-demo/) |
+| 提升计划 | REQ-GJB-03：五项任务的优先级、验收标准与执行顺序 | [improvement-plan.md](practice/improvement-plan.md) |
 
 ## 目录
 
