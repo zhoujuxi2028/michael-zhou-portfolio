@@ -1,4 +1,4 @@
-package com.zct.poc.config;
+package com.example.poc.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,7 +21,7 @@ public class SwaggerConfig {
     public Docket api() {
         return new Docket(DocumentationType.OAS_30)
                 .select()
-                .apis(RequestHandlerSelectors.basePackage("com.zct.poc.controller"))
+                .apis(RequestHandlerSelectors.basePackage("com.example.poc.controller"))
                 .paths(PathSelectors.any())
                 .build()
                 .apiInfo(apiInfo());
@@ -34,7 +34,7 @@ public class SwaggerConfig {
                         "支持中国电信物联网认证机制\n" +
                         "提供详细的日志记录便于调试")
                 .version("1.0.0")
-                .contact(new Contact("Vendor C科技", "http://www.zct.com", "support@zct.com"))
+                .contact(new Contact("Vendor C科技", "http://www.example.com", "support@example.com"))
                 .license("Apache License Version 2.0")
                 .licenseUrl("http://www.apache.org/licenses/LICENSE-2.0")
                 .build();

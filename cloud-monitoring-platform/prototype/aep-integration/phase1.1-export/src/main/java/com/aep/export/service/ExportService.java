@@ -17,7 +17,7 @@ import java.text.SimpleDateFormat;
  * 设计模块: DM-016 - ExportService
  * 负责协调各个服务完成完整的数据导出流程
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class ExportService {

@@ -1,9 +1,9 @@
-package com.zct.poc.controller;
+package com.example.poc.controller;
 
-import com.zct.poc.dto.ProductStatusRequestDTO;
-import com.zct.poc.dto.ProductStatusResponseDTO;
-import com.zct.poc.dto.BaseResponseDTO;
-import com.zct.poc.service.ProductStatusService;
+import com.example.poc.dto.ProductStatusRequestDTO;
+import com.example.poc.dto.ProductStatusResponseDTO;
+import com.example.poc.dto.BaseResponseDTO;
+import com.example.poc.service.ProductStatusService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;

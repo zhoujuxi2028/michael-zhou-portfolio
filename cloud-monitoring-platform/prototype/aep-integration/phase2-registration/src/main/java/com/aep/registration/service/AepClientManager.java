@@ -49,7 +49,7 @@ import com.ctg.ag.sdk.biz.aep_device_management.QueryDeviceListResponse;
  * 设计模块: DM-003扩展版 - AepClientManager Phase2
  * 负责管理AEP API客户端，处理认证、URL构建、响应解析和产品注册操作
  *
- * @author ZCT Phase2 Registration Tool
+ * @author Phase2 Registration Tool
  * @version 2.0 (基于Phase1.1)
  */
 public class AepClientManager {

@@ -103,7 +103,7 @@
 **验证设备信息**:
 - **测试设备ID**: `00000bf19369481086fa22193807418d`
 - **设备编号**: `866XXXXXXXXXXXX`
-- **数据来源**: `/Users/michael_zhou/Documents/ZCT/151服务器backup数据/sql/t_deviceinfo.sql`
+- **数据来源**: `~/workspace/151服务器backup数据/sql/t_deviceinfo.sql`
 - **状态**: 该设备当前所有组件状态均为"3"(掉线状态)
 
 **技术要求**:

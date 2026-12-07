@@ -1,4 +1,4 @@
-package com.zct.poc;
+package com.example.poc;
 
 import java.util.HashMap;
 import java.util.Map;

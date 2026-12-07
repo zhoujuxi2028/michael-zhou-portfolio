@@ -17,7 +17,7 @@ import java.util.Set;
  * 设计模块: DM-012 - FileManager
  * 负责管理文件输出、格式化和权限控制
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class FileManager {

@@ -83,7 +83,7 @@ vendor-b系统集成的标准API:
 
 ### 1. 简单产品状态查询
 ```bash
-java -cp target/classes com.zct.poc.SimpleQueryExample
+java -cp target/classes com.example.poc.SimpleQueryExample
 ```
 
 **输出示例**:
@@ -97,7 +97,7 @@ java -cp target/classes com.zct.poc.SimpleQueryExample
 
 ### 2. vendor-b认证机制演示
 ```bash
-java -cp target/classes com.zct.poc.Vendor-BAuthExample
+java -cp target/classes com.example.poc.Vendor-BAuthExample
 ```
 
 **输出示例**:
@@ -133,7 +133,7 @@ boolean online = !(status.substring(0,1).equals("0") || status.substring(1,2).eq
 
 ```
 simple-product-status-query/
-├── src/main/java/com/zct/poc/
+├── src/main/java/com/example/poc/
 │   ├── SimpleQueryExample.java          # 基础状态查询演示
 │   ├── Vendor-BAuthExample.java           # vendor-b认证机制演示
 │   ├── TelecomAuthDemo.java            # 电信认证演示

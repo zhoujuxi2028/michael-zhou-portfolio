@@ -16,7 +16,7 @@ import java.nio.file.*;
  * - 自动删除旧日志文件，只保留最新3个
  * - 线程安全的异步日志写入
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class LogManager {

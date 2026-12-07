@@ -12,7 +12,7 @@ import java.util.Map;
  * Phase2 AepClientManager MVP测试
  * 验证基于Phase1.1扩展的产品注册功能
  *
- * @author ZCT Phase2 Registration Tool
+ * @author Phase2 Registration Tool
  * @version 1.0
  */
 public class AepClientManagerTest {

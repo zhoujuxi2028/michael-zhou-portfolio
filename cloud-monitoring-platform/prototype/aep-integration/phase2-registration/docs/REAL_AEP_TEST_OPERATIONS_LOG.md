@@ -212,13 +212,13 @@ request.setBody(json.getBytes("UTF-8"));
 
 ## 📋 **文件位置**
 
-**测试程序**: `/Users/michael_zhou/Documents/ZCT/github/Cloud-Monitoring-Platform/protoType/aep-integration/phase2-registration/DeviceManagementTest.java`
+**测试程序**: `~/workspace/Cloud-Monitoring-Platform/protoType/aep-integration/phase2-registration/DeviceManagementTest.java`
 
-**AEP配置**: `/Users/michael_zhou/Documents/ZCT/github/Cloud-Monitoring-Platform/protoType/aep-integration/phase1.1-export/.env`
+**AEP配置**: `~/workspace/Cloud-Monitoring-Platform/protoType/aep-integration/phase1.1-export/.env`
 
 **Phase1.1查询结果**:
-- `/Users/michael_zhou/Documents/ZCT/github/Cloud-Monitoring-Platform/protoType/aep-integration/phase1.1-export/output/products.csv`
-- `/Users/michael_zhou/Documents/ZCT/github/Cloud-Monitoring-Platform/protoType/aep-integration/phase1.1-export/output/devices.csv`
+- `~/workspace/Cloud-Monitoring-Platform/protoType/aep-integration/phase1.1-export/output/products.csv`
+- `~/workspace/Cloud-Monitoring-Platform/protoType/aep-integration/phase1.1-export/output/devices.csv`
 
 ---
 

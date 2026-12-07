@@ -6,7 +6,7 @@ import java.util.Objects;
  * Phase2产品注册配置数据模型
  * 基于Phase1.1-export的ExportConfig，针对产品注册功能优化
  *
- * @author ZCT Phase2 Registration Tool
+ * @author Phase2 Registration Tool
  * @version 2.0 (基于Phase1.1)
  */
 public class ExportConfig {

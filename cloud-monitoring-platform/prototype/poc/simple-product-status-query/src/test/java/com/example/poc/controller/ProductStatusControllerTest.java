@@ -1,8 +1,8 @@
-package com.zct.poc.controller;
+package com.example.poc.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.zct.poc.dto.ProductStatusRequestDTO;
-import com.zct.poc.service.ProductStatusService;
+import com.example.poc.dto.ProductStatusRequestDTO;
+import com.example.poc.service.ProductStatusService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -7,7 +7,7 @@ import java.util.Objects;
  * 对应需求: FR-001-02 - 提取产品基本信息
  * 设计模块: DM-001 - ProductInfo
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class ProductInfo {

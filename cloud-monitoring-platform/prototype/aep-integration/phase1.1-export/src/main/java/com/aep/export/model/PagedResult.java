@@ -10,7 +10,7 @@ import java.util.Objects;
  * 设计模块: DM-014 - PagedResult
  * 用于封装AEP API分页响应数据的通用模型
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  * @param <T> 数据类型泛型
  */

@@ -1,0 +1,30 @@
+name: Sensitive Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: sensitive-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Repo-wide sensitive identifiers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Unit tests for check_sensitive.py
+        run: python -m unittest discover -s scripts/tests -v
+      - name: Scan repository
+        env:
+          DOCS_SENSITIVE_WORDS: ${{ secrets.DOCS_SENSITIVE_WORDS }}
+        run: python scripts/check_sensitive.py .

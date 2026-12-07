@@ -1,8 +1,8 @@
-package com.zct.poc.service;
+package com.example.poc.service;
 
-import com.zct.poc.dto.ProductStatusRequestDTO;
-import com.zct.poc.dto.ProductStatusResponseDTO;
-import com.zct.poc.dto.BaseResponseDTO;
+import com.example.poc.dto.ProductStatusRequestDTO;
+import com.example.poc.dto.ProductStatusResponseDTO;
+import com.example.poc.dto.BaseResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;

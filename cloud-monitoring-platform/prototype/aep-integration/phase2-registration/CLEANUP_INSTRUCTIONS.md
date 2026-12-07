@@ -16,7 +16,7 @@
 
 ### 编译测试程序
 ```bash
-cd /Users/michael_zhou/Documents/ZCT/github/Cloud-Monitoring-Platform/protoType/aep-integration/phase2-registration
+cd ~/workspace/Cloud-Monitoring-Platform/protoType/aep-integration/phase2-registration
 javac -cp "lib/*:." DeviceManagementTest.java
 ```
 

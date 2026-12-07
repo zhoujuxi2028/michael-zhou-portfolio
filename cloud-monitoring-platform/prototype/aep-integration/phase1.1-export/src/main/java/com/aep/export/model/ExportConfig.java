@@ -9,7 +9,7 @@ import java.util.Objects;
  * 设计模块: DM-015 - ExportConfig
  * 基于AEP平台认证和导出功能的配置需求
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class ExportConfig {

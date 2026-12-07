@@ -49,7 +49,7 @@ public class TelecomSDKTestSuite {
         System.out.println("    电信物联网平台SDK综合测试套件");
         System.out.println("==========================================");
         System.out.println("SDK来源: /zhongcheng/jsty_zhongcheng/lib/");
-        System.out.println("配置来源: vendor-b/zc_backend/.../Constant.java");
+        System.out.println("配置来源: vendor-b/backend/.../Constant.java");
         System.out.println("设备数据来源: 151服务器backup数据/sql/t_deviceinfo.sql");
         System.out.println("APP KEY: " + APP_KEY);
         System.out.println("测试设备总数: 2台 (1台真实设备, 1台模拟设备)");

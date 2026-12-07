@@ -45,7 +45,7 @@ phase1-query/
 
 ```bash
 # 进入Phase 1目录
-cd /Users/michael_zhou/Documents/ZCT/github/Cloud-Monitoring-Platform/protoType/aep-integration/phase1-query
+cd ~/workspace/Cloud-Monitoring-Platform/protoType/aep-integration/phase1-query
 
 # 运行简化版查询
 ./scripts/run_query.sh

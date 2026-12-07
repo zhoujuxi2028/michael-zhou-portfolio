@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 设计模块: DM-013 - DeviceService
  * 负责设备数据的查询、解析、验证和状态过滤
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class DeviceService {

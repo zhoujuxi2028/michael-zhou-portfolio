@@ -4,7 +4,7 @@
 - **版本**: v1.0
 - **创建日期**: 2024-12-09
 - **更新日期**: 2024-12-09
-- **负责人**: ZCT Development Team
+- **负责人**: Project Maintainers
 - **状态**: 调研中
 
 ## 概述
@@ -548,8 +548,8 @@ public class DeviceQueryMetrics {
 #### 📊 测试数据
 - **测试环境**: macOS + Java 8 + Maven 3.9.11
 - **SDK版本**: ctg-ag-sdk-core 2.8.0 + ag-sdk-biz YOUR_APP_ID-SNAPSHOT
-- **测试配置**: APP_KEY来自`/vendor-b/zc_backend/.../Constant.java`
-- **设备数据**: 来自`/Users/michael_zhou/Documents/ZCT/151服务器backup数据/sql/t_deviceinfo.sql`
+- **测试配置**: APP_KEY来自`/vendor-b/backend/.../Constant.java`
+- **设备数据**: 来自`~/workspace/151服务器backup数据/sql/t_deviceinfo.sql`
 
 #### 🔧 实施文件
 - **验证项目**: `/protoType/poc/telecom-api-validation/`

@@ -12,7 +12,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.zct</groupId>
+    <groupId>com.example</groupId>
     <artifactId>iot-query-validation</artifactId>
     <version>1.0.0</version>
     <name>iot-query-validation</name>

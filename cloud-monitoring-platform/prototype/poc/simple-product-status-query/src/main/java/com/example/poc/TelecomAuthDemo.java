@@ -1,4 +1,4 @@
-package com.zct.poc;
+package com.example.poc;
 
 /**
  * 中国电信物联网认证演示

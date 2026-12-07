@@ -1,6 +1,6 @@
-package com.zct.poc.service;
+package com.example.poc.service;
 
-import com.zct.poc.config.TelecomIotConfig;
+import com.example.poc.config.TelecomIotConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
