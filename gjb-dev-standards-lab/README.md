@@ -4,6 +4,16 @@
 
 > 边界：本项目是个人学习笔记，只记录自己的理解、对照表和模板骨架，不转载标准原文；条款号和版本以正式发布文本为准。
 
+## 怎么开始
+
+| 目的 | 入口 |
+|------|------|
+| 看全貌、安排学习顺序 | [学习路径](LEARNING-PATH.md)（含三条路径与单课时间） |
+| 查缩写、术语 | [术语表](GLOSSARY.md)（63 条） |
+| 直接看文档怎么写 | [第 4 课](lessons/04-srs-sdd-writing.md) + [SRS](templates/srs-skeleton.md) / [SDD](templates/sdd-skeleton.md) 骨架 |
+| 直接配编码门禁 | [C/C++ 门禁示例](practice/csrc-gate-demo/) |
+| 对照组织能力 | [实践域速查表](templates/practice-area-cheatsheet.md) + [规范级自查](practice/repo-self-check.md) |
+
 ## 课程进度
 
 | 课 | 主题 | 笔记 | 产出 | 状态 |
@@ -32,9 +42,11 @@
 
 ```
 gjb-dev-standards-lab/
+├── GLOSSARY.md    # 术语表（63 条）
+├── LEARNING-PATH.md # 学习路径与专题评估
 ├── lessons/     # 每课笔记
 ├── templates/   # 文档模板骨架（示例项目填充）
-├── practice/    # 实践：仓库自查 + 编码门禁示例
+├── practice/    # 实践：仓库自查 + 编码门禁示例 + 度量
 └── scripts/     # 文档检查 check_docs.py + 单元测试
 ```
 
