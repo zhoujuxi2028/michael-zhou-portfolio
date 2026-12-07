@@ -43,7 +43,7 @@ SECRET: f8a8df37f85a4b6892a7c058b5bfb655
 ```yaml
 客户端证书: outgoing.CertwithKey.pkcs12
 根证书: ca.jks
-证书密码: IoM@1234 / Huawei@123
+证书密码: IoM@1234 / VendorA@123
 ```
 
 ## ⏳ **当前状态**

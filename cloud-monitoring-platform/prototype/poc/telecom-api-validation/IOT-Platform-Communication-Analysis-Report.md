@@ -120,7 +120,7 @@ SDK文件位置: /host-machine/jsty_zhongcheng/lib/
 CA证书: cert/ca.jks
 证书密码:
 - 客户端证书密码: "IoM@1234"
-- CA证书密码: "Huawei@123"
+- CA证书密码: "VendorA@123"
 ```
 
 ### 6.2 证书路径差异
