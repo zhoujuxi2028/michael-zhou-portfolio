@@ -198,8 +198,8 @@ cd ../dev-env
 
 ## 📞 联系方式
 
-- 项目维护者：ZCT Development Team
-- 邮箱：dev@zct.com
+- 项目维护者：Project Maintainers
+- 邮箱：dev@example.com
 
 ## 🔗 相关资源
 

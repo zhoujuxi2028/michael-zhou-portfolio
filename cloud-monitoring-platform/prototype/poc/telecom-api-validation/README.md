@@ -7,7 +7,7 @@
 ## 硬编码配置来源
 
 ### 1. AppID和Secret (来自vendor-b项目)
-**文件**: `/vendor-b/zc_backend/nmps-impl/src/main/java/cn/com/git/nmps/impl/iot/utils/Constant.java`
+**文件**: `/vendor-b/backend/nmps-impl/src/main/java/cn/com/git/nmps/impl/iot/utils/Constant.java`
 ```java
 // Line 20-21 的硬编码值:
 public static final String APPID = "ed5a4f1fcb364575a614f70d52a5a1ac";
@@ -15,14 +15,14 @@ public static final String SECRET = "f8a8df37f85a4b6892a7c058b5bfb655";
 ```
 
 ### 2. 基础URL (来自vendor-b项目)
-**文件**: `/vendor-b/zc_backend/nmps-impl/src/main/java/cn/com/git/nmps/impl/iot/utils/Constant.java`
+**文件**: `/vendor-b/backend/nmps-impl/src/main/java/cn/com/git/nmps/impl/iot/utils/Constant.java`
 ```java
 // Line 15 的硬编码值:
 public static final String BASE_URL = "https://device.api.ct10649.com:8743";
 ```
 
 ### 3. 实际使用位置
-**文件**: `/vendor-b/zc_backend/nmps-impl/src/main/java/cn/com/git/nmps/impl/iot/apptoken/AuthUtils.java`
+**文件**: `/vendor-b/backend/nmps-impl/src/main/java/cn/com/git/nmps/impl/iot/apptoken/AuthUtils.java`
 ```java
 // Line 45-46 的硬编码使用:
 appId = Constant.APPID;
@@ -31,7 +31,7 @@ secret = Constant.SECRET;
 
 ## 测试设备数据来源
 
-**文件**: `/Users/michael_zhou/Documents/ZCT/151服务器backup数据/sql/t_deviceinfo.sql`
+**文件**: `~/workspace/151服务器backup数据/sql/t_deviceinfo.sql`
 ```sql
 -- Line 48 的实际数据:
 INSERT INTO `t_deviceinfo` VALUES (
@@ -94,7 +94,7 @@ mvn exec:java -Dexec.mainClass="poc.TelecomSDKTest"
 
 ```
 === 电信物联网平台API验证程序 ===
-配置来源: vendor-b/zc_backend/.../Constant.java
+配置来源: vendor-b/backend/.../Constant.java
 设备数据来源: 151服务器backup数据/sql/t_deviceinfo.sql
 基础URL: https://device.api.ct10649.com:8743
 APP ID: ed5a4f1fcb364575a614f70d52a5a1ac

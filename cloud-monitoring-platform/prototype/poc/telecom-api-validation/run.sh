@@ -1,7 +1,7 @@
 #!/bin/bash
 
 echo "=== 电信物联网平台API验证程序 ==="
-echo "配置来源: vendor-b/zc_backend/nmps-impl/src/main/java/cn/com/git/nmps/impl/iot/utils/Constant.java"
+echo "配置来源: vendor-b/backend/nmps-impl/src/main/java/cn/com/git/nmps/impl/iot/utils/Constant.java"
 echo "设备数据来源: 151服务器backup数据/sql/t_deviceinfo.sql"
 echo ""
 

@@ -109,7 +109,7 @@ java -jar aep-product-registration.jar --create \
   --network-type "NB-IOT" \
   --data-format "JSON" \
   --description "工业环境监测网关" \
-  --device-model "ZCT-GW-2024" \
+  --device-model "VENDOR-C-GW-2024" \
   --manufacturer "Vendor C" \
   --protocol-type "CoAP" \
   --enable-security \
@@ -136,7 +136,7 @@ java -jar aep-product-registration.jar --create \
 java -jar aep-product-registration.jar --update \
   --product-id 16980145 \
   --description "升级版工业网关设备" \
-  --device-model "ZCT-GW-2024-Pro"
+  --device-model "VENDOR-C-GW-2024-Pro"
 ```
 
 #### 1.3 删除产品

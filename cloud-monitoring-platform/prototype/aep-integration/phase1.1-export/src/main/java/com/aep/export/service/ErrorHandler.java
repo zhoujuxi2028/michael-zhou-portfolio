@@ -12,7 +12,7 @@ import java.util.Date;
  * 设计模块: DM-011 - ErrorHandler
  * 负责统一的异常分类、处理和恢复机制
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class ErrorHandler {

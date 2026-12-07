@@ -8,7 +8,7 @@ import java.util.Objects;
  * 设计模块: DM-005 - DeviceInfo
  * 基于验证阶段的真实AEP设备数据结构
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class DeviceInfo {

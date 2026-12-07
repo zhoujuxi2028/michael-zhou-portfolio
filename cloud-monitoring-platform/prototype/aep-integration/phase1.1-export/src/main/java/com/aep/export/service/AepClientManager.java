@@ -34,7 +34,7 @@ import com.ctg.ag.sdk.biz.aep_device_management.QueryDeviceListResponse;
  * 设计模块: DM-003 - AepClientManager
  * 负责管理AEP API客户端，处理认证、URL构建和响应解析
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class AepClientManager {

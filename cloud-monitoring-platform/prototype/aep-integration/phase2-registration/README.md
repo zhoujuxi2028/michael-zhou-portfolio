@@ -100,7 +100,7 @@ java -jar aep-product-registration.jar --create \
   --network-type "NB-IOT" \
   --data-format "JSON" \
   --description "室外环境监测网关" \
-  --device-model "ZCT-GW-001" \
+  --device-model "VENDOR-C-GW-001" \
   --manufacturer "Vendor C" \
   --protocol-type "CoAP" \
   --max-device-count 1000 \
@@ -374,7 +374,7 @@ if (result.isSuccess()) {
 
 ## 📄 许可证
 
-Copyright (c) 2024 Vendor C (ZCT)
+Copyright (c) 2024 Vendor C
 
 ## 📞 技术支持
 

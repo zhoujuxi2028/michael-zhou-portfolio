@@ -26,7 +26,7 @@
 ### 一键部署
 ```bash
 # 1. 克隆或确认项目目录
-cd /Users/michael_zhou/Documents/ZCT/github/Cloud-Monitoring-Platform/protoType/aep-integration/phase2-registration
+cd ~/workspace/Cloud-Monitoring-Platform/protoType/aep-integration/phase2-registration
 
 # 2. 配置数据库连接（编辑 .env.database）
 vim .env.database

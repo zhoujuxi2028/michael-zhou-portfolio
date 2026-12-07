@@ -6,7 +6,7 @@
 ## ✅ **已完成的工作**
 
 ### 1. 项目分析阶段
-- ✅ **深入分析了vendor-b/zc_backend项目**
+- ✅ **深入分析了vendor-b/backend项目**
   - 识别出中国电信IOT平台集成方式
   - 发现具体的API接口和认证机制
   - 提取出关键的技术实现细节
@@ -32,7 +32,7 @@
 认证方式: APPID + SECRET + SSL双向认证
 ```
 
-### 示例认证信息 (来源：vendor-b/zc_backend项目)
+### 示例认证信息 (来源：vendor-b/backend项目)
 ```yaml
 APPID: ed5a4f1fcb364575a614f70d52a5a1ac
 SECRET: f8a8df37f85a4b6892a7c058b5bfb655

@@ -71,7 +71,7 @@ phase1-project/
 │   ├── src/
 │   │   └── main/
 │   │       ├── java/
-│   │       │   └── com/zct/monitoring/
+│   │       │   └── com/example/monitoring/
 │   │       │       ├── CloudMonitoringApplication.java
 │   │       │       ├── config/          # 配置类
 │   │       │       │   ├── SecurityConfig.java

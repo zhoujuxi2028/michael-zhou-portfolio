@@ -1,4 +1,4 @@
-package com.zct.poc.config;
+package com.example.poc.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

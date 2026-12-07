@@ -219,7 +219,7 @@ java -cp ".:../../../lib/*" com.aep.export.AepDataExporter --export-all --output
 
 **必须在项目根目录下执行测试脚本：**
 ```bash
-cd /Users/michael_zhou/Documents/ZCT/github/Cloud-Monitoring-Platform/protoType/aep-integration/phase1.1-export
+cd ~/workspace/Cloud-Monitoring-Platform/protoType/aep-integration/phase1.1-export
 ./test.sh
 ```
 

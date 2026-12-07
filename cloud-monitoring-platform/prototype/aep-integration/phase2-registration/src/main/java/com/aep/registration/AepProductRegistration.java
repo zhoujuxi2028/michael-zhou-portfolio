@@ -24,7 +24,7 @@ public class AepProductRegistration {
 
     private static final String VERSION = "1.0.0";
     private static final String PROGRAM_NAME = "AEP Product Registration Tool";
-    private static final String COMPANY_NAME = "ZCT (Vendor C)";
+    private static final String COMPANY_NAME = "Vendor C";
 
     private ProductRegistrationService registrationService;
     private boolean initialized = false;

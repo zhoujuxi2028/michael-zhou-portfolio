@@ -20,7 +20,7 @@
 
 ### 2.1 分析的6个项目
 1. **信号覆盖主机内置式设备监控系统软件开发** (主项目)
-2. **vendor-b项目** (zc_backend)
+2. **vendor-b项目** (backend)
 3. **Vendor C验收-物联网云监控平台**
 4. **Vendor C验收-信号覆盖主机内置式设备监控系统**
 5. **Vendor C验收-信号覆盖设备安装及租赁系统**
@@ -77,8 +77,8 @@ APP_SECRET: "85wGRsmwwn0uCpNBT_8_tntRy8a"
 vendor-b项目APP_KEY: "ed5a4f1fcb364575a614f70d52a5a1ac"
 vendor-b项目APP_SECRET: "f8a8df37f85a4b6892a7c058b5bfb655"
 
-项目: vendor-b/zc_backend (公司B开发)
-源码配置: vendor-b/zc_backend/nmps-impl/src/main/java/cn/com/git/nmps/impl/iot/utils/Constant.java
+项目: vendor-b/backend (公司B开发)
+源码配置: vendor-b/backend/nmps-impl/src/main/java/cn/com/git/nmps/impl/iot/utils/Constant.java
 部署配置: /host-machine/jsty_zhongcheng/config/application-dev.yml
 服务器地址: https://device.api.ct10649.com:8743 (生产环境)
 

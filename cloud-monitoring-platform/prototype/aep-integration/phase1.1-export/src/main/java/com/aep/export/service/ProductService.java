@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 设计模块: DM-012 - ProductService
  * 负责产品数据的查询、解析、验证和缓存管理
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class ProductService {

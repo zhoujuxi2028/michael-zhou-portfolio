@@ -316,6 +316,6 @@ docker volume prune
 ## 联系支持
 
 如有问题，请联系：
-- 开发团队：dev@zct.com
-- 技术支持：support@zct.com
+- 开发团队：dev@example.com
+- 技术支持：support@example.com
 - 项目地址：[GitHub Repository URL]

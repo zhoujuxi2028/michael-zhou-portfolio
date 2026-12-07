@@ -1,4 +1,4 @@
-package com.zct.poc;
+package com.example.poc;
 
 import java.util.Date;
 import java.util.HashMap;
@@ -9,7 +9,7 @@ import java.util.Map;
  * 参考vendor-b系统实现最简单的查询功能
  *
  * 使用方法：
- * java -cp target/classes com.zct.poc.SimpleQueryExample
+ * java -cp target/classes com.example.poc.SimpleQueryExample
  */
 public class SimpleQueryExample {
 

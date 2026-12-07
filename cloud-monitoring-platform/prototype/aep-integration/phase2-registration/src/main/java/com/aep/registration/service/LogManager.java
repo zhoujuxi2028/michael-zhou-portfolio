@@ -17,7 +17,7 @@ import java.nio.file.*;
  * - 线程安全的异步日志写入
  * - Phase2特定的审计日志支持
  *
- * @author ZCT Phase2 Registration Tool
+ * @author Phase2 Registration Tool
  * @version 2.0 (基于Phase1.1)
  */
 public class LogManager {

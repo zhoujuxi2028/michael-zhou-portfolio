@@ -142,8 +142,7 @@
 | `REQ-REPO-01` | 仓库卫生：供应商匿名化 + 根 CLAUDE.md 项目列表 + 根 CI 按路径过滤 / concurrency / timeout（#131） | ✅ |
 | `REQ-REPO-02` | 需求台账与全局索引一致性：补登已关闭需求 + 重算项目级入口 + 废弃 `DRV` 前缀 | ✅ |
 | `REQ-REPO-03` | 缺陷修复（DVP Bug #6）：REQ-DVP-001 / `FR-CICD-011` 门禁与 production 审批从未在仓库设置中生效 → `dvp-pr.yml` 总是触发 + job 内路径判断，`DVP / PR Gate` 设为必需 check；`production` Environment 配审批人 | ✅ |
-| `REQ-REPO-04` | 公共仓库敏感标识治理：阶段 1 文档匿名化已完成；仓库级检查与代码残留待设计 | ⏳ |
-| `REQ-REPO-04` | 公共仓库敏感标识治理：阶段 1 文档匿名化已完成；仓库级检查与代码残留待设计 | ⏳ |
+| `REQ-REPO-04` | 公共仓库敏感标识治理：文档匿名化 + 代码残留清理 + 仓库级检查（`scripts/check_sensitive.py` + CI） | ✅ |
 
 ---
 

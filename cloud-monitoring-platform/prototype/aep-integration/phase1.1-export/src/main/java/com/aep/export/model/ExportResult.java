@@ -9,7 +9,7 @@ import java.util.Objects;
  * 设计模块: DM-009 - ExportResult
  * 用于记录AEP数据导出任务的执行结果和统计信息
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class ExportResult {

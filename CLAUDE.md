@@ -23,6 +23,7 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - Vendor references use anonymized names (Vendor A, Vendor B, Vendor C) for information security
 - Navigate to the specific project directory before running any build/dev commands
 - Requirements use the repository-level numbering convention `REQ-{PROJECT}-{SEQ}` — see [docs/REQUIREMENTS-NUMBERING.md](docs/REQUIREMENTS-NUMBERING.md) and register every new requirement in [docs/REQUIREMENTS-INDEX.md](docs/REQUIREMENTS-INDEX.md)
+- 敏感标识：提交前运行 `python3 scripts/check_sensitive.py`（清单来自本地 `.sensitive-words.txt` 或 CI Secret），避免公司名/平台名进入公开仓库
 
 ## Python Usage
 

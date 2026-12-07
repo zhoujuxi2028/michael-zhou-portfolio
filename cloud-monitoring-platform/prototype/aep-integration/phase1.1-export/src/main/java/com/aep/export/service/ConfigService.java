@@ -9,7 +9,7 @@ import com.aep.export.model.ExportConfig;
  * 设计模块: DM-010 - ConfigService
  * 负责从环境变量加载、验证和管理导出工具的配置信息
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class ConfigService {

@@ -19,14 +19,14 @@ import java.text.SimpleDateFormat;
  * 设计模块: DM-017 - AepDataExporter
  * 负责协调所有服务组件，提供命令行接口和程序入口
  *
- * @author ZCT AEP Export Tool
+ * @author AEP Export Tool
  * @version 1.0
  */
 public class AepDataExporter {
 
     private static final String VERSION = "1.0.0";
     private static final String PROGRAM_NAME = "AEP Data Exporter";
-    private static final String COMPANY_NAME = "ZCT (Vendor C)";
+    private static final String COMPANY_NAME = "Vendor C";
 
     // LOG-001修复: 防止重复初始化日志输出
     private static volatile boolean initLogPrinted = false;

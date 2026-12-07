@@ -1,4 +1,4 @@
-package com.zct.poc;
+package com.example.poc;
 
 import java.io.*;
 import java.net.HttpURLConnection;
@@ -21,7 +21,7 @@ public class IoTConnectionTest {
     private static final Map<String, String> TEST_CONFIGS = new HashMap<String, String>() {{
         put("TELECOM_IOT_BASE_URL", "https://117.78.47.187:8743");  // 中国电信IoT平台测试地址
         put("TELECOM_IOT_PROD_URL", "https://iot.platform.chinatelecom.com");  // 生产环境地址
-        put("HUAWEI_IOT_URL", "https://iot.huawei.com");  // 华为IoT平台
+        put("VENDOR_A_IOT_URL", "https://iot.vendor-a.example");  // Vendor A IoT平台
         put("MOCK_IOT_URL", "https://httpbin.org");  // 模拟测试平台
     }};
 
@@ -137,8 +137,8 @@ public class IoTConnectionTest {
         // 模拟中国电信IoT平台认证
         testTelecomAuthFlow();
 
-        // 模拟华为IoT平台认证
-        testHuaweiAuthFlow();
+        // 模拟Vendor A IoT平台认证
+        testVendorAAuthFlow();
 
         logInfo("✅ 认证流程测试完成");
     }
@@ -322,39 +322,39 @@ public class IoTConnectionTest {
     }
 
     /**
-     * 华为IoT平台认证流程测试
+     * Vendor A IoT平台认证流程测试
      */
-    private void testHuaweiAuthFlow() {
-        logInfo("测试华为IoT平台认证流程");
+    private void testVendorAAuthFlow() {
+        logInfo("测试Vendor A IoT平台认证流程");
 
         try {
-            String authUrl = TEST_CONFIGS.get("HUAWEI_IOT_URL") + "/v1/auth/token";
+            String authUrl = TEST_CONFIGS.get("VENDOR_A_IOT_URL") + "/v1/auth/token";
 
-            logDebug("华为IoT认证URL: " + authUrl);
+            logDebug("Vendor A IoT认证URL: " + authUrl);
 
-            // 华为IoT平台通常使用JSON格式认证
+            // Vendor A IoT平台通常使用JSON格式认证
             String jsonBody = "{\"username\":\"test_user\",\"password\":\"test_pass\"}";
 
             Map<String, String> headers = new HashMap<>();
             headers.put("Content-Type", "application/json");
             headers.put("Accept", "application/json");
 
-            logInfo("发送华为IoT平台认证请求...");
+            logInfo("发送Vendor A IoT平台认证请求...");
 
             ConnectionResult result = performHttpRequest("POST", authUrl, headers, jsonBody);
 
-            logInfo("华为IoT认证响应:");
+            logInfo("Vendor A IoT认证响应:");
             logInfo("  状态码: " + result.responseCode);
             logInfo("  耗时: " + result.duration + "ms");
 
             if (result.responseCode < 500) {
-                logInfo("✅ 华为IoT平台可达");
+                logInfo("✅ Vendor A IoT平台可达");
             } else {
-                logWarn("❌ 华为IoT平台不可达");
+                logWarn("❌ Vendor A IoT平台不可达");
             }
 
         } catch (Exception e) {
-            logError("华为IoT平台认证测试异常", e);
+            logError("Vendor A IoT平台认证测试异常", e);
         }
     }
 

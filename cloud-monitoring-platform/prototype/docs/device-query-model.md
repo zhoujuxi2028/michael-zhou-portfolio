@@ -2,7 +2,7 @@
 
 ## 核心设备信息字段
 
-基于vendor-b/zc_backend项目分析，提取查询功能需要的关键字段：
+基于vendor-b/backend项目分析，提取查询功能需要的关键字段：
 
 ### Device 设备基础信息
 ```java

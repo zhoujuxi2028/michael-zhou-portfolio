@@ -16,7 +16,7 @@ requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 BASE_URL = "https://device.api.ct10649.com:8743"
 LOGIN_URL = f"{BASE_URL}/iocm/app/sec/v1.1.0/login"
 
-# 从vendor-b/zc_backend项目获取的认证信息
+# 从vendor-b/backend项目获取的认证信息
 APP_ID = "ed5a4f1fcb364575a614f70d52a5a1ac"
 SECRET = "f8a8df37f85a4b6892a7c058b5bfb655"
 

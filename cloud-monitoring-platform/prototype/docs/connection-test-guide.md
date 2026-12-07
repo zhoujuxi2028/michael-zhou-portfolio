@@ -8,7 +8,7 @@
 
 ### 认证信息来源
 ```java
-// 来源：vendor-b/zc_backend项目 Constant.java 文件
+// 来源：vendor-b/backend项目 Constant.java 文件
 // 注释：please replace the appId and secret, when you use the demo.
 APPID: "ed5a4f1fcb364575a614f70d52a5a1ac"
 SECRET: "f8a8df37f85a4b6892a7c058b5bfb655"

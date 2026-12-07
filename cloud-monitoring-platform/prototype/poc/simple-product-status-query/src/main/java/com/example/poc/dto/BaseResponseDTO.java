@@ -1,4 +1,4 @@
-package com.zct.poc.dto;
+package com.example.poc.dto;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;

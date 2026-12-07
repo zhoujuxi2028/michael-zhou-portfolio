@@ -76,7 +76,7 @@ http://localhost:8080/swagger-ui.html
 ## 项目结构
 ```
 iot-query-validation/
-├── src/main/java/com/zct/iot/
+├── src/main/java/com/example/iot/
 │   ├── config/          # 电信平台配置
 │   ├── controller/      # REST API控制器
 │   ├── service/         # 业务服务层
