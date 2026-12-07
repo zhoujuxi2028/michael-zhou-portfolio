@@ -1,0 +1,32 @@
+name: GJB Docs Check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'gjb-dev-standards-lab/**'
+      - '.github/workflows/gjb-docs.yml'
+
+concurrency:
+  group: gjb-docs-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: GJB docs (links, tables, IDs, sensitive words)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Unit tests for check_docs.py
+        run: python -m unittest discover -s gjb-dev-standards-lab/scripts/tests -v
+      - name: Check docs
+        env:
+          DOCS_SENSITIVE_WORDS: ${{ secrets.DOCS_SENSITIVE_WORDS }}
+        run: python gjb-dev-standards-lab/scripts/check_docs.py gjb-dev-standards-lab

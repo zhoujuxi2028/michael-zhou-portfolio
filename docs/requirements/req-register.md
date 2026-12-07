@@ -130,6 +130,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-07 | 变更 | REQ-GJB-03 T4 完成：文档 CI `check_docs.py` + `gjb-docs.yml`（链接/锚点、表格、编号、敏感词、待核对统计；21 个单元测试） | Michael Zhou |
 | 2026-12-07 | 关闭 | REQ-DVP-018 Done：Bug #7 NetworkPolicy 仅放行 ingress-nginx（空列表拒绝全部入站）、Bug #8 HPA 启用时不输出 replicas；`test-helm-production-safety.sh` RED 7/10 → GREEN 10/10，进入 PR 门禁（#155） | Michael Zhou |
 | 2026-12-07 | 新增 | 登记 REQ-DVP-018（BUG，In Progress）：学习模块 4 渲染对比发现 Bug #7 NetworkPolicy 放行任意来源、Bug #8 HPA 与固定 replicas 冲突 | Michael Zhou |
 | 2026-12-07 | 变更 | REQ-GJB-03 T3 完成：度量计划模板 + 2026-12 首月基线（PR 中位 0.24h、测试 475 例、CI 返工率 11%），自查报告更新（#154） | Michael Zhou |
