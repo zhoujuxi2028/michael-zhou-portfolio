@@ -674,7 +674,7 @@ public class TelecomProperties implements TelecomConfig {
     private String certPath = "cert/outgoing.CertwithKey.pkcs12";
     private String certPassword = "IoM@1234";
     private String caCertPath = "cert/ca.jks";
-    private String caCertPassword = "Huawei@123";
+    private String caCertPassword = "VendorA@123";
     private int connectTimeout = 30000;
     private int readTimeout = 60000;
     private boolean sslEnabled = true;
@@ -799,7 +799,7 @@ telecom:
     cert-path: cert/outgoing.CertwithKey.pkcs12
     cert-password: IoM@1234
     ca-cert-path: cert/ca.jks
-    ca-cert-password: Huawei@123
+    ca-cert-password: VendorA@123
 
 # 数据库配置将覆盖这里的app-key和app-secret
 logging:

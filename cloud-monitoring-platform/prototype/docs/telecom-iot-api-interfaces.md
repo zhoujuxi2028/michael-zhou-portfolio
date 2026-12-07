@@ -25,7 +25,7 @@ public static String TRUSTCAPATH = "cert/ca.jks";
 
 // 证书密码
 public static String SELFCERTPWD = "IoM@1234";
-public static String TRUSTCAPWD = "Huawei@123";
+public static String TRUSTCAPWD = "VendorA@123";
 ```
 
 ## 📡 **具体API接口列表**
@@ -128,7 +128,7 @@ public static final String CALLBACK_BASE_URL = "http://49.79.111.151:8082";
 2. **需要SSL双向认证**，必须配置客户端证书
 3. **Token机制**，需要先认证获取accessToken
 4. **请求头要求**，必须传递app_key和Authorization
-5. **华为技术支持**，证书密码显示是华为平台
+5. **Vendor A 技术支持**，证书密码显示是 Vendor A 平台
 
 ## 🎯 **可实现的查询功能**
 
