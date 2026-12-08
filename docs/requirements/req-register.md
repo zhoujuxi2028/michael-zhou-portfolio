@@ -35,7 +35,7 @@
 
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 提出日期 | 状态 |
 |--------|----------|-------------|------|--------|----------|------|
-| REQ-DVP-020 | 缺陷修复（DVP Bug #11、#12，#166）：无人处理的 production 审批卡住部署队列；审批人拒绝与部署失败无法区分 | devops-platform-demo | BUG | P2 | 2026-12-08 | In Progress |
+| _(暂无)_ | | | | | | |
 
 ---
 
@@ -99,6 +99,7 @@
 | REQ-GJB-03 | GJB 学习资料提升：准确性收口、门禁负向验证、自查落地、文档 CI、覆盖面扩展 | gjb-dev-standards-lab | DOC | P2 | 2026-12-07 | #150–#158 |
 | REQ-REPO-04 | 公共仓库敏感标识治理：文档匿名化 + 代码残留清理 + 仓库级检查（`scripts/check_sensitive.py` + CI） | 仓库级 | DOC | P2 | 2026-12-07 | #159、#160 |
 | REQ-DVP-019 | 缺陷修复（DVP Bug #9、#10）：关闭 Cypress 仍建 `cypress-cache` PVC 致 `helm --wait` 超时；HPA 多副本 + RWO 存储使副本钉在单节点（均自 REQ-DVP-001 #44） | devops-platform-demo | BUG | P2 | 2026-12-08 | #164 |
+| REQ-DVP-020 | 缺陷修复（DVP Bug #11、#12，#166）：无人处理的 production 审批卡住部署队列；审批人拒绝与部署失败无法区分 | devops-platform-demo | BUG | P2 | 2026-12-08 | #167 |
 
 ---
 
@@ -133,6 +134,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-08 | 关闭 | REQ-DVP-020 Done：Bug #11 production 独立 job 级并发组 + `cancel-in-progress`（新提交取代旧待审批）、Bug #12 summary 读取 approvals 区分 `rejected` / `superseded` / `failure` 且拒绝不告警；production 部署分支限制为仅 `main`；GitHub 实测 run 6 次（#167，closes #166） | Michael Zhou |
 | 2026-12-08 | 新增 | 登记 REQ-DVP-020（BUG，In Progress）：Bug #11 workflow 级串行使无人审批卡住部署队列（run 47803347275 等待 15.5h）、Bug #12 Reject 显示为 failure 且会误告警；附带 production 无部署分支限制（#166） | Michael Zhou |
 | 2026-12-08 | 关闭 | REQ-DVP-019 Done：Bug #9 `cypress-cache` PVC / NOTES 跟随开关、Bug #10 生产 RWX + 多副本非 RWX 渲染守卫；`test-helm-production-safety.sh` 25/25（NOTES 改为无集群渲染并加非空守卫）；k3d 实测 `--wait` 13s `deployed`；TROUBLESHOOTING 改按 k3s 进程判断节点故障（#164） | Michael Zhou |
 | 2026-12-08 | 新增 | 登记 REQ-DVP-019（BUG，In Progress）：学习模块 5 在 k3d 实测发现 Bug #9 未启用的 Cypress 留下 Pending PVC、Bug #10 HPA + RWO 副本钉在单节点；同时修正 TROUBLESHOOTING 节点恢复判断 | Michael Zhou |
