@@ -411,14 +411,14 @@ npm test  # Should now work without permission errors
 | 节点 `NotReady`，但容器状态仍为 `Up` | `kubectl --context k3d-portfolio-dev get nodes` |
 | 调度到该节点的 Pod 卡在 `Pending` / `ContainerCreating` | `kubectl --context k3d-portfolio-dev get pods -A` |
 | 节点日志出现 `failed to find interface with specified node ip`（触发原因之一，不一定出现） | `docker logs k3d-portfolio-dev-agent-0 2>&1 \| grep "failed to find interface"` |
-| 节点日志每 3s 一条 `localhost:8080 was refused`（k3s 已退出，入口脚本卡在 uncordon 循环）——**所有情况的共同特征** | `docker logs --since 1m k3d-portfolio-dev-agent-0 2>&1 \| grep -c 'localhost:8080 was refused'` |
+| 容器内**没有** k3s agent 进程（k3s 已退出）——所有情况的共同特征 | `docker exec k3d-portfolio-dev-agent-0 ps \| grep -c '[k]3s agent'`（0 = 已退出） |
 | 使用 local-path PVC 的 Pod `Pending`：`didn't match PersistentVolume's node affinity` + `untolerated taint {node.kubernetes.io/unreachable}` | `kubectl --context k3d-portfolio-dev describe pod <pod>` |
 
 ### Root Cause
 
 - k3s agent 进程退出。已观察到两种情况：
   - 启动约 1s 内，网络策略控制器按 `node-ip` 查找网卡失败（日志含 `failed to find interface`）；间歇出现，可同时影响多个 agent
-  - 集群运行数小时后（期间 Mac 休眠 / OrbStack 重启），两个 agent 同时 NotReady，近 30 分钟日志**没有** `failed to find interface`，只有 uncordon 循环（2026-12-07 实测）
+  - 集群运行数小时后（期间 Mac 休眠 / OrbStack 重启），两个 agent 同时 NotReady，近 30 分钟日志**没有** `failed to find interface`（2026-12-07 实测）
 - 节点 IP 前后不变（日志 `node-ip=` 一致），排除"IP 变化"；推测为容器网卡就绪前 k3s 已启动的竞态（未证实）
 - 容器 PID 1 是 `k3d-entrypoint.sh` 而非 k3s，k3s 退出后容器仍为 `Up`，`k3d cluster list` 显示正常，易被忽略
 - 不会自动恢复的原因：入口脚本先 `until kubectl uncordon "$HOSTNAME"; do sleep 3; done`，再 `wait $k3s_pid`。agent 无 kubeconfig，`kubectl` 连 `localhost:8080` 永远失败 → 脚本卡在循环、到不了 `wait` → k3s 退出时 PID 1 不退出，`unless-stopped` 重启策略不触发（server 有 kubeconfig，不受影响）
@@ -426,7 +426,7 @@ npm test  # Should now work without permission errors
 | 证据 | agent-0 | server-0 |
 |------|---------|----------|
 | `/etc/rancher/k3s/k3s.yaml` | 不存在 | 存在 |
-| 日志 `localhost:8080 was refused` 每分钟次数 | ~19（每 3s 一次） | 0 |
+| 日志 `localhost:8080 was refused` 每分钟次数 | ~19（每 3s 一次；**健康时也一样**，不能用来判断故障） | 0 |
 | 容器内 `sleep 3` 进程 | 有 | 无 |
 
 ```bash
@@ -452,7 +452,7 @@ kubectl --context k3d-portfolio-dev get nodes
 # 3. 对每个仍 NotReady 的节点单独重启（可能不止一个）
 #    不以 "failed to find interface" 为前提：触发原因不止一种，共同特征是 k3s 已退出
 for n in $(kubectl --context k3d-portfolio-dev get nodes --no-headers | awk '$2=="NotReady"{print $1}'); do
-  echo "$n: $(docker logs --since 1m "$n" 2>&1 | grep -c 'localhost:8080 was refused') uncordon retries/min"
+  echo "$n: $(docker exec "$n" ps | grep -c '[k]3s agent') k3s agent process(es)"   # 0 = k3s 已退出
   k3d node stop "$n" && k3d node start "$n"
 done
 
