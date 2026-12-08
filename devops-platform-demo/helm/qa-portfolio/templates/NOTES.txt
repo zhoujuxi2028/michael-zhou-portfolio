@@ -12,23 +12,35 @@ QA Portfolio has been deployed to namespace: {{ .Release.Namespace }}
     http://{{ .host }}
   {{- end }}
 {{- end }}
+{{- if or .Values.cypress.enabled .Values.newman.enabled }}
 
 === Run Test Jobs ===
+{{- if .Values.cypress.enabled }}
 
   # Cypress E2E tests
   kubectl create -n {{ .Release.Namespace }} -f <cypress-job-manifest>
+{{- end }}
+{{- if .Values.newman.enabled }}
 
   # Newman API tests
   kubectl create -n {{ .Release.Namespace }} -f <newman-job-manifest>
+{{- end }}
+{{- end }}
 
 === Useful Commands ===
 
   # Check deployment status
   kubectl get all -n {{ .Release.Namespace }}
+{{- if or .Values.cypress.enabled .Values.newman.enabled }}
 
   # View test job logs
+{{- if .Values.cypress.enabled }}
   kubectl logs -n {{ .Release.Namespace }} -l app.kubernetes.io/component=cypress
+{{- end }}
+{{- if .Values.newman.enabled }}
   kubectl logs -n {{ .Release.Namespace }} -l app.kubernetes.io/component=newman
+{{- end }}
+{{- end }}
 
   # Helm release info
   helm status {{ .Release.Name }} -n {{ .Release.Namespace }}

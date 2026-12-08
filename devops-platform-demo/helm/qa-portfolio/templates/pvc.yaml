@@ -12,6 +12,8 @@ spec:
     requests:
       storage: {{ .Values.storage.testResults.size }}
   volumeMode: Filesystem
+{{- /* 只有 Cypress Job 使用；未启用时不创建，否则 WaitForFirstConsumer 永久 Pending，helm --wait 失败（Bug #9） */}}
+{{- if .Values.cypress.enabled }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -27,3 +29,4 @@ spec:
     requests:
       storage: {{ .Values.storage.cypressCache.size }}
   volumeMode: Filesystem
+{{- end }}
