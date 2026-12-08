@@ -175,6 +175,12 @@ jobs:
       - name: PR workflow structure tests (REQ-REPO-03)
         run: bash tests/test-dvp-pr-workflow.sh
 
+      - name: Deploy production status tests (REQ-DVP-020)
+        run: bash tests/test-deploy-production-status.sh
+
+      - name: Deploy workflow structure tests (REQ-DVP-020)
+        run: bash tests/test-dvp-deploy-workflow.sh
+
       - name: Helm template render (dev values)
         run: helm template qa-portfolio helm/qa-portfolio > /tmp/helm-rendered.yaml
 
