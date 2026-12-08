@@ -86,7 +86,7 @@ render_err() {
 check "HPA + RWO rejected at render" "$(render_err --set autoscaling.enabled=true | grep -c ReadWriteMany || true)" "1"
 check "replicaCount 2 + RWO rejected at render" "$(render_err --set replicaCount=2 | grep -c ReadWriteMany || true)" "1"
 local_k3d=$(render_json -f "$CHART/values-production.yaml" \
-  --set autoscaling.enabled=false --set storage.testResults.accessMode=ReadWriteOnce)
+  --set autoscaling.enabled=false --set podDisruptionBudget.enabled=false --set storage.testResults.accessMode=ReadWriteOnce)
 check "local k3d override (prod, HPA off, RWO) renders" "$(q "$local_k3d" "$MODES")" "ReadWriteOnce"
 
 echo "---"

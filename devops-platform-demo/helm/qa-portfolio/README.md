@@ -31,7 +31,7 @@ helm upgrade --install qa-portfolio helm/qa-portfolio \
 # Production on local k3d（local-path 仅 RWO；生产 values 需 RWX，见 Bug #10）
 helm upgrade --install qa-portfolio helm/qa-portfolio \
   -f helm/qa-portfolio/values-production.yaml \
-  --set autoscaling.enabled=false --set storage.testResults.accessMode=ReadWriteOnce \
+  --set autoscaling.enabled=false --set podDisruptionBudget.enabled=false --set storage.testResults.accessMode=ReadWriteOnce \
   --set cypress.enabled=false \
   --namespace qa-portfolio --create-namespace --wait
 ```

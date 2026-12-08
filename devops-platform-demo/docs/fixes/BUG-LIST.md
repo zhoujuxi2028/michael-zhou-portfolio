@@ -413,7 +413,10 @@ production 启用 HPA（min 2）+ PDB，但 `test-results` PVC 为 `ReadWriteOnc
 | `values-production.yaml` | `storage.testResults.accessMode: ReadWriteMany` |
 | `templates/pvc.yaml` | 渲染守卫：`autoscaling.enabled` 或 `replicaCount > 1` 且 accessMode ≠ `ReadWriteMany` → `fail` |
 
-> **⚠️ 破坏性变更（有意）：** 多副本 + RWO 的 values 升级本 chart 后渲染失败。本机 k3d（local-path 仅 RWO）部署生产 values 需加 `--set autoscaling.enabled=false --set storage.testResults.accessMode=ReadWriteOnce`。真实 RWX 挂载本机未验证。
+> **⚠️ 破坏性变更（有意）：** 多副本 + RWO 的 values 升级本 chart 后渲染失败。本机 k3d（local-path 仅 RWO）部署生产 values 需加 `--set autoscaling.enabled=false --set podDisruptionBudget.enabled=false --set storage.testResults.accessMode=ReadWriteOnce`。真实 RWX 挂载本机未验证。
+（单副本时同时关闭 PDB：`minAvailable: 1` + 1 副本 → 允许中断数 0，节点 drain 会卡住。）
+
+> **⚠️ 存量迁移：** PVC `spec` 创建后不可变（`spec is immutable after creation`）。已有 RWO release 不能直接 `helm upgrade` 到 RWX，需先备份 `test-results` → 删除 PVC → 升级重建。`helm upgrade --dry-run=server` 发现不了此问题，`kubectl apply --dry-run=server` 可以。
 
 ### 回归测试（Bug #9、#10）
 ```bash
@@ -479,8 +482,8 @@ chmod +x run-regression-test.sh
 | #6 | PR 门禁不阻断合并、production 不等审批 | ✅ 通过 | 修复前 #141（RBAC 改坏）`UNSTABLE` 可合并 → 修复后 `BLOCKED`；非 DVP 探针 #140 / #142 `CLEAN`；`test-pr-gate-decision.sh` 10/10（变异"放开 skipped"可检出）；`test-dvp-pr-workflow.sh` 27/27；Ruleset 必需 check + `production` reviewer 经 `gh api` 核对（#139） |
 | #7 | NetworkPolicy 对任意来源放行 80 | ✅ 通过 | 修复前 `test-helm-production-safety.sh` 3 条 FAIL（无 from 规则、空列表未拒绝、HPA replicas）；修复后 10/10；`helm lint` 4 套 values 通过 |
 | #8 | HPA 启用时固定 replicas=1 | ✅ 通过 | 修复后 production 渲染无 `spec.replicas`，默认渲染保留 `replicas: 1` |
-| #9 | 关闭 Cypress 仍建 PVC，`--wait` 超时 | ✅ 通过 | 修复前 `test-helm-production-safety.sh` 新增 12 条中 8 条 FAIL；修复 #9 后剩 4 条；k3d 实测见第 4 阶段 |
-| #10 | HPA + RWO 副本钉在单节点 | ✅ 通过 | 修复后 22/22；`autoscaling.enabled=true` / `replicaCount=2` + RWO 渲染失败并提示 `ReadWriteMany`；`helm lint` 4 套 values 通过 |
+| #9 | 关闭 Cypress 仍建 PVC，`--wait` 超时 | ✅ 通过 | 修复前 `test-helm-production-safety.sh` 新增 12 条中 8 条 FAIL；修复 #9 后剩 4 条；k3d 实测：修复前 `--wait` 4 分钟超时、release `failed` → 修复后 13s `deployed`，无 `cypress-cache` PVC |
+| #10 | HPA + RWO 副本钉在单节点 | ✅ 通过 | 修复后 22/22；`autoscaling.enabled=true` / `replicaCount=2` + RWO 渲染失败并提示 `ReadWriteMany`；`helm lint` 4 套 values 通过；k3d 实测：生产 values + RWO `helm upgrade` 被守卫拒绝、release 停在原 revision；RWO→RWX 存量 PVC 被 API 拒绝（已写入迁移说明） |
 
 **测试日期**: 2026-12-08
 **测试人**: Michael Zhou
