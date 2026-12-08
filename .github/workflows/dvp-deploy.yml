@@ -25,10 +25,7 @@ on:
         type: boolean
         default: false
 
-concurrency:
-  # 同一时刻只允许一个部署 pipeline，避免环境抖动；但不取消进行中的部署
-  group: devops-platform-demo-deploy-${{ github.ref }}
-  cancel-in-progress: false
+# 并发在 job 级控制（Bug #11）：workflow 级串行会让无人处理的 production 审批卡住后续所有部署
 
 permissions:
   contents: read
@@ -106,6 +103,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-and-package
     timeout-minutes: 10
+    concurrency:
+      group: dvp-deploy-staging
+      cancel-in-progress: false
     environment:
       name: staging
     steps:
@@ -161,6 +161,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: deploy-staging
     timeout-minutes: 5
+    concurrency:
+      group: dvp-deploy-staging
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -209,6 +212,10 @@ jobs:
     needs: [build-and-package, smoke-test-staging]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_production != true }}
     timeout-minutes: 10
+    # 新提交到达时取消旧的待审批（新提交已包含旧改动）；注意也会取消正在执行的部署
+    concurrency:
+      group: dvp-deploy-production
+      cancel-in-progress: true
     environment:
       name: production
     steps:
