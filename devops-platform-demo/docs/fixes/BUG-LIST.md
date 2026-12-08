@@ -421,7 +421,7 @@ production 启用 HPA（min 2）+ PDB，但 `test-results` PVC 为 `ReadWriteOnc
 ### 回归测试（Bug #9、#10）
 ```bash
 cd devops-platform-demo
-bash tests/test-helm-production-safety.sh   # 22 断言（Bug #7–#10），进入 PR 门禁
+bash tests/test-helm-production-safety.sh   # 25 断言（Bug #7–#10），进入 PR 门禁
 ```
 
 ---
@@ -483,7 +483,7 @@ chmod +x run-regression-test.sh
 | #7 | NetworkPolicy 对任意来源放行 80 | ✅ 通过 | 修复前 `test-helm-production-safety.sh` 3 条 FAIL（无 from 规则、空列表未拒绝、HPA replicas）；修复后 10/10；`helm lint` 4 套 values 通过 |
 | #8 | HPA 启用时固定 replicas=1 | ✅ 通过 | 修复后 production 渲染无 `spec.replicas`，默认渲染保留 `replicas: 1` |
 | #9 | 关闭 Cypress 仍建 PVC，`--wait` 超时 | ✅ 通过 | 修复前 `test-helm-production-safety.sh` 新增 12 条中 8 条 FAIL；修复 #9 后剩 4 条；k3d 实测：修复前 `--wait` 4 分钟超时、release `failed` → 修复后 13s `deployed`，无 `cypress-cache` PVC |
-| #10 | HPA + RWO 副本钉在单节点 | ✅ 通过 | 修复后 22/22；`autoscaling.enabled=true` / `replicaCount=2` + RWO 渲染失败并提示 `ReadWriteMany`；`helm lint` 4 套 values 通过；k3d 实测：生产 values + RWO `helm upgrade` 被守卫拒绝、release 停在原 revision；RWO→RWX 存量 PVC 被 API 拒绝（已写入迁移说明） |
+| #10 | HPA + RWO 副本钉在单节点 | ✅ 通过 | 修复后 25/25（含 NOTES 渲染非空守卫；NOTES 回退的变异可检出）；`autoscaling.enabled=true` / `replicaCount=2` + RWO 渲染失败并提示 `ReadWriteMany`；`helm lint` 4 套 values 通过；k3d 实测：生产 values + RWO `helm upgrade` 被守卫拒绝、release 停在原 revision；RWO→RWX 存量 PVC 被 API 拒绝（已写入迁移说明） |
 
 **测试日期**: 2026-12-08
 **测试人**: Michael Zhou

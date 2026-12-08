@@ -59,11 +59,30 @@ no_cypress=$(render_json --set cypress.enabled=false)
 check "default renders cypress-cache PVC" "$(q "$default" "$PVC_CACHE")" "1"
 check "cypress disabled → no cypress-cache PVC" "$(q "$no_cypress" "$PVC_CACHE")" "0"
 
-# notes [helm args...] -> rendered NOTES.txt (client-only dry-run, no cluster)
-notes() { helm install qa-portfolio "$CHART" --namespace qa-portfolio --dry-run=client "$@" | sed -n '/^NOTES:/,$p'; }
-check "default NOTES mention Cypress" "$(notes | grep -ci cypress || true)" "3"
-check "cypress disabled → NOTES omit Cypress" "$(notes --set cypress.enabled=false | grep -ci cypress || true)" "0"
-check "newman disabled → NOTES omit Newman" "$(notes --set newman.enabled=false | grep -ci newman || true)" "0"
+# notes [helm args...] -> rendered NOTES.txt without a cluster.
+# helm template never prints NOTES, and Helm 3.14 `install --dry-run=client` still dials the API server,
+# so render a temp chart copy where NOTES.txt is wrapped in a ConfigMap block scalar.
+NOTES_CHART="$(mktemp -d)/chart"
+trap 'rm -rf "$(dirname "$NOTES_CHART")"' EXIT
+cp -R "$CHART" "$NOTES_CHART"
+{
+  printf 'apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: notes\ndata:\n  notes: |\n'
+  sed 's/^/    /' "$CHART/templates/NOTES.txt"
+} >"$NOTES_CHART/templates/zz-notes.yaml"
+notes() {
+  helm template qa-portfolio "$NOTES_CHART" --namespace qa-portfolio \
+    --show-only templates/zz-notes.yaml "$@" | docker run --rm -i "$YQ_IMAGE" '.data.notes'
+}
+# Guard against vacuous passes: each variant must actually render the NOTES header.
+notes_default=$(notes)
+notes_no_cypress=$(notes --set cypress.enabled=false)
+notes_no_newman=$(notes --set newman.enabled=false)
+for v in notes_default notes_no_cypress notes_no_newman; do
+  check "$v rendered" "$(grep -c 'QA Portfolio has been deployed' <<<"${!v}" || true)" "1"
+done
+check "default NOTES mention Cypress" "$(grep -ci cypress <<<"$notes_default" || true)" "3"
+check "cypress disabled → NOTES omit Cypress" "$(grep -ci cypress <<<"$notes_no_cypress" || true)" "0"
+check "newman disabled → NOTES omit Newman" "$(grep -ci newman <<<"$notes_no_newman" || true)" "0"
 
 # Bug #10: replicas spread across nodes need RWX; RWO pins every replica to the PV's node.
 PVC_RESULTS='.[] | select(.kind == "PersistentVolumeClaim" and (.metadata.name | endswith("-test-results")))'
