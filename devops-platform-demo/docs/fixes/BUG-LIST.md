@@ -441,6 +441,8 @@ bash tests/test-helm-production-safety.sh   # 25 断言（Bug #7–#10），进�
 ### 修复
 去掉 workflow 级 `concurrency`；staging 两个 job 用 `dvp-deploy-staging`（不取消）；`deploy-production` 用 `dvp-deploy-production` + `cancel-in-progress: true`，新提交到达时取消旧的待审批。
 
+> **附带（Environment 设置）：** production 部署分支限制为仅 `main`（此前 `deployment_branch_policy: null`，任意分支 dispatch 经审批即可部署）。回滚：`PUT environments/production` 时 `deployment_branch_policy: null`。
+
 > **⚠️ 取舍：** `cancel-in-progress` 也会取消正在执行的 production 部署。当前为 dry-run，风险可忽略；接入真实部署时需拆分"审批 job + 部署 job"（见 PIPELINE-GUIDE）。
 
 ---
@@ -529,6 +531,7 @@ chmod +x run-regression-test.sh
 | #10 | HPA + RWO 副本钉在单节点 | ✅ 通过 | 修复后 25/25（含 NOTES 渲染非空守卫；NOTES 回退的变异可检出）；`autoscaling.enabled=true` / `replicaCount=2` + RWO 渲染失败并提示 `ReadWriteMany`；`helm lint` 4 套 values 通过；k3d 实测：生产 values + RWO `helm upgrade` 被守卫拒绝、release 停在原 revision；RWO→RWX 存量 PVC 被 API 拒绝（已写入迁移说明） |
 | #11 | 无人审批卡住部署队列 | ✅ 通过 | 分支实测：Run 1 等审批时 Run 2 到达 production → Run 1 `cancelled`、Run 2 staging 不受阻（48013390468 / 48013586152）；`test-dvp-deploy-workflow.sh` 14/14，换回 main 版 workflow 13 条 FAIL |
 | #12 | 拒绝与失败无法区分 | ✅ 通过 | `test-deploy-production-status.sh` 10/10；GitHub 实测三条路径：批准 `success`（48014678084）、被取代 `superseded`（48014515296）、拒绝 `rejected:zhoujuxi2028`（48018824501，`notify-failure` 跳过） |
+| 附带 | production 无部署分支限制 | ✅ 通过 | Environment 设为仅 `main`（2026-12-08，经用户确认）；feature 分支 dispatch 的 production 被拒：`Branch ... is not allowed to deploy to production`（48022771342），summary 记为 `failure` 并告警（越权尝试应告警） |
 
 **测试日期**: 2026-12-08
 **测试人**: Michael Zhou
