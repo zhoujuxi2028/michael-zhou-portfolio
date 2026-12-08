@@ -527,6 +527,8 @@ chmod +x run-regression-test.sh
 | #8 | HPA 启用时固定 replicas=1 | ✅ 通过 | 修复后 production 渲染无 `spec.replicas`，默认渲染保留 `replicas: 1` |
 | #9 | 关闭 Cypress 仍建 PVC，`--wait` 超时 | ✅ 通过 | 修复前 `test-helm-production-safety.sh` 新增 12 条中 8 条 FAIL；修复 #9 后剩 4 条；k3d 实测：修复前 `--wait` 4 分钟超时、release `failed` → 修复后 13s `deployed`，无 `cypress-cache` PVC |
 | #10 | HPA + RWO 副本钉在单节点 | ✅ 通过 | 修复后 25/25（含 NOTES 渲染非空守卫；NOTES 回退的变异可检出）；`autoscaling.enabled=true` / `replicaCount=2` + RWO 渲染失败并提示 `ReadWriteMany`；`helm lint` 4 套 values 通过；k3d 实测：生产 values + RWO `helm upgrade` 被守卫拒绝、release 停在原 revision；RWO→RWX 存量 PVC 被 API 拒绝（已写入迁移说明） |
+| #11 | 无人审批卡住部署队列 | ✅ 通过 | 分支实测：Run 1 等审批时 Run 2 到达 production → Run 1 `cancelled`、Run 2 staging 不受阻（48013390468 / 48013586152）；`test-dvp-deploy-workflow.sh` 14/14，换回 main 版 workflow 13 条 FAIL |
+| #12 | 拒绝与失败无法区分 | ✅ 通过 | `test-deploy-production-status.sh` 10/10；GitHub 实测三条路径：批准 `success`（48014678084）、被取代 `superseded`（48014515296）、拒绝 `rejected:zhoujuxi2028`（48018824501，`notify-failure` 跳过） |
 
 **测试日期**: 2026-12-08
 **测试人**: Michael Zhou
