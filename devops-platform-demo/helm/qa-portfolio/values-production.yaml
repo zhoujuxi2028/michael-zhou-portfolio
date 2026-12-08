@@ -35,6 +35,9 @@ newman:
 storage:
   testResults:
     size: 10Gi
+    # HPA 副本跨节点共享报告 → 需要 RWX 存储类（Bug #10）
+    # 本机 k3d（local-path 仅 RWO）：--set autoscaling.enabled=false --set storage.testResults.accessMode=ReadWriteOnce
+    accessMode: ReadWriteMany
   cypressCache:
     size: 2Gi
 
