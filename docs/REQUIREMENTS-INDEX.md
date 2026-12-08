@@ -4,7 +4,7 @@
 >
 > 完整台账（优先级 / 类型 / 状态）见 [requirements/req-register.md](./requirements/req-register.md)。
 >
-> 状态：🟡 进行中 | 最后更新：2026-12-07
+> 状态：🟡 进行中 | 最后更新：2026-12-08
 
 ---
 
@@ -18,11 +18,11 @@
 | `CA` | claude-api-journey | 0 |
 | `AND` | android-app | 1 |
 | `ANDT` | android-testing-demo | 2 |
-| `DVP` | devops-platform-demo | 18 |
+| `DVP` | devops-platform-demo | 19 |
 | `ADAS` | adas-log-toolchain-lab | 2 |
 | `GJB` | gjb-dev-standards-lab | 3 |
 | `REPO` | 仓库级 | 4 |
-| **合计** | | **45** |
+| **合计** | | **46** |
 
 ---
 
@@ -111,6 +111,7 @@
 | `REQ-DVP-016` | Elastic 最小演示：Elasticsearch + Filebeat（compose）+ 查询测试 | ✅ |
 | `REQ-DVP-017` | 网络安全 / 防火墙即代码：SG + NACL（LocalStack）+ Azure NSG 等价 | ✅ |
 | `REQ-DVP-018` | 缺陷修复（DVP Bug #7、#8）：Helm NetworkPolicy 无 `from` 规则对任意来源放行 80；HPA 启用时 Deployment 仍固定 `replicas: 1`（均自 REQ-DVP-001 #44） |✅ |
+| `REQ-DVP-019` | 缺陷修复（DVP Bug #9、#10）：关闭 Cypress 仍建 `cypress-cache` PVC 致 `helm --wait` 超时；HPA 多副本 + RWO 存储使副本钉在单节点（均自 REQ-DVP-001 #44） | 🟡 |
 
 ---
 

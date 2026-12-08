@@ -105,10 +105,13 @@ newmanEnv:
 storage:
   testResults:
     size: 5Gi
+    # Job 写入、results-server 读取：多副本（HPA 或 replicaCount > 1）必须 ReadWriteMany，否则渲染失败（Bug #10）
     accessMode: ReadWriteOnce
+    storageClassName: ""  # 空 = 集群默认；RWX 需支持的类（NFS / EFS / Azure Files）
   cypressCache:
     size: 1Gi
     accessMode: ReadWriteOnce
+    storageClassName: ""
 
 # --- Service ---
 service:

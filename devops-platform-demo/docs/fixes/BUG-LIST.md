@@ -372,6 +372,60 @@ bash tests/test-helm-production-safety.sh   # 需 docker（yq）+ jq；10 断言
 
 ---
 
+## 🐛 Bug #9: 关闭 Cypress 仍创建 `cypress-cache` PVC，`helm --wait` 超时（REQ-DVP-019）
+
+### 问题
+`--set cypress.enabled=false` 时 Cypress Job 不渲染，但 `cypress-cache` PVC 照常创建。local-path 为 `WaitForFirstConsumer`，无 Pod 挂载 → PVC 永久 `Pending` → `helm install/upgrade --wait` 超时，release 标记为 `failed`（带 `--atomic` 时会回滚正常运行的服务）。`NOTES.txt` 同样无条件输出 Cypress / Newman 说明。
+
+### 原因
+| 项 | 说明 |
+|----|------|
+| 引入 | `42938b6`（REQ-DVP-001，#44）`templates/pvc.yaml` 无条件渲染 `cypress-cache`；Job 模板有 `if .Values.cypress.enabled`，PVC 没有 |
+| 为何未被发现 | 渲染测试只看对象是否存在 / 字段是否正确，不覆盖"开关关闭时附属资源也应消失"；CI 部署为 dry-run，不执行 `--wait` |
+| 发现 | 2026-12-07 学习模块 5：生产 values + `cypress.enabled=false` 在 k3d 执行 `helm --wait` 超时 |
+
+### 修复
+`cypress-cache` PVC 包在 `{{- if .Values.cypress.enabled }}` 中；`NOTES.txt` 的 Cypress / Newman 段落按各自开关输出。
+
+---
+
+## 🐛 Bug #10: HPA 多副本 + RWO 存储，所有副本钉在同一节点（REQ-DVP-019）
+
+### 问题
+production 启用 HPA（min 2）+ PDB，但 `test-results` PVC 为 `ReadWriteOnce`。local-path PV 带 `nodeAffinity`，所有副本只能调度到 PV 所在节点：
+```
+0/3 nodes are available: 1 node(s) didn't match PersistentVolume's node affinity,
+2 node(s) had untolerated taint {node.kubernetes.io/unreachable}
+```
+该节点故障时服务完全中断，HPA / PDB 提供的高可用名不副实。云盘（EBS、Azure Disk）的 RWO 同样只能挂一个节点。
+
+### 原因
+| 项 | 说明 |
+|----|------|
+| 引入 | `42938b6`（REQ-DVP-001，#44）`storage.testResults.accessMode: ReadWriteOnce` 与 production `autoscaling.enabled: true` 同时引入 |
+| 为何未被发现 | 渲染结果每个对象单独看都合法；问题只在"多副本 × 卷访问模式 × 节点拓扑"组合下出现 |
+| 发现 | 2026-12-07 学习模块 5：k3d agent 节点故障期间，results-server 新 Pod 全部 `Pending`，READY `0/2` |
+
+### 修复
+| 项 | 变更 |
+|----|------|
+| `values.yaml` | 新增 `storage.*.storageClassName`（空 = 集群默认） |
+| `values-production.yaml` | `storage.testResults.accessMode: ReadWriteMany` |
+| `templates/pvc.yaml` | 渲染守卫：`autoscaling.enabled` 或 `replicaCount > 1` 且 accessMode ≠ `ReadWriteMany` → `fail` |
+
+> **⚠️ 破坏性变更（有意）：** 多副本 + RWO 的 values 升级本 chart 后渲染失败。本机 k3d（local-path 仅 RWO）部署生产 values 需加 `--set autoscaling.enabled=false --set podDisruptionBudget.enabled=false --set storage.testResults.accessMode=ReadWriteOnce`。真实 RWX 挂载本机未验证。
+（单副本时同时关闭 PDB：`minAvailable: 1` + 1 副本 → 允许中断数 0，节点 drain 会卡住。）
+
+> **⚠️ 存量迁移：** PVC `spec` 创建后不可变（`spec is immutable after creation`）。已有 RWO release 不能直接 `helm upgrade` 到 RWX，需先备份 `test-results` → 删除 PVC → 升级重建。`helm upgrade --dry-run=server` 发现不了此问题，`kubectl apply --dry-run=server` 可以。
+
+### 回归测试（Bug #9、#10）
+```bash
+cd devops-platform-demo
+bash tests/test-helm-production-safety.sh   # 25 断言（Bug #7–#10），进入 PR 门禁
+```
+
+---
+
 ## ✅ 完整回归测试（一键执行）
 
 ```bash
@@ -428,8 +482,10 @@ chmod +x run-regression-test.sh
 | #6 | PR 门禁不阻断合并、production 不等审批 | ✅ 通过 | 修复前 #141（RBAC 改坏）`UNSTABLE` 可合并 → 修复后 `BLOCKED`；非 DVP 探针 #140 / #142 `CLEAN`；`test-pr-gate-decision.sh` 10/10（变异"放开 skipped"可检出）；`test-dvp-pr-workflow.sh` 27/27；Ruleset 必需 check + `production` reviewer 经 `gh api` 核对（#139） |
 | #7 | NetworkPolicy 对任意来源放行 80 | ✅ 通过 | 修复前 `test-helm-production-safety.sh` 3 条 FAIL（无 from 规则、空列表未拒绝、HPA replicas）；修复后 10/10；`helm lint` 4 套 values 通过 |
 | #8 | HPA 启用时固定 replicas=1 | ✅ 通过 | 修复后 production 渲染无 `spec.replicas`，默认渲染保留 `replicas: 1` |
+| #9 | 关闭 Cypress 仍建 PVC，`--wait` 超时 | ✅ 通过 | 修复前 `test-helm-production-safety.sh` 新增 12 条中 8 条 FAIL；修复 #9 后剩 4 条；k3d 实测：修复前 `--wait` 4 分钟超时、release `failed` → 修复后 13s `deployed`，无 `cypress-cache` PVC |
+| #10 | HPA + RWO 副本钉在单节点 | ✅ 通过 | 修复后 25/25（含 NOTES 渲染非空守卫；NOTES 回退的变异可检出）；`autoscaling.enabled=true` / `replicaCount=2` + RWO 渲染失败并提示 `ReadWriteMany`；`helm lint` 4 套 values 通过；k3d 实测：生产 values + RWO `helm upgrade` 被守卫拒绝、release 停在原 revision；RWO→RWX 存量 PVC 被 API 拒绝（已写入迁移说明） |
 
-**测试日期**: 2026-12-07
+**测试日期**: 2026-12-08
 **测试人**: Michael Zhou
 
 ---
