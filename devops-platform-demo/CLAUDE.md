@@ -65,6 +65,8 @@ bash tests/test-capability-matrix.sh      # 无需集群；改 README / 矩阵 /
 ```bash
 bash tests/test-pr-gate-decision.sh     # 无依赖；Gate 判定真值表
 bash tests/test-dvp-pr-workflow.sh      # 需 docker（yq）+ actionlint；workflow 结构断言
+bash tests/test-deploy-production-status.sh  # 需 jq；production 结果分类（拒绝 / 被取代 / 失败，REQ-DVP-020）
+bash tests/test-dvp-deploy-workflow.sh   # 需 docker（yq）+ actionlint；部署并发 / 审批结构断言
 ```
 
 ## Dev Container

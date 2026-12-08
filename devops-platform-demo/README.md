@@ -496,10 +496,10 @@ flowchart TD
 
 部署流水线使用 GitHub Environments 控制 staging / production 的访问与审批：
 
-| Environment | 配置建议 | 现状（2026-12-05） |
+| Environment | 配置建议 | 现状（2026-12-08） |
 |-------------|----------|--------------------|
 | `staging` | 自动部署；可选 secrets：`STAGING_KUBECONFIG` | 无保护规则（自动部署） |
-| `production` | Required reviewers ≥ 1（手动审批）；wait timer 可选；secrets：`PROD_KUBECONFIG` | Required reviewer `zhoujuxi2028`（允许自审）→ Deploy Production 等待 Approve |
+| `production` | Required reviewers ≥ 1（手动审批）；部署分支仅 `main`；wait timer 可选；secrets：`PROD_KUBECONFIG` | Required reviewer `zhoujuxi2028`（允许自审）→ Deploy Production 等待 Approve；部署分支仅 `main`（REQ-DVP-020，其他分支直接被拒）；新提交到达时取消旧的待审批 |
 
 > 在 GitHub-hosted runner 上 deploy job 默认执行 dry-run（`helm template` 渲染产物作为 artifact 上传）。Production 审批需在 GitHub Environment 中配置 Required reviewers；如需真实集群部署，还需在安全评估后配置受限的部署凭据和目标集群。
 

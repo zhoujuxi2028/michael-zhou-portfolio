@@ -34,7 +34,25 @@ Triggered on: push to `main` with changes in `devops-platform-demo/**`
 | 3 | `smoke-test-staging` | — | Auto |
 | 4 | `deploy-production` | `production` | Manual (reviewer required) |
 | 5 | `deploy-summary` | — | Auto |
-| ∗ | `notify-failure` | — | Auto (if `SLACK_NOTIFICATIONS_ENABLED=true`) |
+| ∗ | `notify-failure` | — | Auto (if `SLACK_NOTIFICATIONS_ENABLED=true`；审批人拒绝不告警) |
+
+### 并发与审批（REQ-DVP-020）
+
+| Job | concurrency group | cancel-in-progress | 效果 |
+|-----|-------------------|--------------------|------|
+| `deploy-staging` / `smoke-test-staging` | `dvp-deploy-staging` | `false` | staging 串行，不被打断 |
+| `deploy-production` | `dvp-deploy-production` | `true` | 新提交到达 production 时取消旧的待审批（新提交已包含旧改动） |
+
+`deploy-summary` 中 Deploy Production 的取值：
+
+| 值 | 含义 |
+|----|------|
+| `success` / `skipped` | 已部署 / 未执行（如 `skip_production`） |
+| `superseded` | 被更新的部署取代（或手动取消），不告警 |
+| `rejected:<reviewer>` | 审批人拒绝（读取 run 的 approvals 记录），不告警 |
+| `failure` | 真实失败，告警 |
+
+> **⚠️ 限制：** `cancel-in-progress` 无法区分"等待审批"与"正在部署"。当前 production 为 dry-run（秒级），风险可忽略；接入真实 `helm upgrade --atomic` 时，应拆成"审批 job（可取消）+ 部署 job（不可取消）"，避免部署中途被取消使 release 停在 `pending-upgrade`。
 
 ## Enabling Slack Notifications
 
