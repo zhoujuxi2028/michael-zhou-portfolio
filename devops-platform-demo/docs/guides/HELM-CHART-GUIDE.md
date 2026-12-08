@@ -39,7 +39,16 @@ helm upgrade --install qa-portfolio helm/qa-portfolio \
 helm upgrade --install qa-portfolio helm/qa-portfolio \
   -f helm/qa-portfolio/values-production.yaml \
   --namespace qa-portfolio --create-namespace
+
+# Production on local k3d（local-path 仅 RWO；生产 values 需 RWX，见 Bug #10）
+helm upgrade --install qa-portfolio helm/qa-portfolio \
+  -f helm/qa-portfolio/values-production.yaml \
+  --set autoscaling.enabled=false --set storage.testResults.accessMode=ReadWriteOnce \
+  --set cypress.enabled=false \
+  --namespace qa-portfolio --create-namespace --wait
 ```
+
+> **⚠️ 存储：** `test-results` 由 Job 写入、results-server 读取。HPA 或 `replicaCount > 1` 时必须 `ReadWriteMany`（配 `storage.testResults.storageClassName`，如 NFS / EFS），否则渲染直接失败。
 
 ## Rollback
 

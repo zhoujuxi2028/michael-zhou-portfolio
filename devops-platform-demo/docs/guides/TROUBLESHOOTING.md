@@ -401,7 +401,7 @@ npm test  # Should now work without permission errors
 
 ---
 
-## Issue: k3d Node NotReady After OrbStack / Cluster Restart (Resolved 2026-12-04)
+## Issue: k3d Node NotReady After OrbStack / Cluster Restart (Resolved 2026-12-04, Updated 2026-12-08)
 
 ### Symptoms
 
@@ -410,11 +410,15 @@ npm test  # Should now work without permission errors
 | `docker info` 报 `Cannot connect to the Docker daemon` | `docker info` |
 | 节点 `NotReady`，但容器状态仍为 `Up` | `kubectl --context k3d-portfolio-dev get nodes` |
 | 调度到该节点的 Pod 卡在 `Pending` / `ContainerCreating` | `kubectl --context k3d-portfolio-dev get pods -A` |
-| 节点日志出现 `failed to find interface with specified node ip` | `docker logs k3d-portfolio-dev-agent-0 2>&1 \| grep "failed to find interface"` |
+| 节点日志出现 `failed to find interface with specified node ip`（触发原因之一，不一定出现） | `docker logs k3d-portfolio-dev-agent-0 2>&1 \| grep "failed to find interface"` |
+| 节点日志每 3s 一条 `localhost:8080 was refused`（k3s 已退出，入口脚本卡在 uncordon 循环）——**所有情况的共同特征** | `docker logs --since 1m k3d-portfolio-dev-agent-0 2>&1 \| grep -c 'localhost:8080 was refused'` |
+| 使用 local-path PVC 的 Pod `Pending`：`didn't match PersistentVolume's node affinity` + `untolerated taint {node.kubernetes.io/unreachable}` | `kubectl --context k3d-portfolio-dev describe pod <pod>` |
 
 ### Root Cause
 
-- k3s agent 启动约 1s 内，网络策略控制器按 `node-ip` 查找网卡失败，k3s 进程退出；间歇出现，可同时影响多个 agent
+- k3s agent 进程退出。已观察到两种情况：
+  - 启动约 1s 内，网络策略控制器按 `node-ip` 查找网卡失败（日志含 `failed to find interface`）；间歇出现，可同时影响多个 agent
+  - 集群运行数小时后（期间 Mac 休眠 / OrbStack 重启），两个 agent 同时 NotReady，近 30 分钟日志**没有** `failed to find interface`，只有 uncordon 循环（2026-12-07 实测）
 - 节点 IP 前后不变（日志 `node-ip=` 一致），排除"IP 变化"；推测为容器网卡就绪前 k3s 已启动的竞态（未证实）
 - 容器 PID 1 是 `k3d-entrypoint.sh` 而非 k3s，k3s 退出后容器仍为 `Up`，`k3d cluster list` 显示正常，易被忽略
 - 不会自动恢复的原因：入口脚本先 `until kubectl uncordon "$HOSTNAME"; do sleep 3; done`，再 `wait $k3s_pid`。agent 无 kubeconfig，`kubectl` 连 `localhost:8080` 永远失败 → 脚本卡在循环、到不了 `wait` → k3s 退出时 PID 1 不退出，`unless-stopped` 重启策略不触发（server 有 kubeconfig，不受影响）
@@ -431,6 +435,7 @@ docker logs --since 1m k3d-portfolio-dev-agent-0 2>&1 | grep -c 'localhost:8080 
 ```
 - 节点状态更新有约 40s 延迟，刚启动时 `get nodes` 显示的 `Ready` 可能是旧状态
 - CoreDNS 可能缺失 `host.k3d.internal` 记录
+- local-path PV 绑定节点（`nodeAffinity`）：该节点 NotReady 时，挂载此 PVC 的 Pod 无法调度到其他健康节点，服务中断直到节点恢复（chart 侧见 BUG-LIST Bug #10）
 
 ### Resolution
 
@@ -444,10 +449,11 @@ k3d cluster stop portfolio-dev && k3d cluster start portfolio-dev
 sleep 60   # 节点状态有延迟，刚启动时的 Ready 可能是旧状态
 kubectl --context k3d-portfolio-dev get nodes
 
-# 3. 对每个仍 NotReady 且日志含该报错的节点，单独重启（可能不止一个）
+# 3. 对每个仍 NotReady 的节点单独重启（可能不止一个）
+#    不以 "failed to find interface" 为前提：触发原因不止一种，共同特征是 k3s 已退出
 for n in $(kubectl --context k3d-portfolio-dev get nodes --no-headers | awk '$2=="NotReady"{print $1}'); do
-  docker logs --since 10m "$n" 2>&1 | grep -q "failed to find interface" \
-    && k3d node stop "$n" && k3d node start "$n"
+  echo "$n: $(docker logs --since 1m "$n" 2>&1 | grep -c 'localhost:8080 was refused') uncordon retries/min"
+  k3d node stop "$n" && k3d node start "$n"
 done
 
 # 4. 验证：先等节点全部 Ready，再等所有 Pod 通过就绪检查（Running 不等于 Ready）
@@ -457,7 +463,7 @@ kubectl --context k3d-portfolio-dev wait pod -A --all --for=condition=Ready \
 kubectl --context k3d-portfolio-dev get nodes
 ```
 
-> **⚠️ 注意：** 整集群重启后该报错可能复现在任意 agent 上，第 3 步需按实际 NotReady 节点处理，不要写死节点名。
+> **⚠️ 注意：** 整集群重启后该问题可能复现在任意 agent 上，第 3 步需按实际 NotReady 节点处理，不要写死节点名。集群长时间运行后也可能再次 NotReady（无需整集群重启），直接执行第 3、4 步即可。
 
 ### Prevention
 

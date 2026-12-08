@@ -35,7 +35,7 @@
 
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 提出日期 | 状态 |
 |--------|----------|-------------|------|--------|----------|------|
-| _(暂无)_ | | | | | | |
+| REQ-DVP-019 | 缺陷修复（DVP Bug #9、#10）：关闭 Cypress 仍建 `cypress-cache` PVC 致 `helm --wait` 超时；HPA 多副本 + RWO 存储使副本钉在单节点（均自 REQ-DVP-001 #44） | devops-platform-demo | BUG | P2 | 2026-12-08 | In Progress |
 
 ---
 
@@ -132,6 +132,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-08 | 新增 | 登记 REQ-DVP-019（BUG，In Progress）：学习模块 5 在 k3d 实测发现 Bug #9 未启用的 Cypress 留下 Pending PVC、Bug #10 HPA + RWO 副本钉在单节点；同时修正 TROUBLESHOOTING 节点恢复判断 | Michael Zhou |
 | 2026-12-07 | 关闭 | REQ-REPO-04 Done：仓库级敏感标识检查（`scripts/check_sensitive.py` + CI）+ 代码残留清理（中性包名、供应商/平台文本替换）（#159、#160） | Michael Zhou |
 | 2026-12-07 | 变更 | 新增仓库级敏感标识扫描与 workflow；代码包改为中性包名，清理注释/文档中的供应商缩写与平台名（#160） | Michael Zhou |
 | 2026-12-07 | 变更 | 公共文档匿名化：3 个平台/供应商名称 → Vendor A/B/C 占位（cloud-monitoring 4 份文档，#159） | Michael Zhou |
