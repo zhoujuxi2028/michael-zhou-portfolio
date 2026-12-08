@@ -1,7 +1,7 @@
 # qa-newman: Newman CLI + htmlextra reporter (REQ-DVP-013)
 # 上游 postman/newman 镜像自 2024-06 停更（alpine 3.18 / Node 16 EOL）→ 自维护依赖树
 # 依赖版本与 overrides 见 docker/newman/package.json
-FROM node:26.13.1-alpine3.24
+FROM node:26.14.0-alpine3.24
 
 WORKDIR /opt/newman
 COPY docker/newman/package.json docker/newman/package-lock.json ./

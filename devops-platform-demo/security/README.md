@@ -88,11 +88,11 @@ docker run --rm \
 
 **qa-newman 镜像自维护（REQ-DVP-013）**
 
-上游 `postman/newman` 镜像自 2024-06 停更（alpine 3.18 / Node 16 EOL），改为 `node:26.13.1-alpine3.24` + 锁定依赖树（`docker/newman/package.json` + lockfile，`npm ci` 安装，运行时删除 npm/npx）。PR CI 对镜像做内容断言 + Trivy CRITICAL 门禁。
+上游 `postman/newman` 镜像自 2024-06 停更（alpine 3.18 / Node 16 EOL），改为 `node:26.14.0-alpine3.24` + 锁定依赖树（`docker/newman/package.json` + lockfile，`npm ci` 安装，运行时删除 npm/npx）。PR CI 对镜像做内容断言 + Trivy CRITICAL 门禁。
 
 | 指标 | 旧（postman/newman:6-alpine） | 新 |
 |------|------|------|
-| Node / newman | 16.20.2 / 6.1.3 | 26.13.1 / 6.2.3 |
+| Node / newman | 16.20.2 / 6.1.3 | 26.14.0 / 6.2.3 |
 | 镜像大小 | 251MB | 234MB |
 | CRITICAL | 10 | 0 |
 | HIGH | 91 | 1 |
