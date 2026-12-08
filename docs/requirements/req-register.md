@@ -35,7 +35,7 @@
 
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 提出日期 | 状态 |
 |--------|----------|-------------|------|--------|----------|------|
-| REQ-DVP-019 | 缺陷修复（DVP Bug #9、#10）：关闭 Cypress 仍建 `cypress-cache` PVC 致 `helm --wait` 超时；HPA 多副本 + RWO 存储使副本钉在单节点（均自 REQ-DVP-001 #44） | devops-platform-demo | BUG | P2 | 2026-12-08 | In Progress |
+| _(暂无)_ | | | | | | |
 
 ---
 
@@ -98,6 +98,7 @@
 | REQ-GJB-02 | GJB 实践：仓库规范级自查（12 实践域）+ C 编码门禁示例（clang-tidy + cppcheck + CI） | gjb-dev-standards-lab | DOC | P3 | 2026-12-06 | #149 |
 | REQ-GJB-03 | GJB 学习资料提升：准确性收口、门禁负向验证、自查落地、文档 CI、覆盖面扩展 | gjb-dev-standards-lab | DOC | P2 | 2026-12-07 | #150–#158 |
 | REQ-REPO-04 | 公共仓库敏感标识治理：文档匿名化 + 代码残留清理 + 仓库级检查（`scripts/check_sensitive.py` + CI） | 仓库级 | DOC | P2 | 2026-12-07 | #159、#160 |
+| REQ-DVP-019 | 缺陷修复（DVP Bug #9、#10）：关闭 Cypress 仍建 `cypress-cache` PVC 致 `helm --wait` 超时；HPA 多副本 + RWO 存储使副本钉在单节点（均自 REQ-DVP-001 #44） | devops-platform-demo | BUG | P2 | 2026-12-08 | #164 |
 
 ---
 
@@ -132,6 +133,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-08 | 关闭 | REQ-DVP-019 Done：Bug #9 `cypress-cache` PVC / NOTES 跟随开关、Bug #10 生产 RWX + 多副本非 RWX 渲染守卫；`test-helm-production-safety.sh` 25/25（NOTES 改为无集群渲染并加非空守卫）；k3d 实测 `--wait` 13s `deployed`；TROUBLESHOOTING 改按 k3s 进程判断节点故障（#164） | Michael Zhou |
 | 2026-12-08 | 新增 | 登记 REQ-DVP-019（BUG，In Progress）：学习模块 5 在 k3d 实测发现 Bug #9 未启用的 Cypress 留下 Pending PVC、Bug #10 HPA + RWO 副本钉在单节点；同时修正 TROUBLESHOOTING 节点恢复判断 | Michael Zhou |
 | 2026-12-07 | 关闭 | REQ-REPO-04 Done：仓库级敏感标识检查（`scripts/check_sensitive.py` + CI）+ 代码残留清理（中性包名、供应商/平台文本替换）（#159、#160） | Michael Zhou |
 | 2026-12-07 | 变更 | 新增仓库级敏感标识扫描与 workflow；代码包改为中性包名，清理注释/文档中的供应商缩写与平台名（#160） | Michael Zhou |
