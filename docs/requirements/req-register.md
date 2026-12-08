@@ -35,7 +35,7 @@
 
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 提出日期 | 状态 |
 |--------|----------|-------------|------|--------|----------|------|
-| _(暂无)_ | | | | | | |
+| REQ-DVP-020 | 缺陷修复（DVP Bug #11、#12，#166）：无人处理的 production 审批卡住部署队列；审批人拒绝与部署失败无法区分 | devops-platform-demo | BUG | P2 | 2026-12-08 | In Progress |
 
 ---
 
@@ -133,6 +133,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-08 | 新增 | 登记 REQ-DVP-020（BUG，In Progress）：Bug #11 workflow 级串行使无人审批卡住部署队列（run 47803347275 等待 15.5h）、Bug #12 Reject 显示为 failure 且会误告警；附带 production 无部署分支限制（#166） | Michael Zhou |
 | 2026-12-08 | 关闭 | REQ-DVP-019 Done：Bug #9 `cypress-cache` PVC / NOTES 跟随开关、Bug #10 生产 RWX + 多副本非 RWX 渲染守卫；`test-helm-production-safety.sh` 25/25（NOTES 改为无集群渲染并加非空守卫）；k3d 实测 `--wait` 13s `deployed`；TROUBLESHOOTING 改按 k3s 进程判断节点故障（#164） | Michael Zhou |
 | 2026-12-08 | 新增 | 登记 REQ-DVP-019（BUG，In Progress）：学习模块 5 在 k3d 实测发现 Bug #9 未启用的 Cypress 留下 Pending PVC、Bug #10 HPA + RWO 副本钉在单节点；同时修正 TROUBLESHOOTING 节点恢复判断 | Michael Zhou |
 | 2026-12-07 | 关闭 | REQ-REPO-04 Done：仓库级敏感标识检查（`scripts/check_sensitive.py` + CI）+ 代码残留清理（中性包名、供应商/平台文本替换）（#159、#160） | Michael Zhou |

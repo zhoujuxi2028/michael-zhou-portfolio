@@ -426,6 +426,49 @@ bash tests/test-helm-production-safety.sh   # 25 断言（Bug #7–#10），进�
 
 ---
 
+## 🐛 Bug #11: 无人处理的 production 审批卡住后续所有部署（REQ-DVP-020，#166）
+
+### 问题
+`dvp-deploy.yml` 为 workflow 级串行（`cancel-in-progress: false`），等待审批的时间也占着队列。2026-12-07 run 47803347275 等待 15.5 小时；#164 合并后的 run 47956061909 一直 `pending`，最终被后续 run 顶替为 `cancelled`。
+
+### 原因
+| 项 | 说明 |
+|----|------|
+| 引入 | REQ-DVP-001（#44）workflow 级 `concurrency`；REQ-REPO-03（#139）为 production 配审批人后才实际出现长时间等待 |
+| 为何未被发现 | 此前每次合并后都及时审批；只有"合并后无人处理"时暴露 |
+| 发现 | 2026-12-08 处理 REQ-DVP-019 部署审批时 |
+
+### 修复
+去掉 workflow 级 `concurrency`；staging 两个 job 用 `dvp-deploy-staging`（不取消）；`deploy-production` 用 `dvp-deploy-production` + `cancel-in-progress: true`，新提交到达时取消旧的待审批。
+
+> **⚠️ 取舍：** `cancel-in-progress` 也会取消正在执行的 production 部署。当前为 dry-run，风险可忽略；接入真实部署时需拆分"审批 job + 部署 job"（见 PIPELINE-GUIDE）。
+
+---
+
+## 🐛 Bug #12: 审批人拒绝与部署失败无法区分（REQ-DVP-020，#166）
+
+### 问题
+Reject 后 `deploy-production` 的 `conclusion=failure`、`steps=0`，Deploy Summary 显示 `failure`；开启 Slack 通知时 `notify-failure` 会把主动拒绝当成故障告警。
+
+### 原因
+| 项 | 说明 |
+|----|------|
+| 引入 | REQ-DVP-001（#44）`deploy-summary` 只读 `needs.deploy-production.result` |
+| 关键事实 | GitHub 对拒绝没有单独的 job 结论；只有 `GET /actions/runs/{id}/approvals` 记录 `state: rejected` |
+| 发现 | 同 Bug #11 |
+
+### 修复
+`scripts/deploy-production-status.sh` 把结果分为 `success` / `skipped` / `superseded` / `rejected:<reviewer>` / `failure`；`deploy-summary` 加 `actions: read` 读取审批记录并输出 `rejected`；`notify-failure` 依赖 summary，拒绝时跳过。审批记录读取失败按真实失败处理（宁可多报警）。
+
+### 回归测试（Bug #11、#12）
+```bash
+cd devops-platform-demo
+bash tests/test-deploy-production-status.sh   # 需 jq；10 条真值表
+bash tests/test-dvp-deploy-workflow.sh        # 需 docker（yq）+ actionlint；14 条结构断言
+```
+
+---
+
 ## ✅ 完整回归测试（一键执行）
 
 ```bash
