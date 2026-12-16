@@ -145,6 +145,6 @@ else: 携带 json 启动 Writer 修复（第 4 步，≤3 轮）
 ## 9. 日常使用
 
 1. 把新任务写成编号化 spec 文件，任务目录 `git init`。
-2. 对编排代理说一句：`按 docs/agent-dev-review-workflow.md 的流程完成这个任务`。
+2. 对编排代理说一句：`按 docs/architecture/agent-dev-review-workflow.md 的流程完成这个任务`。
 3. 编排代理会自动：启动 Writer → 校验 git 状态 → 启动 Reviewer → 读取 review-report.json 做机械决策 → 必要时进入修复循环（≤3 轮）→ 升级给人确认。
-4. 本仓库 `demo/` 已按 v2 流程完成一次完整预跑（迭代需求 R8，round=3），产出成对的 `review-report.md` 与 `review-report.json`，commit 链即流程轨迹；例会演示脚本见 `docs/meeting-demo-script.md`。
+4. 本仓库 `demo/` 已按 v2 流程完成一次完整预跑（迭代需求 R8，round=3），产出成对的 `review-report.md` 与 `review-report.json`，commit 链即流程轨迹；例会演示脚本见 `docs/demo/meeting-demo-script.md`。

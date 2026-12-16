@@ -42,7 +42,7 @@ node scripts/decide.mjs  # 决策器（计划）
 | 背景（REQ-DAR-001） | [docs/project-management/requirements.md](docs/project-management/requirements.md) |
 | 风险 | [docs/project-management/risks.md](docs/project-management/risks.md) |
 | 实现限制 | [docs/project-management/limitations.md](docs/project-management/limitations.md) |
-| 工作流规范 | [docs/agent-dev-review-workflow.md](docs/agent-dev-review-workflow.md) |
-| 演示脚本 | [docs/meeting-demo-script.md](docs/meeting-demo-script.md) |
+| 工作流规范 | [docs/architecture/agent-dev-review-workflow.md](docs/architecture/agent-dev-review-workflow.md) |
+| 演示脚本 | [docs/demo/meeting-demo-script.md](docs/demo/meeting-demo-script.md) |
 | 架构（待设计） | `docs/architecture/` |
 | 测试计划（待设计） | `docs/qa/test-plan.md` |

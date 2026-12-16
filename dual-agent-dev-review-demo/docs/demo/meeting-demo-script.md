@@ -13,7 +13,7 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| `docs/agent-dev-review-workflow.md` | 规范：角色权限矩阵、流程、JSON schema、prompt 模板 |
+| `docs/architecture/agent-dev-review-workflow.md` | 规范：角色权限矩阵、流程、JSON schema、prompt 模板 |
 | `demo/task-spec.md` | 编号化需求 R1–R8 + 验收标准（冻结 = 人与 Agent 的契约） |
 | `demo/src/`、`demo/test/` | 代码与测试（17 个用例） |
 | `demo/review-report.md` / `.json` | 真实预跑的双报告 |
@@ -29,7 +29,7 @@
 | 2:30–3:30 | Reviewer 轮 | 展示 Reviewer 模板：输入只有 spec + 代码 + 测试命令 + diff，**看不到 Writer 的任何汇报**；自己复跑 17 个测试；产出 md（人读）+ json（机器读）双报告 |
 | 3:30–4:15 | 机械决策 | 现场打开 `demo/review-report.json`：conclusion=PASS、无 blocker、需求逐条标注、一致性自洽。强调：编排者只认 JSON，不被叙述性文字带偏 |
 | 4:15–4:45 | 提炼机制 | 三个设计：① 两次独立 Agent 调用，**文件是唯一记忆介质**；② JSON 机械决策 + blocker 硬规则；③ 修复闭环 ≤3 轮，超限升级人工 |
-| 4:45–5:00 | 收尾 | 重复一句话总结 + 演示口令：「对 Qoder 说：按 docs/agent-dev-review-workflow.md 的流程完成这个任务」 |
+| 4:45–5:00 | 收尾 | 重复一句话总结 + 演示口令：「对 Qoder 说：按 docs/architecture/agent-dev-review-workflow.md 的流程完成这个任务」 |
 
 ## 4. 现场实跑（可选加分项，约 2 分钟）
 
