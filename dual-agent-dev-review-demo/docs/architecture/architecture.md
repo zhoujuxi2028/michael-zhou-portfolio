@@ -17,19 +17,33 @@
 
 ```text
 dual-agent-dev-review-demo/
-├── package.json                        # 基线（第 0 步由人/编排者创建）：type=module，scripts.start / scripts.test
+├── package.json                        # 基线（第 0 步由人/编排者创建）：type=module，scripts.start / test / typecheck，devDependencies 仅类型检查用
+├── tsconfig.json                       # 类型检查配置：allowJs + checkJs + noEmit，覆盖 src/ 与 demo/src/
 ├── .gitignore                          # 基线：data/、node_modules/ 等
 ├── src/
-│   ├── server.js                       # HTTP 启动入口（端口 3035，PORT 可覆盖）+ 静态资源 src/public/index.html
-│   ├── router.js                       # 路由分发、统一 JSON 响应与错误格式
-│   ├── auth.js                         # 登录/登出/会话（HttpOnly cookie + 内存会话）、scrypt 密码哈希
+│   ├── server.js                       # HTTP 启动入口（端口 3035，PORT 可覆盖）+ 静态资源白名单 src/public/*
+│   ├── router.js                       # API 装配与分发、统一 JSON 响应与错误格式
+│   ├── http.js                         # HttpError、JSON 请求体读取、统一错误响应
+│   ├── routes/auth.js                  # 登录 / 登出 / 当前会话（HttpOnly cookie + 内存会话）
+│   ├── routes/options.js               # 角色 / 组织 / 岗位下拉选项
+│   ├── routes/users.js                 # 用户列表、新建、编辑、状态切换、重置密码接口
+│   ├── auth.js                         # scrypt 密码哈希、Cookie 解析与构造、内存会话存储
 │   ├── rbac.js                         # 功能权限计算（角色并集 ∩ 租户套餐范围）与接口 403 兜底
 │   ├── data-scope.js                   # 数据权限过滤（dept / dept_and_children / all）+ 租户隔离
-│   ├── store.js                        # JSON 文件持久化（data/db.json）与种子初始化
-│   ├── seed.js                         # 种子数据（租户/套餐/组织树/角色/岗位选项/演示用户）
-│   ├── users.js                        # 用户 CRUD、筛选分页、状态切换、重置密码、封存
+│   ├── store.js                        # JSON 文件持久化（data/db.json，原子写盘）与种子初始化
+│   ├── seed.js                         # 种子数据：租户/套餐/组织树/角色/岗位选项
+│   ├── seed-users.js                   # 演示用户种子与演示账号常量
+│   ├── users.js                        # 用户领域门面（re-export user-*.js）
+│   ├── user-common.js                  # 用户公共常量、UserError、sanitizeUser、输入归一化
+│   ├── user-validation.js              # 用户输入校验与正整数参数解析
+│   ├── user-query.js                   # 可见用户查找与列表筛选分页
+│   ├── user-mutations.js               # 新建、编辑、状态切换、重置密码
 │   └── public/
-│       └── index.html                  # 单页前端（原生 HTML/CSS/JS，无构建、无 CDN）
+│       ├── index.html                  # 单页前端（原生 HTML/CSS/JS，无构建、无 CDN）
+│       ├── ui-logic.js                 # 前端纯逻辑门面（re-export ui-*.js）
+│       ├── ui-actions.js               # 权限动作、二次确认、表单校验与文案
+│       ├── ui-filters.js               # 筛选状态控制器与查询串编码
+│       └── ui-org.js                   # 组织树级联选择纯函数
 ├── tests/                              # 任务 2 测试（node:test；临时 data 目录 + 随机端口）
 ├── demo/
 │   ├── src/todo-store.js               # 任务 1 实现（createStore）
@@ -51,12 +65,17 @@ dual-agent-dev-review-demo/
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test tests/ demo/test/"
+    "test": "node --test tests/ demo/test/",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
   }
 }
 ```
 
-`.gitignore` 基线：`data/`、`node_modules/`、`.DS_Store`。Writer 不得修改 `package.json` 基线、不得新增第三方依赖。
+`.gitignore` 基线：`data/`、`node_modules/`、`.DS_Store`。运行时保持零第三方依赖，`devDependencies` 仅 `typescript` / `@types/node` 供 `npm run typecheck`（`tsconfig.json`：`allowJs` + `checkJs` + `noEmit`，仅检查 `src/` 与 `demo/` 的源码，不包含测试）。活跃源码单文件 ≤200 行、导出函数带 JSDoc 与 `// @ts-check`；`tests/`、`demo/test/` 豁免类型检查与行数限制。Writer 不得新增运行时第三方依赖或改动基线脚本；基线更新由人主导的治理轮次完成。
 
 ## 3. 任务 1（Todo JSON 存储）设计要点
 
@@ -155,8 +174,9 @@ dual-agent-dev-review-demo/
 ## 5. 配置与运行
 
 - `npm start` 启动用户管理应用（默认端口 **3035**，`PORT` 可覆盖）；`npm test` 运行全部测试（`node --test tests/ demo/test/`）。
+- `npm run typecheck` 运行 JSDoc + `@ts-check` 类型检查（首次需 `npm install` 安装 `typescript` / `@types/node` devDependencies）。
 - 数据复位：删除 `data/` 后重启自动重建种子。
-- 本地环境：Node v26.14.0，零第三方依赖；无需数据库与网络。
+- 本地环境：Node v26.14.0，运行时零第三方依赖；无需数据库与网络。
 
 ## 6. 设计决策与待评审确认
 

@@ -25,6 +25,7 @@ jobs:
       adas: ${{ steps.filter.outputs.adas }}
       adas-analysis: ${{ steps.filter.outputs.adas-analysis }}
       adas-dashboard: ${{ steps.filter.outputs.adas-dashboard }}
+      dual-agent: ${{ steps.filter.outputs.dual-agent }}
     steps:
       - uses: dorny/paths-filter@v4
         id: filter
@@ -50,6 +51,28 @@ jobs:
             adas-dashboard:
               - *workflow
               - 'adas-log-toolchain-lab/dashboard/**'
+            dual-agent:
+              - *workflow
+              - 'dual-agent-dev-review-demo/**'
+
+  dual-agent:
+    name: Tests & Typecheck (dual-agent-dev-review-demo)
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.dual-agent == 'true'
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: dual-agent-dev-review-demo
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      # package-lock.json is gitignored repo-wide; npm install resolves devDependencies (typescript).
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run typecheck
 
   android-compose:
     name: Unit Tests (android-testing-demo-compose)
