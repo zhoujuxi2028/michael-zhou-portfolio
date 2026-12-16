@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>用户管理 — Dual Agent Dev Review Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f3f5f9;
+      color: #1f2a44;
+      font-size: 14px;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .muted { color: #7a8599; }
+    .error { color: #c0392b; font-size: 12px; min-height: 16px; display: block; }
+    .login-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e8eefb, #f6f8fc);
+    }
+    .login-card {
+      width: 360px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 32px 28px;
+      box-shadow: 0 10px 30px rgba(31, 42, 68, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .login-card h1 { margin: 0; font-size: 22px; }
+    .login-card p { margin: 0 0 8px; }
+    .login-card label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; }
+    input, select {
+      border: 1px solid #d5dce8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      background: #fff;
+      color: inherit;
+      min-width: 0;
+    }
+    input:focus, select:focus { outline: 2px solid #b9cdf5; border-color: #4d7cfe; }
+    button.primary {
+      background: #3b6ef5;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+    }
+    button.primary:hover { background: #2f5ee0; }
+    button:not(.primary):not(.link-btn):not(.menu-item) {
+      background: #fff;
+      border: 1px solid #cfd8e6;
+      border-radius: 6px;
+      padding: 8px 14px;
+      color: #1f2a44;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .topbar {
+      height: 56px;
+      background: #1f2a44;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 0 20px;
+    }
+    .brand { font-weight: 700; font-size: 16px; }
+    .breadcrumb { color: #b7c4dd; font-size: 13px; }
+    .userbox { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .userbox button { background: transparent; color: #fff; border: 1px solid #5b6b8c; border-radius: 6px; padding: 5px 10px; }
+    .layout { display: flex; min-height: calc(100vh - 56px); }
+    .sidebar { width: 200px; background: #fff; border-right: 1px solid #e3e8f0; padding: 16px 10px; }
+    .menu-title { font-size: 12px; color: #8792a6; padding: 8px 10px; }
+    .menu-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: #1f2a44;
+    }
+    .menu-item.active { background: #eaf1ff; color: #2f5ee0; font-weight: 600; }
+    .content { flex: 1; padding: 18px; min-width: 0; }
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(31, 42, 68, 0.06); padding: 16px; }
+    .workspace { display: flex; gap: 16px; align-items: flex-start; }
+    .org-panel { width: 220px; flex-shrink: 0; }
+    .org-panel h2, .modal-card h2 { margin: 0 0 12px; font-size: 16px; }
+    #org-tree ul { list-style: none; margin: 0; padding-left: 16px; }
+    #org-tree > ul { padding-left: 0; }
+    #org-tree li { padding: 4px 0; color: #3b4862; }
+    .user-panel { flex: 1; min-width: 0; }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .filter-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5a667c; }
+    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .toolbar .spacer { flex: 1; }
+    .feedback {
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+    .feedback.success { background: #eaf8ef; color: #1d7a44; border: 1px solid #b9e4ca; }
+    .feedback.error { background: #fdeeee; color: #b83b31; border: 1px solid #f3c3bf; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #ebeff6; text-align: left; vertical-align: middle; }
+    th { background: #f7f9fc; color: #5a667c; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    td.empty { text-align: center; color: #8a95a8; padding: 28px 0; }
+    td.actions { white-space: nowrap; }
+    .link-btn {
+      background: transparent;
+      border: none;
+      padding: 2px 5px;
+      color: #2f5ee0;
+      font-size: 13px;
+    }
+    .link-btn.disable, .link-btn.archive { color: #c0392b; }
+    .link-btn.enable { color: #1d7a44; }
+    .pagination { display: flex; align-items: center; gap: 10px; justify-content: flex-end; padding-top: 12px; }
+    .page-size { display: flex; align-items: center; gap: 4px; color: #5a667c; font-size: 12px; }
+    .page-size select { padding: 4px 6px; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 28, 48, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+    .modal-card {
+      width: 520px;
+      max-width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(18, 28, 48, 0.25);
+    }
+    .form-row { margin-bottom: 10px; }
+    .form-row > label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; margin-bottom: 4px; }
+    .org-levels { display: flex; gap: 8px; flex-wrap: wrap; }
+    .org-levels select { flex: 1; min-width: 140px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+    .toast {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 30;
+      background: #1f2a44;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" hidden></div>
+
+  <section id="login-view" class="login-view">
+    <form id="login-form" class="login-card">
+      <h1>用户管理演示系统</h1>
+      <p class="muted">Dual Agent Dev Review Demo</p>
+      <label>手机号
+        <input id="login-phone" name="phone" autocomplete="username" />
+      </label>
+      <label>密码
+        <input id="login-password" name="password" type="password" autocomplete="current-password" />
+      </label>
+      <button type="submit" class="primary">登录</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </section>
+
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <div class="brand">权限管理演示</div>
+      <nav class="breadcrumb">首页 / 权限管理 / 用户管理</nav>
+      <div class="userbox">
+        <span id="current-user"></span>
+        <button id="btn-logout" type="button">退出登录</button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <div id="menu-container"></div>
+      </aside>
+      <main class="content">
+        <div id="no-menu" class="card" hidden>当前账号暂无「用户管理」权限。</div>
+        <div id="user-management" hidden>
+          <div class="workspace">
+            <aside class="org-panel card">
+              <h2>组织架构</h2>
+              <div id="org-tree"></div>
+            </aside>
+            <section class="user-panel card">
+              <div class="filter-grid">
+                <label>姓名
+                  <input id="filter-name" placeholder="模糊搜索" />
+                </label>
+                <label>手机号
+                  <input id="filter-phone" />
+                </label>
+                <label>角色
+                  <select id="filter-role"></select>
+                </label>
+                <label>岗位
+                  <select id="filter-position"></select>
+                </label>
+                <label>状态
+                  <select id="filter-status">
+                    <option value="">全部状态</option>
+                    <option value="active">启用</option>
+                    <option value="disabled">禁用</option>
+                    <option value="archived">封存</option>
+                  </select>
+                </label>
+              </div>
+              <div class="toolbar">
+                <button id="btn-query" class="primary" type="button">查询</button>
+                <button id="btn-reset" type="button">重置</button>
+                <span class="spacer"></span>
+                <button id="btn-create" class="primary" type="button" hidden>新建用户</button>
+              </div>
+              <div id="feedback" class="feedback" hidden></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>姓名</th>
+                      <th>手机号</th>
+                      <th>所属组织</th>
+                      <th>角色</th>
+                      <th>岗位</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="user-tbody"></tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <button id="btn-prev" type="button">上一页</button>
+                <span id="page-info"></span>
+                <button id="btn-next" type="button">下一页</button>
+                <label class="page-size">每页
+                  <select id="page-size">
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                  </select>
+                </label>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">新建用户</h2>
+      <form id="user-form" novalidate>
+        <div class="form-row">
+          <label>姓名 *<input id="form-name" /></label>
+          <span id="err-name" class="error"></span>
+        </div>
+        <div class="form-row">
+          <label>手机号 *<input id="form-phone" /></label>
+          <span id="err-phone" class="error"></span>
+        </div>
+        <div class="form-row">
+          <label>所属组织 *</label>
+          <div id="form-org-levels" class="org-levels"></div>
+          <span id="err-org" class="error"></span>
+        </div>
+        <div class="form-row">
+          <label>角色<select id="form-role"></select></label>
+        </div>
+        <div class="form-row">
+          <label>岗位<select id="form-position"></select></label>
+        </div>
+        <div class="form-row">
+          <label>状态
+            <select id="form-status">
+              <option value="">请选择状态</option>
+              <option value="active">启用</option>
+              <option value="disabled">禁用</option>
+              <option value="archived">封存</option>
+            </select>
+          </label>
+        </div>
+        <p id="form-error" class="error" hidden></p>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel">取消</button>
+          <button type="submit" class="primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      canShowUserMenu,
+      getRowActions,
+      requiresConfirmation,
+      createFilterController,
+      validateUserForm,
+      buildUserPayload,
+      getOrgPath,
+      getOrgLevels,
+      getChildOrgs,
+      resolveOrgIdFromPath,
+      formatResetPasswordFeedback,
+      getStatusLabel,
+    } from '/ui-logic.js';
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      auth: null,
+      roles: [],
+      orgs: [],
+      positions: [],
+      users: [],
+      total: 0,
+      page: 1,
+      pageSize: 10,
+      totalPages: 0,
+      modal: null,
+      controller: null,
+      lastQuery: '',
+    };
+
+    let toastTimer = null;
+
+    async function apiFetch(path, options = {}) {
+      const config = { method: options.method ?? 'GET', headers: {}, credentials: 'same-origin' };
+      if (options.body !== undefined) {
+        config.headers['Content-Type'] = 'application/json';
+        config.body = JSON.stringify(options.body);
+      }
+      const res = await fetch(path, config);
+      const text = await res.text();
+      let data = null;
+      if (text) {
+        try { data = JSON.parse(text); } catch { data = null; }
+      }
+      if (!res.ok) {
+        const error = new Error(data?.error?.message || '请求失败');
+        error.status = res.status;
+        error.code = data?.error?.code;
+        error.field = data?.error?.field;
+        error.fields = data?.error?.fields;
+        throw error;
+      }
+      return data;
+    }
+
+    function showToast(message) {
+      const toast = $('toast');
+      toast.textContent = message;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3500);
+    }
+
+    function showFeedback(message, isError = false) {
+      const el = $('feedback');
+      el.textContent = message;
+      el.className = `feedback ${isError ? 'error' : 'success'}`;
+      el.hidden = false;
+    }
+
+    function hideFeedback() {
+      $('feedback').hidden = true;
+    }
+
+    function fillSelect(select, items, placeholder) {
+      select.textContent = '';
+      const empty = document.createElement('option');
+      empty.value = '';
+      empty.textContent = placeholder;
+      select.appendChild(empty);
+      for (const item of items) {
+        const option = document.createElement('option');
+        option.value = item.value;
+        option.textContent = item.label;
+        select.appendChild(option);
+      }
+    }
+
+    function showLogin() {
+      state.auth = null;
+      state.users = [];
+      state.controller = null;
+      state.lastQuery = '';
+      $('app-view').hidden = true;
+      $('modal').hidden = true;
+      $('login-view').hidden = false;
+      $('login-form').reset();
+      $('login-error').hidden = true;
+    }
+
+    async function enterApp(auth) {
+      state.auth = auth;
+      state.modal = null;
+      $('login-view').hidden = true;
+      $('app-view').hidden = false;
+      $('current-user').textContent = `${auth.user.name}（${auth.user.phone}）`;
+      hideFeedback();
+      renderMenu();
+      await loadOptions();
+      if (!canShowUserMenu(auth.permissions)) {
+        $('user-management').hidden = true;
+        $('no-menu').hidden = false;
+        return;
+      }
+      $('no-menu').hidden = true;
+      $('user-management').hidden = false;
+      $('btn-create').hidden = !auth.permissions.includes('user:create');
+      resetFilterUi();
+      state.controller = createFilterController({
+        onQuery: (queryString, meta) => {
+          state.lastQuery = queryString;
+          return loadUsers(queryString, meta);
+        },
+      });
+      state.controller.query(1, Number($('page-size').value) || 10);
+    }
+
+    async function loadOptions() {
+      const [rolesRes, orgsRes, positionsRes] = await Promise.all([
+        apiFetch('/api/options/roles'),
+        apiFetch('/api/options/orgs'),
+        apiFetch('/api/options/positions'),
+      ]);
+      state.roles = rolesRes.roles ?? [];
+      state.orgs = orgsRes.orgs ?? [];
+      state.positions = positionsRes.positions ?? [];
+      renderOrgTree();
+      fillSelect($('filter-role'), state.roles.map((role) => ({ value: role.id, label: role.name })), '全部角色');
+      fillSelect($('filter-position'), state.positions.map((position) => ({ value: position, label: position })), '全部岗位');
+      fillSelect($('form-role'), state.roles.map((role) => ({ value: role.id, label: role.name })), '无角色');
+      fillSelect($('form-position'), state.positions.map((position) => ({ value: position, label: position })), '请选择岗位');
+    }
+
+    function renderMenu() {
+      const container = $('menu-container');
+      container.textContent = '';
+      if (!canShowUserMenu(state.auth.permissions)) {
+        const p = document.createElement('p');
+        p.className = 'muted';
+        p.textContent = '暂无可访问菜单';
+        container.appendChild(p);
+        return;
+      }
+      const group = document.createElement('div');
+      group.className = 'menu-group';
+      const title = document.createElement('div');
+      title.className = 'menu-title';
+      title.textContent = '权限管理';
+      group.appendChild(title);
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'menu-item active';
+      item.textContent = '用户管理';
+      group.appendChild(item);
+      container.appendChild(group);
+    }
+
+    function renderOrgTree() {
+      const container = $('org-tree');
+      container.textContent = '';
+      const build = (parentId) => {
+        const children = getChildOrgs(state.orgs, parentId);
+        if (children.length === 0) return null;
+        const ul = document.createElement('ul');
+        for (const org of children) {
+          const li = document.createElement('li');
+          li.textContent = org.name;
+          const sub = build(org.id);
+          if (sub) li.appendChild(sub);
+          ul.appendChild(li);
+        }
+        return ul;
+      };
+      const tree = build(null);
+      if (tree) container.appendChild(tree);
+      else container.textContent = '暂无组织';
+    }
+
+    function resetFilterUi() {
+      $('filter-name').value = '';
+      $('filter-phone').value = '';
+      $('filter-role').value = '';
+      $('filter-position').value = '';
+      $('filter-status').value = '';
+      $('page-size').value = '10';
+      hideFeedback();
+    }
+
+    function orgName(orgId) {
+      return state.orgs.find((org) => org.id === orgId)?.name ?? orgId;
+    }
+
+    function roleName(roleId) {
+      return state.roles.find((role) => role.id === roleId)?.name ?? roleId;
+    }
+
+    async function loadUsers(queryString, meta = {}) {
+      try {
+        const data = await apiFetch(`/api/users?${queryString}`);
+        state.users = data.items ?? [];
+        state.total = data.total ?? 0;
+        state.page = data.page ?? meta.page ?? 1;
+        state.pageSize = data.pageSize ?? meta.pageSize ?? 10;
+        state.totalPages = data.totalPages ?? 0;
+        renderUsers();
+        renderPagination();
+      } catch (error) {
+        if (error.status === 401) {
+          showLogin();
+          return;
+        }
+        showFeedback(error.message, true);
+      }
+    }
+
+    function renderUsers() {
+      const tbody = $('user-tbody');
+      tbody.textContent = '';
+      if (state.users.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 7;
+        td.className = 'empty';
+        td.textContent = '暂无数据';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      for (const user of state.users) {
+        const tr = document.createElement('tr');
+        const values = [
+          user.name,
+          user.phone,
+          orgName(user.orgId),
+          (user.roleIds ?? []).map(roleName).join('、') || '—',
+          user.position || '—',
+          getStatusLabel(user.status),
+        ];
+        for (const value of values) {
+          const td = document.createElement('td');
+          td.textContent = value;
+          tr.appendChild(td);
+        }
+        const actionTd = document.createElement('td');
+        actionTd.className = 'actions';
+        const actions = getRowActions(user, state.auth.permissions);
+        if (actions.length === 0) {
+          actionTd.textContent = '—';
+        } else {
+          for (const action of actions) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `link-btn ${action.action}`;
+            button.textContent = action.label;
+            button.addEventListener('click', () => handleRowAction(user, action.action));
+            actionTd.appendChild(button);
+          }
+        }
+        tr.appendChild(actionTd);
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderPagination() {
+      $('page-info').textContent = `第 ${state.page} / ${Math.max(state.totalPages, 1)} 页，共 ${state.total} 条`;
+      $('btn-prev').disabled = state.page <= 1;
+      $('btn-next').disabled = state.page >= Math.max(state.totalPages, 1);
+      $('page-size').value = String(state.pageSize);
+    }
+
+    async function reloadCurrentQuery() {
+      if (!state.lastQuery) return;
+      await loadUsers(state.lastQuery, { page: state.page, pageSize: state.pageSize });
+    }
+
+    async function handleRowAction(user, action) {
+      if (action === 'edit') {
+        openModal('edit', user);
+        return;
+      }
+      if (requiresConfirmation(action)) {
+        const label = action === 'disable' ? '禁用' : '封存';
+        if (!window.confirm(`确认${label}用户「${user.name}」吗？`)) {
+          return;
+        }
+      }
+      try {
+        if (action === 'reset-password') {
+          const data = await apiFetch(`/api/users/${encodeURIComponent(user.id)}/reset-password`, { method: 'POST' });
+          showFeedback(formatResetPasswordFeedback(data.temporaryPassword));
+          return;
+        }
+        await apiFetch(`/api/users/${encodeURIComponent(user.id)}/${action}`, { method: 'POST' });
+        const messages = { disable: '已禁用', enable: '已启用', archive: '已封存' };
+        showToast(`${user.name} ${messages[action] ?? '操作成功'}`);
+        await reloadCurrentQuery();
+      } catch (error) {
+        if (error.status === 401) { showLogin(); return; }
+        showFeedback(error.message, true);
+      }
+    }
+
+    function clearFormErrors() {
+      $('err-name').textContent = '';
+      $('err-phone').textContent = '';
+      $('err-org').textContent = '';
+      $('form-error').textContent = '';
+      $('form-error').hidden = true;
+    }
+
+    function showFieldError(field, message) {
+      if (!message) return;
+      if (field === 'name') $('err-name').textContent = message;
+      if (field === 'phone') $('err-phone').textContent = message;
+      if (field === 'org') $('err-org').textContent = message;
+    }
+
+    function renderOrgCascade() {
+      const container = $('form-org-levels');
+      container.textContent = '';
+      if (!state.modal) return;
+      const levels = getOrgLevels(state.orgs, state.modal.orgPath);
+      levels.forEach((level, index) => {
+        const select = document.createElement('select');
+        select.className = 'org-level-select';
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = index === 0 ? '请选择所属组织' : '（可选下级组织）';
+        if (index === 0) placeholder.disabled = true;
+        select.appendChild(placeholder);
+        for (const org of level.options) {
+          const option = document.createElement('option');
+          option.value = org.id;
+          option.textContent = org.name;
+          select.appendChild(option);
+        }
+        select.value = level.selected;
+        select.addEventListener('change', () => {
+          const path = state.modal.orgPath.slice(0, index);
+          if (select.value) path.push(select.value);
+          state.modal.orgPath = path;
+          state.modal.form.orgId = resolveOrgIdFromPath(state.orgs, path);
+          $('err-org').textContent = '';
+          renderOrgCascade();
+        });
+        container.appendChild(select);
+      });
+    }
+
+    function openModal(mode, user = null) {
+      const form = mode === 'edit'
+        ? {
+            name: user.name,
+            phone: user.phone,
+            orgId: user.orgId,
+            roleIds: [...(user.roleIds ?? [])],
+            position: user.position ?? '',
+            status: user.status ?? 'active',
+          }
+        : {
+            name: '',
+            phone: '',
+            orgId: '',
+            roleIds: [],
+            position: '',
+            status: 'active',
+          };
+      const orgPath = mode === 'edit' ? getOrgPath(state.orgs, user.orgId).map((org) => org.id) : [];
+      state.modal = { mode, userId: user?.id ?? null, orgPath, form };
+      $('modal-title').textContent = mode === 'edit' ? '编辑用户' : '新建用户';
+      $('form-name').value = form.name;
+      $('form-phone').value = form.phone;
+      $('form-role').value = form.roleIds[0] ?? '';
+      $('form-position').value = form.position ?? '';
+      $('form-status').value = form.status ?? '';
+      clearFormErrors();
+      renderOrgCascade();
+      $('modal').hidden = false;
+    }
+
+    function closeModal() {
+      $('modal').hidden = true;
+      state.modal = null;
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      if (!state.modal) return;
+      clearFormErrors();
+      const form = state.modal.form;
+      form.name = $('form-name').value;
+      form.phone = $('form-phone').value;
+      form.orgId = resolveOrgIdFromPath(state.orgs, state.modal.orgPath);
+      form.roleIds = $('form-role').value ? [$('form-role').value] : [];
+      form.position = $('form-position').value;
+      form.status = $('form-status').value;
+
+      const validation = validateUserForm(form);
+      if (!validation.valid) {
+        showFieldError('name', validation.errors.name);
+        showFieldError('phone', validation.errors.phone);
+        showFieldError('org', validation.errors.orgId);
+        return;
+      }
+
+      const payload = buildUserPayload(form);
+      try {
+        if (state.modal.mode === 'edit') {
+          await apiFetch(`/api/users/${encodeURIComponent(state.modal.userId)}`, { method: 'PUT', body: payload });
+          showToast('用户已更新');
+        } else {
+          await apiFetch('/api/users', { method: 'POST', body: payload });
+          showToast('用户已创建');
+        }
+        closeModal();
+        await reloadCurrentQuery();
+      } catch (error) {
+        if (error.status === 401) { showLogin(); return; }
+        if (error.fields) {
+          showFieldError('name', error.fields.name);
+          showFieldError('phone', error.fields.phone);
+          showFieldError('org', error.fields.orgId);
+        }
+        const el = $('form-error');
+        el.textContent = error.message || '保存失败';
+        el.hidden = false;
+      }
+    }
+
+    function bindEvents() {
+      $('login-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        $('login-error').hidden = true;
+        const phone = $('login-phone').value.trim();
+        const password = $('login-password').value;
+        try {
+          const data = await apiFetch('/api/auth/login', { method: 'POST', body: { phone, password } });
+          await enterApp(data);
+        } catch (error) {
+          $('login-error').textContent = error.message;
+          $('login-error').hidden = false;
+        }
+      });
+
+      $('btn-logout').addEventListener('click', async () => {
+        try {
+          await apiFetch('/api/auth/logout', { method: 'POST' });
+        } catch {
+          // 忽略登出错误，直接回到登录页
+        }
+        showLogin();
+      });
+
+      const filterMapping = {
+        'filter-name': 'name',
+        'filter-phone': 'phone',
+        'filter-role': 'roleId',
+        'filter-position': 'position',
+        'filter-status': 'status',
+      };
+      for (const [id, field] of Object.entries(filterMapping)) {
+        const el = $(id);
+        el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+          if (state.controller) {
+            state.controller.setField(field, el.value);
+          }
+        });
+      }
+
+      $('btn-query').addEventListener('click', () => {
+        if (state.controller) {
+          state.controller.query(1, Number($('page-size').value) || 10);
+        }
+      });
+
+      $('btn-reset').addEventListener('click', () => {
+        if (state.controller) {
+          state.controller.reset();
+        }
+        $('filter-name').value = '';
+        $('filter-phone').value = '';
+        $('filter-role').value = '';
+        $('filter-position').value = '';
+        $('filter-status').value = '';
+      });
+
+      $('page-size').addEventListener('change', () => {
+        if (state.controller) {
+          state.controller.query(1, Number($('page-size').value) || 10);
+        }
+      });
+      $('btn-prev').addEventListener('click', () => {
+        if (state.controller && state.page > 1) {
+          state.controller.query(state.page - 1, state.pageSize);
+        }
+      });
+      $('btn-next').addEventListener('click', () => {
+        if (state.controller && state.page < Math.max(state.totalPages, 1)) {
+          state.controller.query(state.page + 1, state.pageSize);
+        }
+      });
+      $('btn-create').addEventListener('click', () => openModal('create'));
+      $('btn-cancel').addEventListener('click', closeModal);
+      $('user-form').addEventListener('submit', handleFormSubmit);
+      $('modal').addEventListener('click', (event) => {
+        if (event.target === $('modal')) {
+          closeModal();
+        }
+      });
+    }
+
+    async function init() {
+      bindEvents();
+      try {
+        const me = await apiFetch('/api/auth/me');
+        await enterApp(me);
+      } catch {
+        showLogin();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
