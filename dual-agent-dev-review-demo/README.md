@@ -11,19 +11,20 @@
 | 阶段 | 内容 | 状态 |
 |------|------|------|
 | 1 需求 | 需求、可行性、初始风险 | 已完成（2026-12-16 评审通过；LIM-DAR-002/007/008 顺延第 2 阶段） |
-| 2 设计 | 架构、测试计划、实施计划 | 未开始 |
+| 2 设计 | 架构、测试计划、实施计划 | 已完成（2026-12-16 评审通过；D6–D8 挂起后续处理） |
 | 3 开发 | 被测应用、工作流规范、决策器、预跑 | 未开始 |
 | 4 测试 | 单元测试、schema 校验、CI、报红验证 | 未开始 |
 | 5 收尾 | 复用文档、root 注册、Wiki | 未开始 |
 
 ## 本地验证
 
-> 命令随第 2 阶段实施计划确定后补齐；被测应用计划使用 Node.js 内置模块，零运行时依赖。
+> 命令在第 3 阶段落地后生效（见 [实施计划](docs/project-management/implementation-plan.md)）；应用使用 Node.js 内置模块，零运行时依赖。
 
 ```bash
-npm test                 # 被测应用单元测试（node --test）
-npm start                # 启动被测应用（默认端口 3035）
-node scripts/decide.mjs  # 决策器（计划）
+npm test                  # 全部单元测试（任务 1 + 任务 2 + 决策器，node --test）
+npm start                 # 启动用户管理应用（默认端口 3035）
+node --test demo/test/    # 任务 1（Todo 模块）单测
+node scripts/decide.mjs   # 决策器（PASS / PASS_WITH_NOTES / FAIL）
 ```
 
 ## 边界声明
@@ -43,6 +44,8 @@ node scripts/decide.mjs  # 决策器（计划）
 | 风险 | [docs/project-management/risks.md](docs/project-management/risks.md) |
 | 实现限制 | [docs/project-management/limitations.md](docs/project-management/limitations.md) |
 | 工作流规范 | [docs/architecture/agent-dev-review-workflow.md](docs/architecture/agent-dev-review-workflow.md) |
+| 架构设计 | [docs/architecture/architecture.md](docs/architecture/architecture.md) |
+| 报告 Schema | [docs/architecture/review-report.schema.json](docs/architecture/review-report.schema.json) |
 | 演示脚本 | [docs/demo/meeting-demo-script.md](docs/demo/meeting-demo-script.md) |
-| 架构（待设计） | `docs/architecture/` |
-| 测试计划（待设计） | `docs/qa/test-plan.md` |
+| 测试计划 | [docs/qa/test-plan.md](docs/qa/test-plan.md) |
+| 实施计划 | [docs/project-management/implementation-plan.md](docs/project-management/implementation-plan.md) |
