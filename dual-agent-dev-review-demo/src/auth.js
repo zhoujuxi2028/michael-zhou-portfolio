@@ -1,7 +1,14 @@
+// @ts-check
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
+/** 会话 Cookie 名称 */
 export const SESSION_COOKIE = 'dar_session';
 
+/**
+ * 生成 scrypt 密码哈希，格式 `scrypt$salt$derived`。
+ * @param {string} password 明文密码
+ * @returns {string} 存储用哈希串
+ */
 export function hashPassword(password) {
   if (typeof password !== 'string') {
     throw new Error('password must be a string');
@@ -11,6 +18,12 @@ export function hashPassword(password) {
   return `scrypt$${salt}$${derived}`;
 }
 
+/**
+ * 校验明文密码与存储哈希是否匹配（恒定时间比较）。
+ * @param {unknown} password 待校验明文
+ * @param {unknown} storedHash 存储哈希串
+ * @returns {boolean}
+ */
 export function verifyPassword(password, storedHash) {
   if (typeof password !== 'string' || typeof storedHash !== 'string') {
     return false;
@@ -31,7 +44,13 @@ export function verifyPassword(password, storedHash) {
   }
 }
 
+/**
+ * 解析 Cookie 请求头为键值映射；非法编码原样保留。
+ * @param {unknown} header
+ * @returns {Record<string, string>}
+ */
 export function parseCookies(header) {
+  /** @type {Record<string, string>} */
   const cookies = {};
   if (typeof header !== 'string' || header === '') {
     return cookies;
@@ -55,28 +74,49 @@ export function parseCookies(header) {
   return cookies;
 }
 
+/**
+ * 构造会话 Cookie 的 Set-Cookie 值（HttpOnly + SameSite=Lax）。
+ * @param {string} token
+ * @returns {string}
+ */
 export function buildSessionCookie(token) {
   return `${SESSION_COOKIE}=${token}; HttpOnly; Path=/; SameSite=Lax`;
 }
 
+/**
+ * 构造清空会话 Cookie 的 Set-Cookie 值。
+ * @returns {string}
+ */
 export function buildClearSessionCookie() {
   return `${SESSION_COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`;
 }
 
+/**
+ * 创建内存会话存储：token → userId 映射，重启即失效。
+ * @returns {{
+ *   create: (userId: string) => string,
+ *   get: (token: string | undefined) => string | null,
+ *   destroy: (token: string) => boolean,
+ * }}
+ */
 export function createSessionStore() {
+  /** @type {Map<string, string>} */
   const sessions = new Map();
   return {
+    /** @param {string} userId @returns {string} */
     create(userId) {
       const token = randomBytes(32).toString('hex');
       sessions.set(token, userId);
       return token;
     },
+    /** @param {string | undefined} token @returns {string | null} */
     get(token) {
       if (typeof token !== 'string' || token === '') {
         return null;
       }
       return sessions.get(token) ?? null;
     },
+    /** @param {string} token @returns {boolean} */
     destroy(token) {
       return sessions.delete(token);
     },

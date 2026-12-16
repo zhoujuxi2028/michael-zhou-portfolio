@@ -1,11 +1,19 @@
+// @ts-check
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createSeedData } from './seed.js';
 
 const MODULE_DIR = dirname(fileURLToPath(import.meta.url));
+/** 默认数据文件：dual-agent-dev-review-demo/data/db.json */
 export const DEFAULT_DATA_FILE = resolve(MODULE_DIR, '..', 'data', 'db.json');
 
+/**
+ * 校验 JSON 数据包含 tenants / orgs / roles / users 四个数组。
+ * @param {any} data
+ * @param {string} filePath
+ * @returns {void}
+ */
 function assertValidData(data, filePath) {
   const valid =
     data &&
@@ -19,6 +27,12 @@ function assertValidData(data, filePath) {
   }
 }
 
+/**
+ * 打开（或首次创建）JSON 数据存储；返回内存数据与原子写盘 save。
+ * @param {string} [filePath]
+ * @param {() => any} [seedFactory]
+ * @returns {{ filePath: string, data: any, save: () => void }}
+ */
 export function openStore(filePath = DEFAULT_DATA_FILE, seedFactory = createSeedData) {
   if (typeof filePath !== 'string' || filePath.trim() === '') {
     throw new Error('filePath must be a non-empty string');
@@ -26,6 +40,7 @@ export function openStore(filePath = DEFAULT_DATA_FILE, seedFactory = createSeed
 
   mkdirSync(dirname(filePath), { recursive: true });
 
+  /** @type {any} */
   let data;
   if (existsSync(filePath)) {
     const raw = readFileSync(filePath, 'utf8');
@@ -40,6 +55,7 @@ export function openStore(filePath = DEFAULT_DATA_FILE, seedFactory = createSeed
     writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
   }
 
+  /** 通过临时文件 + rename 原子写回数据文件。 */
   function save() {
     mkdirSync(dirname(filePath), { recursive: true });
     const tempFile = `${filePath}.tmp`;

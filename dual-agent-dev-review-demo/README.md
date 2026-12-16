@@ -16,12 +16,39 @@
 | 4 测试 | 单元测试、schema 校验、CI、报红验证 | 未开始 |
 | 5 收尾 | 复用文档、root 注册、Wiki | 未开始 |
 
+## 模块地图（面向 Agent）
+
+| 路径 | 职责 |
+|------|------|
+| `src/server.js` | HTTP 入口（端口 3035）+ 静态资源白名单（`src/public/*`） |
+| `src/router.js` | API 装配与分发：登录 / 会话 / 选项 / 用户路由 + 统一错误转换 |
+| `src/routes/auth.js` | 登录、登出、`/api/auth/me` |
+| `src/routes/options.js` | 角色 / 组织 / 岗位下拉选项 |
+| `src/routes/users.js` | `/api/users` 查询、新建、编辑、状态切换、重置密码 |
+| `src/http.js` | `HttpError`、JSON 请求体读取、统一 JSON 响应与错误格式 |
+| `src/auth.js` | scrypt 密码哈希、Cookie 解析/构造、内存会话存储 |
+| `src/rbac.js` | 功能权限：角色权限并集 ∩ 租户套餐功能范围 |
+| `src/data-scope.js` | 数据范围（`dept` / `dept_and_children` / `all`）与租户隔离 |
+| `src/users.js` | 用户领域门面（保持原有导出，re-export `user-*`） |
+| `src/user-common.js` / `user-validation.js` / `user-query.js` / `user-mutations.js` | 用户公共常量与 `UserError` / 输入校验 / 查询分页 / 新建编辑与状态密码变更 |
+| `src/store.js` | `data/db.json` 持久化（临时文件 + rename 原子写盘）与种子初始化 |
+| `src/seed.js` / `src/seed-users.js` | 租户/组织/角色种子与演示账号 |
+| `src/public/index.html` | 单页前端（原生 HTML/CSS/JS，无构建、无 CDN） |
+| `src/public/ui-logic.js` | 前端纯逻辑门面（保持原有导出，re-export `ui-*`） |
+| `src/public/ui-actions.js` / `ui-filters.js` / `ui-org.js` | 权限动作与表单校验 / 筛选分页控制器 / 组织级联纯函数 |
+| `demo/src/todo-store.js` | 任务 1：Todo JSON 文件存储（`createStore`） |
+
+- 数据流：`server.js → router.js → routes/* → users.js（user-*） / rbac.js / data-scope.js → store.js → data/db.json`；浏览器 `index.html → /ui-logic.js → ui-*.js`。
+- 边界：角色 / 组织 / 套餐为种子只读模拟；会话为内存态，重启失效；运行时零第三方依赖。
+- 约束：活跃源码单文件 ≤200 行，导出函数带 JSDoc 与 `// @ts-check`；`tests/`、`demo/test/` 为测试目录，不纳入类型检查与 200 行限制。
+
 ## 本地验证
 
-> 命令在第 3 阶段落地后生效（见 [实施计划](docs/project-management/implementation-plan.md)）；应用使用 Node.js 内置模块，零运行时依赖。
+> 命令在第 3 阶段落地后生效（见 [实施计划](docs/project-management/implementation-plan.md)）；应用使用 Node.js 内置模块，零运行时依赖；`typescript` / `@types/node` 仅作为 devDependencies 供 `npm run typecheck` 使用。
 
 ```bash
 npm test                  # 全部单元测试（任务 1 + 任务 2 + 决策器，node --test）
+npm run typecheck         # JSDoc + @ts-check 类型检查（tsc -p tsconfig.json）
 npm start                 # 启动用户管理应用（默认端口 3035）
 node --test demo/test/    # 任务 1（Todo 模块）单测
 node scripts/decide.mjs   # 决策器（PASS / PASS_WITH_NOTES / FAIL）

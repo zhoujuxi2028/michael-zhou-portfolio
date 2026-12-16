@@ -36,6 +36,20 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **Tables over prose**: Use tables/lists instead of paragraphs when possible
 - **Language**: 与用户交互时使用**中文或英文**，不得使用其他语言（如韩文）；代码、命令、文件名保持英文
 
+## Context & Cost Discipline（上下文与成本纪律）
+
+> 核心公式：成本 ≈ 上下文体积 × 交互轮次 × 模型档位。知识放文件层（`CLAUDE.md` / `docs/` / `.qoder/`），不放对话层。
+> 来源：工程师实战《16_积分节约与上下文使用实践》与 `credit-saving-rules.md`（R-1 ~ R-4）。
+
+- **200K 压缩线**：单会话累计上下文达到 200K 时，先把本轮尚未写进文件的结论落盘，再执行压缩；禁止未压缩继续派新任务
+- **压缩计数线**：同会话压缩满 2 次 → 输出四段式交接文档（当前状态 / 下一步 / 阻塞与待决 / 真源路径）到 `temp/`，并新建会话接续
+- **禁止附件式喂料**：不把 PDF、切图、长日志、需求原文、大段代码贴进对话或当附件；一律给文件路径与章节
+- **跑偏即停**：发现方向不对在 1–2 步内 STOP 纠正，不等它跑完
+- **回滚用工程化手段**：用 git Revert / Reject 变更，不让 AI 代做回滚
+- **期望行为写进规则**：默认不生成过程解释文档、不主动启动 dev server、结论用表格 + 改动清单；不靠对话临时交代
+- **同一任务连续推进**：利用 5–10 分钟缓存窗口，避免问一句晾半小时导致缓存失效
+- **临时产物**：一次性记录、交接草稿放 `temp/`（已 gitignore，不入库）；长期可复用的结论写入 `docs/` 或对应 `CLAUDE.md`
+
 ## ⚠️ Branch Discipline
 
 **CRITICAL: Never work on `main` branch for development, testing, or verification.**

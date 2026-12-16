@@ -1,6 +1,20 @@
+// @ts-check
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
+/** @typedef {{ id: number, title: string, completed: boolean }} TodoItem */
+
+/**
+ * 创建 Todo JSON 文件存储（首次调用写入空数据）。
+ * @param {string} filePath
+ * @returns {{
+ *   add: (title: string) => TodoItem,
+ *   list: () => TodoItem[],
+ *   complete: (id: number) => TodoItem,
+ *   remove: (id: number) => TodoItem,
+ *   stats: () => { total: number, completed: number, pending: number },
+ * }}
+ */
 export function createStore(filePath) {
   if (typeof filePath !== 'string' || filePath.trim() === '') {
     throw new Error('filePath must be a non-empty string');
@@ -8,6 +22,7 @@ export function createStore(filePath) {
 
   mkdirSync(dirname(filePath), { recursive: true });
 
+  /** @type {any} */
   let state;
   if (existsSync(filePath)) {
     const raw = readFileSync(filePath, 'utf8');
@@ -27,7 +42,7 @@ export function createStore(filePath) {
     }
     state = {
       nextId: state.nextId,
-      items: state.items.map((item) => ({
+      items: state.items.map((/** @type {any} */ item) => ({
         id: item.id,
         title: item.title,
         completed: Boolean(item.completed),
@@ -38,10 +53,16 @@ export function createStore(filePath) {
     persist();
   }
 
+  /** 将当前状态写回 JSON 文件。 */
   function persist() {
     writeFileSync(filePath, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
   }
 
+  /**
+   * 新增待办并返回副本。
+   * @param {string} title
+   * @returns {TodoItem}
+   */
   function add(title) {
     if (typeof title !== 'string' || title.trim() === '') {
       throw new Error('title must be a non-empty string');
@@ -53,14 +74,25 @@ export function createStore(filePath) {
     return { ...item };
   }
 
+  /**
+   * 按 id 升序返回全部待办副本。
+   * @returns {TodoItem[]}
+   */
   function list() {
     return state.items
-      .map((item) => ({ ...item }))
-      .sort((left, right) => left.id - right.id);
+      .map((/** @type {TodoItem} */ item) => ({ ...item }))
+      .sort(
+        (/** @type {TodoItem} */ left, /** @type {TodoItem} */ right) => left.id - right.id,
+      );
   }
 
+  /**
+   * 标记待办为完成（重复完成幂等）并返回副本。
+   * @param {number} id
+   * @returns {TodoItem}
+   */
   function complete(id) {
-    const item = state.items.find((candidate) => candidate.id === id);
+    const item = state.items.find((/** @type {TodoItem} */ candidate) => candidate.id === id);
     if (!item) {
       throw new Error(`Todo not found: ${id}`);
     }
@@ -70,8 +102,13 @@ export function createStore(filePath) {
     return { ...item };
   }
 
+  /**
+   * 删除待办并返回被删除项的副本。
+   * @param {number} id
+   * @returns {TodoItem}
+   */
   function remove(id) {
-    const index = state.items.findIndex((candidate) => candidate.id === id);
+    const index = state.items.findIndex((/** @type {TodoItem} */ candidate) => candidate.id === id);
     if (index === -1) {
       throw new Error(`Todo not found: ${id}`);
     }
@@ -80,9 +117,13 @@ export function createStore(filePath) {
     return { ...removed };
   }
 
+  /**
+   * 返回统计信息（不触发写盘）。
+   * @returns {{ total: number, completed: number, pending: number }}
+   */
   function stats() {
     const total = state.items.length;
-    const completed = state.items.filter((item) => item.completed).length;
+    const completed = state.items.filter((/** @type {TodoItem} */ item) => item.completed).length;
     return { total, completed, pending: total - completed };
   }
 

@@ -14,12 +14,20 @@ Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js，零运行时�
 - **spec 路径**：任务 spec 位于 `docs/project-management/task-spec.md` / `task-user-spec.md`；分歧一律以冻结 spec 为准（工作流规范 v3 的 Writer 模板已按此实例化）
 - 5 阶段流程，每阶段结束暂停评审（见根目录 `CLAUDE.md`「Development Process」）
 
+## AI 友好约定
+
+- 活跃源码（`src/`、`demo/src/`）单文件 ≤200 行，超限按职责拆分；`src/users.js`、`src/public/ui-logic.js` 保持门面导出不变
+- 每个导出函数 / 类带 JSDoc，源码首行 `// @ts-check`；改动后 `npm run typecheck` 与 `npm test` 必须同时通过
+- `tests/`、`demo/test/` 为测试目录，不纳入类型检查与 200 行限制（冻结 spec 的验收用例优先）
+- 模块职责与数据流见 `README.md`「模块地图」；运行时零第三方依赖，`devDependencies` 仅 `typescript` / `@types/node` 供类型检查
+
 ## 快速命令
 
 > 以下命令在第 3 阶段落地后生效（见 `docs/project-management/implementation-plan.md`）。
 
 ```bash
 npm test                  # 全部单元测试（任务 1 + 任务 2 + 决策器，node --test）
+npm run typecheck         # JSDoc + @ts-check 类型检查（tsc -p tsconfig.json）
 npm start                 # 启动用户管理应用（默认端口 3035）
 node --test demo/test/    # 任务 1（Todo 模块）单测
 node scripts/decide.mjs   # 决策器（PASS / PASS_WITH_NOTES / FAIL）

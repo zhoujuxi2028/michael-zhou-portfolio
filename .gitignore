@@ -62,3 +62,6 @@ cloud-monitoring-platform/reference/
 
 # 文档检查的本地敏感词清单（公开仓库，不提交；CI 用 Secret DOCS_SENSITIVE_WORDS）
 **/.sensitive-words.txt
+
+# 会话临时产物与交接文档（见 CLAUDE.md 上下文与成本纪律）
+temp/
