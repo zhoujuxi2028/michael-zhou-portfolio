@@ -12,9 +12,9 @@
 |------|------|------|
 | 1 需求 | 需求、可行性、初始风险 | 已完成（2026-12-16 评审通过；LIM-DAR-002/007/008 顺延第 2 阶段） |
 | 2 设计 | 架构、测试计划、实施计划 | 已完成（2026-12-16 评审通过；D6–D8 挂起后续处理） |
-| 3 开发 | 被测应用、工作流规范、决策器、预跑 | 未开始 |
-| 4 测试 | 单元测试、schema 校验、CI、报红验证 | 未开始 |
-| 5 收尾 | 复用文档、root 注册、Wiki | 未开始 |
+| 3 开发 | 被测应用、工作流规范、决策器、预跑 | 已完成（2026-12-16 演示版：任务 1 + 任务 2 应用与单测、工作流规范 v3、预跑双报告与 Qoder 资产已入库；决策器/校验脚本未交付） |
+| 4 测试 | 单元测试、schema 校验、CI、报红验证 | 已完成（2026-12-16：`npm test` 37 passed、`npm run typecheck` 通过，CI 已接入 dual-agent 测试与类型检查；schema/报红自动化未交付） |
+| 5 收尾 | 复用文档、root 注册、Wiki | 已完成（2026-12-16 演示交付收尾：演示脚本、双报告、模块地图与 AI 友好约定已入库；root 登记/Wiki 不在演示范围） |
 
 ## 模块地图（面向 Agent）
 
@@ -44,14 +44,13 @@
 
 ## 本地验证
 
-> 命令在第 3 阶段落地后生效（见 [实施计划](docs/project-management/implementation-plan.md)）；应用使用 Node.js 内置模块，零运行时依赖；`typescript` / `@types/node` 仅作为 devDependencies 供 `npm run typecheck` 使用。
+> 应用使用 Node.js 内置模块，零运行时依赖；`typescript` / `@types/node` 仅作为 devDependencies 供 `npm run typecheck` 使用。
 
 ```bash
-npm test                  # 全部单元测试（任务 1 + 任务 2 + 决策器，node --test）
+npm test                  # 全部单元测试（任务 1 + 任务 2，node --test）
 npm run typecheck         # JSDoc + @ts-check 类型检查（tsc -p tsconfig.json）
 npm start                 # 启动用户管理应用（默认端口 3035）
 node --test demo/test/    # 任务 1（Todo 模块）单测
-node scripts/decide.mjs   # 决策器（PASS / PASS_WITH_NOTES / FAIL）
 ```
 
 ## 边界声明
