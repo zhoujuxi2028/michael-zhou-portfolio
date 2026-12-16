@@ -1,0 +1,120 @@
+{
+  "round": 1,
+  "conclusion": "PASS_WITH_NOTES",
+  "requirements": [
+    {
+      "id": "R1",
+      "status": "PASS",
+      "note": "分页列表与编辑/禁用(启用)/重置密码/封存行内操作已实现并被 API 与纯函数测试覆盖；行内禁用/封存调用前经纯函数 requiresConfirmation 触发 window.confirm；按钮文案随状态切换。前端 DOM 交互无 E2E 属已知限制 LIM-DAR-006；编辑弹窗改状态绕过二次确认列为 minor（见 issues）。"
+    },
+    {
+      "id": "R2",
+      "status": "PASS",
+      "note": "姓名模糊/手机号/角色/岗位/状态 AND 组合查询与分页由 API/单元测试覆盖；筛选输入变化只 setField 不发请求，仅点击查询触发；重置清空全部输入与内部条件。重置后 lastQuery 未同步列为 minor。"
+    },
+    {
+      "id": "R3",
+      "status": "PASS",
+      "note": "姓名/手机号/所属组织三必填逐项提示、手机号格式校验、组织级联选择、角色/岗位/状态非必填，前后端校验一致且有单测；岗位模型与权限码属 LIM-DAR-007/008 挂起提案，按当前实现验收。"
+    },
+    {
+      "id": "R4",
+      "status": "PASS",
+      "note": "编辑复用新建弹窗并回显各字段（组织级联按路径回显），保存后 reloadCurrentQuery 即时刷新，校验规则同 R3；多角色用户经 UI 编辑会丢失多余角色列为 minor。"
+    },
+    {
+      "id": "R5",
+      "status": "PASS",
+      "note": "前后端均强制所属组织必选且不可清空（400 校验拦截）；组织须属于当前租户；种子与创建/更新路径均不存在无组织用户，有测试覆盖。"
+    },
+    {
+      "id": "R6",
+      "status": "PASS",
+      "note": "禁用/封存用户登录返回 403 ACCOUNT_DISABLED / ACCOUNT_ARCHIVED 明确提示，重新启用后可正常登录，API 测试覆盖；既有会话不随禁用/封存失效属安全加固 minor（spec 仅要求登录时校验状态）。"
+    },
+    {
+      "id": "R7",
+      "status": "PASS",
+      "note": "重置成功返回一次性随机临时密码并在页面反馈区明确展示；旧密码失效、新密码可登录、临时密码不落盘均有测试覆盖；生成/通知方式属 LIM-DAR-002 待人工确认项，按冻结 spec 验收标准判定。"
+    },
+    {
+      "id": "R8",
+      "status": "PASS",
+      "note": "dept / dept_and_children / all 数据范围与跨租户隔离在 listUsers/findVisibleUser/options 中实现，API 与单元测试覆盖（含跨租户 404 与 options 租户过滤）。"
+    },
+    {
+      "id": "R9",
+      "status": "PASS",
+      "note": "无 user:list 不渲染用户管理菜单；无权限接口返回 403；行内按钮按权限码与状态渲染（纯函数测试）；功能权限 = 角色并集 ∩ 租户套餐有测试覆盖。options 接口仅校验登录列为 minor 加固建议；角色分配越权提权列为 major 供人工决策。"
+    }
+  ],
+  "issues": [
+    {
+      "requirementId": "R9",
+      "file": "src/users.js",
+      "line": 95,
+      "severity": "major",
+      "message": "角色分配缺少授权边界：validateUserInput 仅校验 roleIds 属于当前租户，未限制操作者可分配的角色。独立探针实测：deptManager（13800000003，初始无 user:archive、数据范围 dept_and_children）可 PUT /api/users/u-a-dept-manager 将自身 roleIds 改为 role-a-admin，立即获得 user:archive 与 all 数据范围（列表总数 6→8，封存接口返回 200）；同理可新建/编辑用户为租户管理员。冻结 spec 未规定角色分配授权策略，属需求/设计缺口而非偏离 spec，故列为 major 供人工决策。",
+      "suggestion": "先由人明确角色分配策略，再在服务端与 options/roles 同步实现（如：仅允许分配操作者自身权限子集内的角色、禁止修改自身角色/状态），并为 create/update 补充越权用例；或在 spec 中显式声明该演示不做此限制。"
+    },
+    {
+      "requirementId": "R1",
+      "file": "src/public/index.html",
+      "line": 729,
+      "severity": "minor",
+      "message": "编辑弹窗复用新建弹窗后包含「状态」字段，保存时直接读取 form-status 提交 PUT；管理员在编辑中把状态改为 disabled/archived 并保存会直接生效，未触发行内禁用/封存操作的 window.confirm 二次确认，R1 的敏感操作二次确认约束存在绕过路径。",
+      "suggestion": "保存前检测状态向 disabled/archived 的变更并同样弹二次确认；或在编辑模式下不允许修改状态，仅通过行内禁用/启用/封存操作变更，并补充对应测试。"
+    },
+    {
+      "requirementId": "R6",
+      "file": "src/router.js",
+      "line": 132,
+      "severity": "minor",
+      "message": "getAuth 只按会话中的 userId 查找用户，不校验 user.status。独立探针实测：用户被禁用后其既有内存会话仍可访问 /api/auth/me（200，返回 status=disabled）；重置密码后旧会话同样继续有效（/api/users 200）。R6 验收仅要求登录时校验状态，故列为安全加固建议。",
+      "suggestion": "getAuth 中校验 user.status === 'active'，非启用状态返回 401/403 并清理该会话；setUserStatus/resetUserPassword 后销毁该用户的全部会话；补充对应的 API 测试。"
+    },
+    {
+      "requirementId": "R9",
+      "file": "src/router.js",
+      "line": 213,
+      "severity": "minor",
+      "message": "三个 /api/options/* 接口只校验登录、不要求 user:list。独立探针实测：无任何权限的用户（13800000006）可拉取角色（含 permissions 与 dataScope）、组织树与岗位列表；前端 enterApp 在判断菜单权限前也先调用 loadOptions（index.html:432）。spec 未明确 options 权限，列为加固建议。",
+      "suggestion": "为 options 接口增加 user:list（或 user:create/user:edit）权限校验，前端先判断 canShowUserMenu 再加载选项，并补充 403 测试。"
+    },
+    {
+      "requirementId": "R4",
+      "file": "src/public/index.html",
+      "line": 727,
+      "severity": "minor",
+      "message": "前端角色为单选下拉：编辑回显只取 roleIds[0]（index.html:706），保存时 roleIds 仅包含单个所选值；若用户拥有多个角色（API 支持 roleIds 数组且权限按并集计算），经 UI 编辑保存会丢失其余角色。",
+      "suggestion": "将角色改为多选并保留完整 roleIds 回显与提交；若产品口径为单角色，则在后端限制 roleIds 最多一个并在 spec 中明确。"
+    },
+    {
+      "requirementId": "R2",
+      "file": "src/public/index.html",
+      "line": 809,
+      "severity": "minor",
+      "message": "点击重置仅清空输入并调用 controller.reset()，未刷新列表也未同步 state.lastQuery；重置后表格仍显示旧条件结果，且后续行内操作经 reloadCurrentQuery()（index.html:605-606）继续用旧 queryString 请求，与已清空的筛选区不一致。",
+      "suggestion": "重置后显式以空条件查询并更新 lastQuery（输入变化仍不自动查询），或清空 lastQuery 并使 reloadCurrentQuery 按空条件加载；补充对应测试。"
+    },
+    {
+      "file": "src/router.js",
+      "line": 159,
+      "severity": "minor",
+      "message": "POST /api/auth/login 请求体为合法 JSON `null` 时 body 为 null，访问 body.phone 抛出 TypeError，被顶层捕获返回 500 INTERNAL_ERROR 而非 400 校验错误（其余写接口经 validateUserInput 有 null 防护，仅登录路径缺失）。独立探针已复现该 500。",
+      "suggestion": "将非对象请求体归一化为 {} 后再走字段校验，返回 400 VALIDATION_ERROR；在 tests/api.test.js 增加 raw body `null` 用例。"
+    },
+    {
+      "file": "src/router.js",
+      "line": 71,
+      "severity": "minor",
+      "message": "错误/边界分支测试不足：整体覆盖率 line 92.97% / branch 86.32%；router.js 87.08%/79.82%、server.js 74.63%/64.29%、auth.js 83.33%/78.13%、store.js 92.16%/80.00%。未覆盖 BODY_TOO_LARGE、INVALID_JSON、非 /api 路径 404、静态资源非 GET/HEAD 405、未登录 logout/options、store 非法数据结构与非法 filePath、auth 异常输入与畸形哈希等分支。",
+      "suggestion": "在 tests/api.test.js 补充上述错误分支用例（断言状态码、错误码与错误体格式），在 tests/store-and-permissions.test.js 补充 assertValidData 失败分支，在 tests/auth.test.js 补充异常输入用例。"
+    }
+  ],
+  "testResult": {
+    "command": "node --test tests/",
+    "passed": true,
+    "summary": "28 passed / 0 failed; coverage: line 92.97% / branch 86.32% / funcs 97.87%"
+  }
+}
