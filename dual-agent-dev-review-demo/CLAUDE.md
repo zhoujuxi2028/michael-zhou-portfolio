@@ -32,5 +32,6 @@ npm start                # 启动被测应用（默认端口 3035）
 | `docs/project-management/requirements.md` | 背景文件：REQ-DAR-001，DAR-01~DAR-14（不作为实现需求） |
 | `docs/project-management/risks.md` | 风险登记册与范围外声明 |
 | `docs/project-management/limitations.md` | 实现限制与待人工决策项（LIM-DAR-001~012） |
-| `docs/architecture/` | 工作流规范（角色矩阵、流程、JSON schema、prompt 模板） |
+| `docs/architecture/agent-dev-review-workflow.md` | 工作流规范（角色矩阵、流程、JSON schema、prompt 模板；第 2 阶段升级为 v3） |
+| `docs/demo/meeting-demo-script.md` | 例会演示脚本（时间轴、备用方案、预跑结果备查） |
 | `docs/qa/test-plan.md` | 测试策略与用例表 |
