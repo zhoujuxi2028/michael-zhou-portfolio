@@ -52,6 +52,18 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **同一任务连续推进**：利用 5–10 分钟缓存窗口，避免问一句晾半小时导致缓存失效
 - **临时产物**：一次性记录、交接草稿放 `temp/`（已 gitignore，不入库）；长期可复用的结论写入 `docs/` 或对应 `CLAUDE.md`
 
+## Qoder Skills 清单
+
+高频项目可复用技能存放在各项目的 `.qoder/skills/<name>/SKILL.md`；未登记项目按 README / `CLAUDE.md` 命令执行。
+
+| 项目 | 技能 | 用途 |
+|------|------|------|
+| `dual-agent-dev-review-demo` | `dual-agent-write` / `dual-agent-review` | Writer 按冻结 spec 实现与修复；Reviewer 独立评审并产出 `review-report.*` |
+| `adas-log-toolchain-lab` | `adas-verify` / `adas-demo-run` | 本地 lint / typecheck / 单测与 CI 排障；gen -> replay 本地演示与统计产物 |
+| `devops-platform-demo` | `dvp-verify` / `dvp-local-stack` | 契约测试分类验证与 PR Gate 排障；LocalStack / k3d 演示栈启停与清理 |
+
+- 新增技能后在本表登记；skill 命令必须与项目 README / `CLAUDE.md` 一致，不写敏感信息
+
 ## ⚠️ Branch Discipline
 
 **CRITICAL: Never work on `main` branch for development, testing, or verification.**
