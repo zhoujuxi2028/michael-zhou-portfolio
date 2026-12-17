@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-This is a multi-project portfolio repository. Each subdirectory is an independent project with its own CLAUDE.md for project-specific guidance.
+This is a multi-project portfolio repository. Each subdirectory is an independent project; most have their own `CLAUDE.md` (see [`AGENTS.md`](./AGENTS.md) for the multi-agent index and [docs/MODULE-MAPS.md](./docs/MODULE-MAPS.md) for module maps).
 
 ## Projects
 
@@ -14,12 +14,14 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **android-testing-demo-view/** - Login + Todo app (XML View + Espresso)
 - **cloud-monitoring-platform/** - IoT cloud monitoring system (Spring Boot + Vue.js + uni-app)
 - **devops-platform-demo/** - DevOps platform demo (GitHub Actions CI/CD + Docker + Kubernetes + Helm + ArgoCD + Terraform + Trivy + Cypress + Newman)
+- **dual-agent-dev-review-demo/** - Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js + node:test + JSDoc 类型检查）
 - **edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)
 - **gjb-dev-standards-lab/** - GJB 军用软件开发标准学习（笔记 + 文档模板 + 规范级自查 + C 编码门禁示例）
 
 ## General Conventions
 
-- Each project has its own `CLAUDE.md` with project-specific build commands and architecture details
+- 规则真源为本文件；[`AGENTS.md`](./AGENTS.md) 是多 Agent 工具的统一入口索引，[`.github/copilot-instructions.md`](./.github/copilot-instructions.md) 只保留 Copilot 语言偏好，二者均只引用不复制规则正文
+- Each project has its own `CLAUDE.md` with project-specific build commands and architecture details (adas-log-toolchain-lab 与两个 android-testing-demo 暂无独立 CLAUDE.md，命令见各自 README)
 - Vendor references use anonymized names (Vendor A, Vendor B, Vendor C) for information security
 - Navigate to the specific project directory before running any build/dev commands
 - Requirements use the repository-level numbering convention `REQ-{PROJECT}-{SEQ}` — see [docs/REQUIREMENTS-NUMBERING.md](docs/REQUIREMENTS-NUMBERING.md) and register every new requirement in [docs/REQUIREMENTS-INDEX.md](docs/REQUIREMENTS-INDEX.md)
