@@ -33,7 +33,9 @@ adas-log-toolchain-lab/
     parser/                scan.ts（逐行扫描 + 数据质量）、parse.ts（组装报告）
     engine/                types.ts（Rule、Anomaly、Epsilon）、engine.ts（按场景的状态与生命周期）
     rules/                 每条规则一个文件，boundary.ts（triplet 辅助函数），index.ts（RULES）
-    generator/             generate.ts（场景 + 故障注入 + 标签）、prng.ts
+    generator/             generate.ts（场景循环 + Phase 1 计划）、prng.ts、
+                           scenario-common.ts（Label / GenResult 与共享辅助函数）、
+                           scenarios/{acc,apa,lka}.ts（每个模块一个场景构造器 + 故障注入计划）
     eval/match.ts          异常与标签的一一匹配（精确率 / 召回率）
     casegen/               boundary.ts、regression.ts、extract.ts（窗口 + 前置条件）、template.ts、case-runner.ts
     replay/                replay.ts、manifest.ts
@@ -60,6 +62,7 @@ adas-log-toolchain-lab/
 | 枚举 | 不用 `enum`：用 `z.enum([...])` / 字符串联合类型（`erasableSyntaxOnly` 禁止 `enum`） |
 | 文本语言 | 代码、注释、CLI 输出、异常描述、报告、CHANGELOG 用英文；README 和各指南为双语 |
 | 风格 | 小模块、尽量纯函数、不用 `any`（唯一例外是 `AnyRule` 别名）、ESLint `typescript-eslint` recommended |
+| 文件行数 | 活跃源码单文件 ≤ 200 行，超出时按职责拆分；测试（`tests/`、`analysis/tests/`、`dashboard/tests/`）不纳入 200 行限制（冻结 spec 的用例优先） |
 | 输出文件 | JSON，2 空格缩进，末尾换行；带 `toolVersion` 和 `rulesetVersion` |
 | 错误 | 用户错误抛 `UsageError`（退出码 2）；命令模块里不要 `process.exit` |
 | 提交 | Conventional 风格：`feat(adas): ...`、`fix(adas): ...`、`test(adas): ...`、`docs(adas): ...`、`chore(adas): ...`；正文说明原因；最后一行 `Refs #69` |

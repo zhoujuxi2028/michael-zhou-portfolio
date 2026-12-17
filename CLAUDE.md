@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-This is a multi-project portfolio repository. Each subdirectory is an independent project with its own CLAUDE.md for project-specific guidance.
+This is a multi-project portfolio repository. Each subdirectory is an independent project; most have their own `CLAUDE.md` (see [`AGENTS.md`](./AGENTS.md) for the multi-agent index and [docs/MODULE-MAPS.md](./docs/MODULE-MAPS.md) for module maps).
 
 ## Projects
 
@@ -14,12 +14,14 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **android-testing-demo-view/** - Login + Todo app (XML View + Espresso)
 - **cloud-monitoring-platform/** - IoT cloud monitoring system (Spring Boot + Vue.js + uni-app)
 - **devops-platform-demo/** - DevOps platform demo (GitHub Actions CI/CD + Docker + Kubernetes + Helm + ArgoCD + Terraform + Trivy + Cypress + Newman)
+- **dual-agent-dev-review-demo/** - Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js + node:test + JSDoc 类型检查）
 - **edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)
 - **gjb-dev-standards-lab/** - GJB 军用软件开发标准学习（笔记 + 文档模板 + 规范级自查 + C 编码门禁示例）
 
 ## General Conventions
 
-- Each project has its own `CLAUDE.md` with project-specific build commands and architecture details
+- 规则真源为本文件；[`AGENTS.md`](./AGENTS.md) 是多 Agent 工具的统一入口索引，[`.github/copilot-instructions.md`](./.github/copilot-instructions.md) 只保留 Copilot 语言偏好，二者均只引用不复制规则正文
+- Each project has its own `CLAUDE.md` with project-specific build commands and architecture details (adas-log-toolchain-lab 与两个 android-testing-demo 暂无独立 CLAUDE.md，命令见各自 README)
 - Vendor references use anonymized names (Vendor A, Vendor B, Vendor C) for information security
 - Navigate to the specific project directory before running any build/dev commands
 - Requirements use the repository-level numbering convention `REQ-{PROJECT}-{SEQ}` — see [docs/REQUIREMENTS-NUMBERING.md](docs/REQUIREMENTS-NUMBERING.md) and register every new requirement in [docs/REQUIREMENTS-INDEX.md](docs/REQUIREMENTS-INDEX.md)
@@ -49,6 +51,18 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **期望行为写进规则**：默认不生成过程解释文档、不主动启动 dev server、结论用表格 + 改动清单；不靠对话临时交代
 - **同一任务连续推进**：利用 5–10 分钟缓存窗口，避免问一句晾半小时导致缓存失效
 - **临时产物**：一次性记录、交接草稿放 `temp/`（已 gitignore，不入库）；长期可复用的结论写入 `docs/` 或对应 `CLAUDE.md`
+
+## Qoder Skills 清单
+
+高频项目可复用技能存放在各项目的 `.qoder/skills/<name>/SKILL.md`；未登记项目按 README / `CLAUDE.md` 命令执行。
+
+| 项目 | 技能 | 用途 |
+|------|------|------|
+| `dual-agent-dev-review-demo` | `dual-agent-write` / `dual-agent-review` | Writer 按冻结 spec 实现与修复；Reviewer 独立评审并产出 `review-report.*` |
+| `adas-log-toolchain-lab` | `adas-verify` / `adas-demo-run` | 本地 lint / typecheck / 单测与 CI 排障；gen -> replay 本地演示与统计产物 |
+| `devops-platform-demo` | `dvp-verify` / `dvp-local-stack` | 契约测试分类验证与 PR Gate 排障；LocalStack / k3d 演示栈启停与清理 |
+
+- 新增技能后在本表登记；skill 命令必须与项目 README / `CLAUDE.md` 一致，不写敏感信息
 
 ## ⚠️ Branch Discipline
 

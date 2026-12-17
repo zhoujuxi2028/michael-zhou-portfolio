@@ -88,6 +88,23 @@ gen ──> events.jsonl + labels.json
       ticket (Jira export ──> tasks/)    analysis (Pandas) ──> summary.json ──> dashboard (ECharts, GitHub Pages)
 ```
 
+## Module map (for agents)
+
+| Path | Responsibility |
+|------|----------------|
+| `src/cli.ts` -> `src/cli/main.ts` | CLI entry (`node src/cli.ts`), commander program, exit codes 0 / 1 / 2; one module per command in `src/cli/commands/*` |
+| `src/schema/`, `src/parser/` | zod event schemas (`ev()`), `parseLine` / `scanLines` data quality -> `anomalies.json` |
+| `src/engine/`, `src/rules/` | Rule lifecycle + 8 rules (ACC / APA / HMI / LKA); `src/rules/index.ts` exports `RULES` |
+| `src/generator/` | Synthetic logs: `generate.ts` scenario loop, `scenarios/{acc,apa,lka}.ts` fault plans, `prng.ts`, `scenario-common.ts` |
+| `src/collector/` | `record`: ring buffer, recorder, session, file / live source, clip writer, quality |
+| `src/casegen/`, `src/replay/` | Boundary / regression case generation and replay (`replay-report.json`) |
+| `src/eval/`, `src/ticket/` | Label matching (precision / recall); Jira export -> `tasks/` |
+| `analysis/`, `dashboard/` | Pandas summary (`adas_analysis`), Vite + TS + ECharts dashboard |
+
+- Data flow: `gen -> events.jsonl + labels.json -> parse -> anomalies.json -> cases -> replay / analysis -> summary.json -> dashboard`; `record` taps the event stream into `clips/`.
+- Commands: `npm test`, `npm run lint`, `npm run typecheck`, `npm run demo` (in this project); analysis `pytest`, dashboard `npm test`.
+- Boundaries: simulation only (synthetic data); no vehicle bus capture, on-vehicle storage, upload pipeline or privacy handling.
+
 ## Development (TDD)
 
 Built test-first: each behavior starts as a failing test, then the minimum code to pass, one commit per cycle. Seven layers of tests: unit, rule, boundary, golden, truth, CLI, perf. See [docs/tdd.md](docs/tdd.md) for the red/green evidence of every commit (replayable with `scripts/tdd-redgreen.sh`) and the recorded exceptions. See the [Development guide](docs/dev-guide.md) for layout and conventions.

@@ -55,3 +55,13 @@ python3 build_orders_db.py
 - 测试用 pytest（开发依赖，运行 `python3 -m pytest`）
 - `orders.db` 是生成产物，不入库（见 `.gitignore`）
 - 文档双语维护：`README.md` 是语言跳转入口，`README.en.md`（英文）与 `README.zh.md`（中文）需同步更新
+
+## 模块地图（面向 Agent）
+
+- 入口：`edi/cli.py`（命令行解析 EDIFACT 文件）；`jasper/build_orders_db.py`（生成报表用 SQLite）
+- 解析链路：`edi/parser.py` -> `edi/schema.py`（`SCHEMA_REGISTRY`）-> `edi/validator.py`（`Severity.ERROR` / `WARNING`）
+- 样本与契约：`edi/fixtures/`（黄金样本 + 坏数据样例）、`edi/tests/`（pytest 单元 + 契约测试）
+- 报表：`jasper/orders_summary.jrxml` + 生成的 `orders.db`（不入库）
+- 数据流：`.edi 文件 -> parser -> schema 校验 -> validator 分级结果 -> cli 输出`；报表侧 `build_orders_db.py -> SQLite -> Jasper 模板`
+- 命令：`cd edi-reporting-demo/edi && python3 cli.py fixtures/sample_orders.edi`；`python3 -m pytest tests/ -v`；`cd ../jasper && python3 build_orders_db.py`
+- 边界：仅标准库；示例参与方匿名化（`SUPPLIER01` / `BUYER01`）

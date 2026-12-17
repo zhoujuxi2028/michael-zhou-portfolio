@@ -102,6 +102,16 @@ export AEP_API_HOST="YOUR_API_HOST.api.ctwing.cn"
 
 > 官方 SDK 与 API 文档原位于 `reference/YOUR_APP_ID_sdk/`，已从公开仓库移除。
 
+## 模块地图（面向 Agent）
+
+- 文档入口：`README.md`（原型声明与目录说明）、`CLAUDE.md`（本文件，架构与 AEP 配置约定）、`docs/云监控系统项目选择分析报告.md`
+- `prototype/poc/simple-product-status-query/`：Spring Boot REST POC（H2 内存库 + 代码生成模拟设备/项目/状态数据），`mvn spring-boot:run`
+- `prototype/poc/telecom-api-validation/`、`iot-query-validation/`、`backend-validation/`：AEP 接口与后端可行性验证脚本/示例
+- `prototype/aep-integration/{phase1-query,phase1.1-export,phase2-registration}/`：AEP 集成 Java 代码、脚本与测试（真实调用需自备凭据与网络）
+- `prototype/docs/`：原型设计、接口与状态记录文档
+- 数据流：POC 请求 -> 查询服务 -> 模拟数据 /（AEP 场景）外部平台 API 封装；不连接真实设备或生产库
+- 边界：`prototype/` 为**历史原型边界**，不参与活跃开发治理；`reference/`（SDK 与真实数据）已移出并 gitignore
+
 ## Vendor C验收4个子系统
 1. **物联网云监控平台**: 通用监控框架
 2. **信号覆盖主机内置式设备监控系统**: 信号覆盖设备监控

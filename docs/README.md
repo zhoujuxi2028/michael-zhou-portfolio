@@ -23,6 +23,9 @@
 #### [项目架构](./PROJECT-STRUCTURE.md)
 项目整体结构、模块划分、技术栈说明。
 
+#### [模块地图索引](./MODULE-MAPS.md)
+各子项目面向 Agent 的模块地图（入口 / 目录职责 / 数据流 / 命令 / 边界）索引。
+
 #### [最佳实践](./BEST-PRACTICES/)
 - [实现清单](./BEST-PRACTICES/implementation-checklist.md) — 项目开发的检查清单
 - [计划模板](./BEST-PRACTICES/templates/plan-template.md) — 项目规划模板
