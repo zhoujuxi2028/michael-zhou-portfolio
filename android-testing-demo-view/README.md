@@ -39,3 +39,19 @@ artifact, including when the tests fail.
 | TC-004 | Adding task appears in list |
 | TC-005 | Checking task marks as complete |
 | TC-006 | Deleting task removes from list |
+
+## Module Map (for Agents)
+
+| Path | Responsibility |
+|------|----------------|
+| `app/src/main/kotlin/com/michaelzhou/viewdemo/login/LoginActivity.kt`、`LoginViewModel.kt` | 登录页（XML View）与状态校验（LiveData） |
+| `.../todo/TodoActivity.kt`、`TodoViewModel.kt`、`TodoAdapter.kt`、`TodoItem.kt`、`TodoViewModelFactory.kt` | 待办页、列表适配器与状态管理 |
+| `.../db/AppDatabase.kt`、`UserDao.kt`、`TodoDao.kt`、`*Entity.kt` | Room 数据库、DAO 与实体 |
+| `.../utils/HashUtils.kt` | 密码哈希辅助 |
+| `app/src/main/res/layout/{activity_login,activity_todo,item_todo}.xml` | 页面与列表项布局 |
+| `app/src/test/kotlin/com/michaelzhou/viewdemo/**` | 本地单元测试（HashUtils、LoginViewModel、TodoViewModel） |
+| `app/src/androidTest/kotlin/com/michaelzhou/viewdemo/**` | Espresso UI 测试（LoginActivityTest、TodoActivityTest） |
+
+- Data flow: `Activity -> ViewModel (LiveData) -> Dao -> Room`, views bound via XML layouts.
+- Commands: `./gradlew test`, `./gradlew connectedAndroidTest`, `./gradlew assembleDebug`.
+- Boundary: two-screen demo app; login is local validation only (no backend).

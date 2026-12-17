@@ -1,0 +1,22 @@
+# 模块地图索引（面向 Agent）
+
+按项目汇总模块地图：每份地图包含入口、核心目录职责、数据流、运行与测试命令与边界。新会话读取本页 + 目标项目的 `CLAUDE.md` 即可定位常见改动的文件，无需全库搜索。
+
+规则真源见 [`AGENTS.md`](../AGENTS.md) 与 [`CLAUDE.md`](../CLAUDE.md)。
+
+| 项目 | 模块地图位置 | 入口 / 边界一句话 |
+|------|--------------|------------------|
+| adas-log-toolchain-lab | [README.md#module-map](../adas-log-toolchain-lab/README.md#module-map)（[中文](../adas-log-toolchain-lab/README.zh.md#模块地图)） | `src/cli.ts`；模拟数据实验，不接实车 / 真实存储 |
+| android-app | [android-app/CLAUDE.md](../android-app/CLAUDE.md) | `MainActivity.kt`；单模块时钟 UI 演示 |
+| android-testing-demo-compose | [README.md#module-map-for-agents](../android-testing-demo-compose/README.md#module-map-for-agents) | `MainActivity.kt`；Compose UI Test 演示 |
+| android-testing-demo-view | [README.md#module-map-for-agents](../android-testing-demo-view/README.md#module-map-for-agents) | `LoginActivity.kt`；Espresso UI Test 演示 |
+| cloud-monitoring-platform | [CLAUDE.md](../cloud-monitoring-platform/CLAUDE.md) | `prototype/`；历史原型边界，不参与活跃开发治理 |
+| devops-platform-demo | [docs/MODULE-MAP.md](../devops-platform-demo/docs/MODULE-MAP.md) | `.github/workflows/dvp-*.yml`；LocalStack / k3d 模拟环境 |
+| dual-agent-dev-review-demo | [README.md#模块地图面向-agent](../dual-agent-dev-review-demo/README.md#模块地图面向-agent) | `src/server.js`；角色 / 组织为种子模拟，会话内存态 |
+| edi-reporting-demo | [CLAUDE.md](../edi-reporting-demo/CLAUDE.md) | `edi/cli.py`；标准库实现，样本匿名化 |
+| gjb-dev-standards-lab | [CLAUDE.md](../gjb-dev-standards-lab/CLAUDE.md) | `lessons/` + `scripts/check_docs.py`；学习项目，不构成合规结论 |
+
+## 更新约定
+
+- 项目结构变化时只更新该项目自己的模块地图（上表链接位置），不在本页复制内容
+- 新增子项目时同步更新本页、[`AGENTS.md`](../AGENTS.md) 与 [`CLAUDE.md`](../CLAUDE.md) 的 Projects 列表

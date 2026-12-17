@@ -40,3 +40,20 @@ artifact, including when the tests fail.
 | TC-004 | Adding task appears in list |
 | TC-005 | Checking task marks as complete |
 | TC-006 | Deleting task removes from list |
+
+## Module Map (for Agents)
+
+| Path | Responsibility |
+|------|----------------|
+| `app/src/main/kotlin/com/michaelzhou/composedemo/MainActivity.kt` | 入口，承载 Compose 内容 |
+| `.../navigation/AppNavigation.kt` | Login <-> Todo 路由 |
+| `.../login/LoginScreen.kt`、`.../login/LoginViewModel.kt` | 登录 UI 与状态校验 |
+| `.../todo/TodoScreen.kt`、`TodoItem.kt`、`TodoViewModel.kt`、`TodoViewModelFactory.kt` | 待办列表 UI / 数据项 / 状态管理（StateFlow）与 Room 注入 |
+| `.../db/AppDatabase.kt`、`UserDao.kt`、`TodoDao.kt`、`*Entity.kt` | Room 数据库、DAO 与实体 |
+| `.../utils/HashUtils.kt` | 密码哈希辅助 |
+| `app/src/test/kotlin/com/michaelzhou/composedemo/**` | 本地单元测试（HashUtils、LoginViewModel、TodoViewModel） |
+| `app/src/androidTest/kotlin/com/michaelzhou/composedemo/**` | Compose UI Test（LoginScreenTest、TodoScreenTest） |
+
+- Data flow: `Screen -> ViewModel (StateFlow) -> Dao -> Room`.
+- Commands: `./gradlew test` (unit), `./gradlew connectedAndroidTest` (device/emulator, minSdk 29), `./gradlew assembleDebug`.
+- Boundary: two-screen demo app; login is local validation only (no backend).

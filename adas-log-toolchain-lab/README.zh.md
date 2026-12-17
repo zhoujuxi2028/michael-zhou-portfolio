@@ -88,6 +88,23 @@ gen ──> events.jsonl + labels.json
       ticket（Jira 导出 ──> tasks/）     analysis（Pandas）──> summary.json ──> dashboard（ECharts、GitHub Pages）
 ```
 
+## 模块地图（面向 Agent）
+
+| 路径 | 职责 |
+|------|------|
+| `src/cli.ts` -> `src/cli/main.ts` | CLI 入口（`node src/cli.ts`）、commander 程序、退出码 0 / 1 / 2；`src/cli/commands/*` 每个命令一个模块 |
+| `src/schema/`、`src/parser/` | zod 事件 schema（`ev()`）、`parseLine` / `scanLines` 数据质量 -> `anomalies.json` |
+| `src/engine/`、`src/rules/` | 规则生命周期 + 8 条规则（ACC / APA / HMI / LKA）；`src/rules/index.ts` 导出 `RULES` |
+| `src/generator/` | 合成日志：`generate.ts` 场景循环、`scenarios/{acc,apa,lka}.ts` 故障注入计划、`prng.ts`、`scenario-common.ts` |
+| `src/collector/` | `record`：环形缓冲、recorder、session、文件 / 实时 source、clip 写出、quality |
+| `src/casegen/`、`src/replay/` | 边界 / 回归用例生成与回放（`replay-report.json`） |
+| `src/eval/`、`src/ticket/` | 标签匹配（精确率 / 召回率）；Jira 导出 -> `tasks/` |
+| `analysis/`、`dashboard/` | Pandas 统计（`adas_analysis`）、Vite + TS + ECharts 仪表盘 |
+
+- 数据流：`gen -> events.jsonl + labels.json -> parse -> anomalies.json -> cases -> replay / analysis -> summary.json -> dashboard`；`record` 旁路截取事件流为 `clips/`。
+- 命令：`npm test`、`npm run lint`、`npm run typecheck`、`npm run demo`（本项目目录）；analysis `pytest`、dashboard `npm test`。
+- 边界：仅模拟数据（合成数据）；不含车辆总线采集、车端存储、上传链路与隐私处理。
+
 ## 开发方式（TDD）
 
 测试先行：每个行为先写一个失败的测试，再写让它通过的最少代码，一个循环一次提交。测试分 7 层：单元、规则、边界值、黄金样本、真值、CLI、性能。每个提交的"先失败 / 后通过"证据（可用 `scripts/tdd-redgreen.sh` 重放）和如实记录的例外见 [docs/tdd.md](docs/tdd.md)。目录结构与规范见[开发规范](docs/dev-guide.zh.md)。
