@@ -33,7 +33,9 @@ adas-log-toolchain-lab/
     parser/                scan.ts (line scan + data quality), parse.ts (report assembly)
     engine/                types.ts (Rule, Anomaly, Epsilon), engine.ts (per-scenario state, lifecycle)
     rules/                 one file per rule, boundary.ts (triplet helper), index.ts (RULES)
-    generator/             generate.ts (scenarios + fault injection + labels), prng.ts
+    generator/             generate.ts (scenario loop + phase 1 plan), prng.ts,
+                           scenario-common.ts (Label / GenResult / shared helpers),
+                           scenarios/{acc,apa,lka}.ts (one scenario builder + fault plan per module)
     eval/match.ts          one-to-one matching of anomalies and labels (precision / recall)
     casegen/               boundary.ts, regression.ts, extract.ts (windows + preconditions), template.ts, case-runner.ts
     replay/                replay.ts, manifest.ts
@@ -60,6 +62,7 @@ Data flow: `parseLine` -> `scanLines` (data quality) -> `createEngine(RULES)` ->
 | Enums | none: use `z.enum([...])` / string unions (`erasableSyntaxOnly` forbids `enum`) |
 | Language of text | code, comments, CLI output, anomaly messages, reports, CHANGELOG in English; README and the guides are bilingual |
 | Style | small modules, pure functions where possible, no `any` (the one `AnyRule` alias is the exception), ESLint `typescript-eslint` recommended |
+| File size | active source files stay <= 200 lines; split by responsibility when a file grows. Tests (`tests/`, `analysis/tests/`, `dashboard/tests/`) are exempt from the 200-line limit (frozen spec cases take priority) |
 | Output files | JSON with 2-space indent and trailing newline; carry `toolVersion` and `rulesetVersion` |
 | Errors | user errors throw `UsageError` (exit 2); do not `process.exit` in command modules |
 | Commits | Conventional style: `feat(adas): ...`, `fix(adas): ...`, `test(adas): ...`, `docs(adas): ...`, `chore(adas): ...`; body explains why; last line `Refs #69` |
