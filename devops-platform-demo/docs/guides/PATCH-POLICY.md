@@ -20,12 +20,25 @@
 | 生态 | 目录 | 节奏 | 分组 |
 |------|------|------|------|
 | npm | `/devops-platform-demo` | 每周一 | `npm-dependencies` |
-| Docker | `/devops-platform-demo`、`/devops-platform-demo/.devcontainer` | 每周一 | — |
+| Docker | `/devops-platform-demo`、`/devops-platform-demo/.devcontainer` | 每周一 | —（忽略 `node`，见下） |
 | GitHub Actions | `/` | 每周一 | `github-actions` |
 | Terraform | `/devops-platform-demo/terraform` | 每周一 | — |
 
 - 按周分组更新，限制并发 open PR 数，降低 PR 噪音
 - Dependabot 生成的 PR 同样受 `dvp-pr.yml` 门禁约束（lint + 安全扫描 + quality gate）
+
+### Node 运行时联动升级
+
+`.nvmrc`、`Dockerfile.newman`、`.devcontainer/versions.env`、`.devcontainer/devcontainer.json` 以及 README / 安全文档中的 Node 版本必须同步。Dependabot 的 Docker 生态只解析 `FROM` 行，会生成只改镜像标签的单文件 PR，触发 `test-newman-image.sh` 的 `.nvmrc` 断言失败，因此在 Docker 生态中忽略 `node`。
+
+Node 升级改由 `DVP / Node Upgrade` workflow（`.github/workflows/dvp-node-upgrade.yml`，每周一 + 手动触发）调用 `scripts/update-node-version.sh <x.y.z>` 一次性更新全部文件，运行 `tests/test-node-version-sync.sh` 与 `verify-tools.sh --drift` 后创建 PR。手动升级示例：
+
+```bash
+bash devops-platform-demo/scripts/update-node-version.sh 26.15.0
+bash devops-platform-demo/tests/test-node-version-sync.sh
+```
+
+> 自动创建的 PR 若使用默认 `GITHUB_TOKEN` 不会触发 `pull_request` 工作流；配置 `AUTOMATION_TOKEN` secret（PAT）后可正常触发门禁。
 
 ## 处理流程
 

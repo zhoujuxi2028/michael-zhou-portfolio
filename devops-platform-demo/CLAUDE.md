@@ -77,6 +77,13 @@ bash .devcontainer/verify-tools.sh --drift
 bash .devcontainer/tests/test-verify-tools.sh
 ```
 
+## Node 版本联动升级（REQ-DVP-007）
+```bash
+bash scripts/update-node-version.sh 26.15.0   # 同步 Dockerfile/.nvmrc/devcontainer/文档
+bash tests/test-node-version-sync.sh          # 无依赖；校验同步脚本与当前仓库版本一致
+```
+- 由 `DVP / Node Upgrade` workflow 手动或每周触发；Dependabot Docker 生态已忽略 `node`
+
 ## 提交前检查
 ```bash
 npm run validate
