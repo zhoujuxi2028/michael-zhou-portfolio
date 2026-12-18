@@ -32,6 +32,7 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - Navigate to the specific project directory before running any build/dev commands
 - Requirements use the repository-level numbering convention `REQ-{PROJECT}-{SEQ}` — see [docs/REQUIREMENTS-NUMBERING.md](docs/REQUIREMENTS-NUMBERING.md) and register every new requirement in [docs/REQUIREMENTS-INDEX.md](docs/REQUIREMENTS-INDEX.md)
 - 敏感标识：提交前运行 `python3 scripts/check_sensitive.py`（清单来自本地 `.sensitive-words.txt` 或 CI Secret），避免公司名/平台名进入公开仓库
+- **WIP 工作区提交协议**：工作区有无关未提交改动时，先 `git status --short` 登记且全程不动；只用 `git add <明确路径>`（禁 `git add -A` / `git add .`），提交前用 `git diff --cached --name-only` 核对；文档引用仓库内路径前用 `git ls-files --error-unmatch <path>` 确认已跟踪；未推送提交误带/误引用用 `git commit --amend` 修正
 
 ## Python Usage
 
@@ -60,15 +61,17 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 
 ## Qoder Skills 清单
 
-高频项目可复用技能存放在各项目的 `.qoder/skills/<name>/SKILL.md`；未登记项目按 README / `CLAUDE.md` 命令执行。
+可复用技能存放在 `.qoder/skills/<name>/SKILL.md`（仓库根存放跨项目流程技能，项目目录存放项目专属技能）；未登记项目按 README / `CLAUDE.md` 命令执行。
 
 | 项目 | 技能 | 用途 |
 |------|------|------|
+| 仓库根 | `repo-issue-triage` | GitHub issue 批量分诊、按序处理、关闭评论与 PR 收尾（CI 轮询、分支清理） |
 | `dual-agent-dev-review-demo` | `dual-agent-write` / `dual-agent-review` | Writer 按冻结 spec 实现与修复；Reviewer 独立评审并产出 `review-report.*` |
 | `adas-log-toolchain-lab` | `adas-verify` / `adas-demo-run` | 本地 lint / typecheck / 单测与 CI 排障；gen -> replay 本地演示与统计产物 |
 | `devops-platform-demo` | `dvp-verify` / `dvp-local-stack` | 契约测试分类验证与 PR Gate 排障；LocalStack / k3d 演示栈启停与清理 |
 
 - 新增技能后在本表登记；skill 命令必须与项目 README / `CLAUDE.md` 一致，不写敏感信息
+- **Skill 编写格式**：frontmatter 仅 `name`（小写连字符）与 `description`（做什么 + 何时用）；正文按「触发场景 → 执行命令/流程 → 边界 → 禁止项 → 参考」组织，有 CI 的项目补「CI 排障映射」；SKILL.md ≤ 500 行，引用的仓库路径必须已跟踪
 
 ## ⚠️ Branch Discipline
 
