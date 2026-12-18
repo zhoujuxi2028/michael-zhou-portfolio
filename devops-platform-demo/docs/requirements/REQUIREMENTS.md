@@ -150,10 +150,12 @@
 | FR-DVP-007-01 | `.github/dependabot.yml`：npm、Docker、GitHub Actions、Terraform 四类生态 |
 | FR-DVP-007-02 | 按周分组更新，限制 open PR 数 |
 | FR-DVP-007-03 | 文档：补丁策略（严重度 SLA：CRITICAL 7 天 / HIGH 30 天） |
+| FR-DVP-007-04 | Node 运行时多文件联动升级：`DVP / Node Upgrade` workflow + `scripts/update-node-version.sh`（Dependabot Docker 忽略 `node`） |
 
 **验收标准：**
 - [x] Dependabot 生成 PR 并通过 `dvp-pr.yml` 门禁
 - [x] 补丁策略文档与 Trivy 门禁阈值一致
+- [x] Node 版本在 Dockerfile / `.nvmrc` / Dev Container / 文档中保持一致（`test-node-version-sync.sh`）
 
 **可行性 95%：** GitHub 原生功能。风险：PR 噪音，可通过分组控制。
 

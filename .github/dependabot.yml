@@ -17,6 +17,9 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    ignore:
+      # Node runtime is upgraded across all pins/docs by DVP / Node Upgrade
+      - dependency-name: "node"
 
   - package-ecosystem: "docker"
     directory: "/devops-platform-demo/.devcontainer"
@@ -24,6 +27,9 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    ignore:
+      # Node runtime is upgraded across all pins/docs by DVP / Node Upgrade
+      - dependency-name: "node"
 
   - package-ecosystem: "github-actions"
     directory: "/"

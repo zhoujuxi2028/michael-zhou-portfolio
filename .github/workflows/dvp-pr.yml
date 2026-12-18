@@ -169,6 +169,9 @@ jobs:
       - name: Capability matrix doc contract tests (REQ-DVP-014)
         run: bash tests/test-capability-matrix.sh
 
+      - name: Node version sync tests (REQ-DVP-007)
+        run: bash tests/test-node-version-sync.sh
+
       - name: PR gate decision tests (REQ-REPO-03)
         run: bash tests/test-pr-gate-decision.sh
 
