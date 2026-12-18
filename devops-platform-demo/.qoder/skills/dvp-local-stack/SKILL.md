@@ -31,6 +31,12 @@ description: devops-platform-demo 本地演示栈启动技能。按需启动 Loc
 3. 按需 `helm template`（渲染）-> `./scripts/install-eso.sh` / `install-kyverno.sh`（集群）
 4. 结束后 `npm run localstack:down` 或 `docker compose down`，清理遗留进程
 
+## 本地环境排障（macOS + OrbStack）
+
+- OrbStack 未运行：`orb start` 报 `vmrpc: EOF` 时改用 `open -a OrbStack` 图形化启动，约 15 秒后 `orb status` 变为 Running
+- Docker 全局代理注入：`~/.docker/config.json` 的 `proxies.default` 会被注入新建容器（noProxy 不含 compose 服务名），导致容器互访 502 / `docker compose exec` 挂起；不改全局配置，建临时 `DOCKER_CONFIG` 目录（复制 config.json 并删 `proxies` 字段，symlink `cli-plugins` 与 `contexts` 进去），以该目录运行测试脚本
+- 后台执行依赖 docker 的测试脚本时重定向 `</dev/null>`，避免进程因 SIGTTIN 停在 T 状态
+
 ## 边界
 
 - 全部为本地模拟环境：LocalStack 代替 AWS，k3d 代替真实集群；不连接真实云账号或生产环境
