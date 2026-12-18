@@ -57,7 +57,7 @@ description: 仓库级 GitHub issue 批量分诊与收尾技能。按“拉取�
 | 提交 | `git commit -m "..."` | conventional commit；正文可带 `Closes #n` / `Refs #n` |
 | 推送 | `git push -u origin <feature-branch>` | 沙箱内 SSH 命令若卡在 known_hosts 提示，确认后提权执行并清理残留进程 |
 | 建 PR | `gh pr create --title ... --body ...` | 正文含 Summary、验证结果、逐行 `Closes #n` |
-| 盯 CI | `gh pr checks <n> --watch --interval 30` | `skipping` = 路径未命中，不算失败；失败时只读关键报错段 |
+| 盯 CI | `gh pr checks <n> --watch --interval 30` | `skipping` = 路径未命中，不算失败；脚本轮询用退出码判断（`gh pr checks <n>` 退出码 0=全绿 / 1=失败 / 8=pending，可配合 `grep -cw pending`），不要用 awk 按列解析输出（列格式不稳定）；失败时只读关键报错段 |
 | 合并 | `gh pr merge <n> --merge` | CI 全绿后执行；不用 `--admin` 或强推 |
 | 切回 | `git checkout main && git pull --ff-only` | 保留工作区无关 WIP |
 | 清理 | `git branch -d <feature-branch>` | 远端分支若已自动删除则无需操作 |

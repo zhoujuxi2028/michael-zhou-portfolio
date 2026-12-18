@@ -112,6 +112,13 @@ export AEP_API_HOST="YOUR_API_HOST.api.ctwing.cn"
 - 数据流：POC 请求 -> 查询服务 -> 模拟数据 /（AEP 场景）外部平台 API 封装；不连接真实设备或生产库
 - 边界：`prototype/` 为**历史原型边界**，不参与活跃开发治理；`reference/`（SDK 与真实数据）已移出并 gitignore
 
+## 已知构建问题（2026-12-17 本地实测）
+
+- `prototype/aep-integration/phase1.1-export`：`mvn test` 16 例中 4 例失败（`ConfigServicePriorityTest` ×3、`ProductInfoTest.shouldMaskMasterKey_InToString`）；`pom.xml` 的 `<systemPath>` 为脱敏占位文件名（`YOUR_APP_ID`），与 `lib/` 实际文件名不一致，需临时改名后才能编译
+- `prototype/aep-integration/phase2-registration`：测试代码 `import org.junit.Test`（JUnit 4），`pom.xml` 仅引入 JUnit 5 → `mvn test` 编译失败
+- `prototype/poc/telecom-api-validation`：补齐私有 SDK 后仍编译失败（`TEST_DEVICE_ID` 未定义）
+- `prototype/aep-integration/phase1-query`：需 JDK 17（代码使用 `String.repeat`）与本地 m2 的 `junit-4.13.2.jar` 才能编译
+
 ## Vendor C验收4个子系统
 1. **物联网云监控平台**: 通用监控框架
 2. **信号覆盖主机内置式设备监控系统**: 信号覆盖设备监控

@@ -24,6 +24,13 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 |------|------|------|
 | 3035 | `dual-agent-dev-review-demo/` | `npm start`（`PORT` 可覆盖）；本地演示应用，删除 `data/` 复位 |
 
+## Local Environment Notes
+
+| 项 | 说明 |
+|----|------|
+| `timeout` 命令 | macOS 无 GNU `timeout`（`command not found`）；限时执行用运行工具自带的超时参数，脚本不要依赖 `timeout` |
+| 沙箱内 `javac` | 直接执行 `/Library/Java/.../bin/javac` 会被 sandbox-exec 包装后挂起；改用 `"$(ls /Library/Java/.../bin/javac)" -cp ...` 可正常执行 |
+
 ## General Conventions
 
 - 规则真源为本文件；[`AGENTS.md`](./AGENTS.md) 是多 Agent 工具的统一入口索引，[`.github/copilot-instructions.md`](./.github/copilot-instructions.md) 只保留 Copilot 语言偏好，二者均只引用不复制规则正文
