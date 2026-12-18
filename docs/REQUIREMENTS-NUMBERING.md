@@ -2,7 +2,7 @@
 
 > 本仓库（michael-zhou-portfolio）的统一需求编号规范。所有新增需求必须遵循本规范。
 >
-> 状态：✅ 现行 | 最后更新：2026-11-24
+> 状态：✅ 现行 | 最后更新：2026-12-18
 
 ---
 
@@ -45,6 +45,7 @@ REQ-{PROJECT}-{SEQ}
 | `DVP` | `devops-platform-demo/` | DevOps 平台演示（CI/CD + K8s + IaC + DevSecOps） |
 | `ADAS` | `adas-log-toolchain-lab/` | ADAS 日志工具链（TS 解析 + 用例生成 + 数据采集 + 回放 + 看板） |
 | `GJB` | `gjb-dev-standards-lab/` | GJB 软件开发标准学习（笔记 + 文档模板） |
+| `DAR` | `dual-agent-dev-review-demo/` | Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js） |
 | `REPO` | 仓库根目录（`.github/`、`docs/`、根配置） | 跨项目 / 仓库级需求 |
 
 > 已废弃前缀（保留，不得复用）：`DRV`（`linux-driver/`，项目取消，2026-12-03）

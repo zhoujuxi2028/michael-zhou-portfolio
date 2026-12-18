@@ -38,7 +38,7 @@
 ### 第 5 阶段 收尾
 
 - [ ] 5.1 README：3 条命令内可复现路径、演示账号标注（RSK-DAR-007）、Phase 表状态更新
-- [ ] 5.2 根 `CLAUDE.md`：项目列表登记、端口 3035 登记；`docs/REQUIREMENTS-INDEX.md` 注册 REQ-DAR-001（按 `docs/REQUIREMENTS-NUMBERING.md`）
+- [x] 5.2 根 `CLAUDE.md`：项目列表登记、端口 3035 登记；`docs/REQUIREMENTS-INDEX.md` 注册 REQ-DAR-001（按 `docs/REQUIREMENTS-NUMBERING.md`）（2026-12-18 补齐）
 - [ ] 5.3 文档同步：limitations / risks 状态、演示脚本与预跑产物对齐、可复用工作流规范核对
 - [ ] 5.4 PR 创建、CI 绿灯、合并与 Wiki 同步（如适用）
 
