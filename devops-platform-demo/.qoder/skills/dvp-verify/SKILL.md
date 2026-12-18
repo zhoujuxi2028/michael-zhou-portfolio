@@ -19,6 +19,7 @@ description: devops-platform-demo 本地验证与 PR Gate 排障技能。改动�
 | Lint | `npm run lint` | 无（ESLint cypress） |
 | PR Gate 判定真值表 | `bash tests/test-pr-gate-decision.sh` | 无 |
 | 能力矩阵 / README 同步 | `bash tests/test-capability-matrix.sh` | 无（改 README / 矩阵 / 需求登记后必跑） |
+| Node 版本联动 | `bash tests/test-node-version-sync.sh` | 无（改 `Dockerfile.newman` / `.nvmrc` / devcontainer / Node 文档后必跑） |
 | Secret / RBAC 渲染 | `bash tests/test-helm-secrets-rbac.sh` | 无 |
 | 工作流结构断言 | `bash tests/test-dvp-pr-workflow.sh` | docker（yq）+ actionlint |
 | 部署工作流断言 | `bash tests/test-dvp-deploy-workflow.sh` | docker（yq）+ actionlint |
@@ -39,6 +40,7 @@ description: devops-platform-demo 本地验证与 PR Gate 排障技能。改动�
 | `dvp-deploy.yml` | Helm package + SBOM -> staging 自动 + smoke -> production 手动审批 | `bash tests/test-dvp-deploy-workflow.sh` |
 | `dvp-terraform.yml` | Terraform CI：fmt-check + validate + Trivy IaC | `terraform -chdir=terraform test`（需 Terraform >= 1.7，本机 1.5.7 -> Dev Container / CI） |
 | `dvp-devcontainer.yml` | Dev Container 构建与脚本测试 | `bash .devcontainer/verify-tools.sh` |
+| `dvp-node-upgrade.yml` | Node 运行时联动升级（每周 + 手动触发），同步多文件 pin 并创建 PR | `bash tests/test-node-version-sync.sh` + `bash .devcontainer/verify-tools.sh --drift` |
 
 - 只读取失败 job 的关键报错行，不整段贴日志（根 `CLAUDE.md` 上下文与成本纪律）。
 
