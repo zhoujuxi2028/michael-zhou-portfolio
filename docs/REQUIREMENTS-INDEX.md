@@ -4,7 +4,7 @@
 >
 > 完整台账（优先级 / 类型 / 状态）见 [requirements/req-register.md](./requirements/req-register.md)。
 >
-> 状态：🟡 进行中 | 最后更新：2026-12-08
+> 状态：🟡 进行中 | 最后更新：2026-12-18
 
 ---
 
@@ -21,8 +21,9 @@
 | `DVP` | devops-platform-demo | 20 |
 | `ADAS` | adas-log-toolchain-lab | 2 |
 | `GJB` | gjb-dev-standards-lab | 3 |
+| `DAR` | dual-agent-dev-review-demo | 1 |
 | `REPO` | 仓库级 | 4 |
-| **合计** | | **47** |
+| **合计** | | **48** |
 
 ---
 
@@ -134,6 +135,16 @@
 | `REQ-GJB-01` | GJB 软件开发标准学习：6 课笔记 + 每课一份开发侧产出（模板 / 对照表）；6 课全部完成 | ✅ |
 | `REQ-GJB-02` | GJB 实践：本仓库规范级自查（12 实践域）+ C 编码门禁示例（clang-tidy + cppcheck + CI） | ✅ |
 | `REQ-GJB-03` | GJB 学习资料提升：准确性收口、门禁负向验证、自查落地、文档 CI、覆盖面扩展；T1–T5 全部完成 | ✅ |
+
+---
+
+## DAR — dual-agent-dev-review-demo
+
+> 详见 `dual-agent-dev-review-demo/docs/project-management/requirements.md`
+
+| 编号 | 描述 | 状态 |
+|------|------|------|
+| `REQ-DAR-001` | Writer / Reviewer 双 Agent 开发-审查闭环演示：冻结 spec、预跑双报告、Qoder Writer/Reviewer agent 与 Skill（#1070） | ✅ |
 
 ---
 

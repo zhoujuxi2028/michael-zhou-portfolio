@@ -18,6 +18,12 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)
 - **gjb-dev-standards-lab/** - GJB 军用软件开发标准学习（笔记 + 文档模板 + 规范级自查 + C 编码门禁示例）
 
+## Local Ports
+
+| 端口 | 项目 | 说明 |
+|------|------|------|
+| 3035 | `dual-agent-dev-review-demo/` | `npm start`（`PORT` 可覆盖）；本地演示应用，删除 `data/` 复位 |
+
 ## General Conventions
 
 - 规则真源为本文件；[`AGENTS.md`](./AGENTS.md) 是多 Agent 工具的统一入口索引，[`.github/copilot-instructions.md`](./.github/copilot-instructions.md) 只保留 Copilot 语言偏好，二者均只引用不复制规则正文

@@ -100,6 +100,7 @@
 | REQ-REPO-04 | 公共仓库敏感标识治理：文档匿名化 + 代码残留清理 + 仓库级检查（`scripts/check_sensitive.py` + CI） | 仓库级 | DOC | P2 | 2026-12-07 | #159、#160 |
 | REQ-DVP-019 | 缺陷修复（DVP Bug #9、#10）：关闭 Cypress 仍建 `cypress-cache` PVC 致 `helm --wait` 超时；HPA 多副本 + RWO 存储使副本钉在单节点（均自 REQ-DVP-001 #44） | devops-platform-demo | BUG | P2 | 2026-12-08 | #164 |
 | REQ-DVP-020 | 缺陷修复（DVP Bug #11、#12，#166）：无人处理的 production 审批卡住部署队列；审批人拒绝与部署失败无法区分 | devops-platform-demo | BUG | P2 | 2026-12-08 | #167 |
+| REQ-DAR-001 | Writer / Reviewer 双 Agent 开发-审查闭环演示：冻结 spec、预跑双报告、Qoder agent/skill 资产 | dual-agent-dev-review-demo | DEMO | P2 | 2026-12-16 | #171–#176、#184–#185 |
 
 ---
 
@@ -126,6 +127,7 @@
 | `DVP` | `devops-platform-demo/` | 0 | 2026-12-07 |
 | `ADAS` | `adas-log-toolchain-lab/` | 0 | 2026-11-23 |
 | `GJB` | `gjb-dev-standards-lab/` | 0 | 2026-12-07 |
+| `DAR` | `dual-agent-dev-review-demo/` | 0 | 2026-12-16 |
 | `REPO` | 仓库根目录 | 0 | 2026-12-07 |
 
 ---
@@ -134,6 +136,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-18 | 新增并关闭 | 登记 REQ-DAR-001 Done：Writer / Reviewer 双 Agent 开发-审查闭环演示（冻结 spec、预跑双报告、Qoder agent/skill 资产）；新增项目前缀 `DAR`；根 `CLAUDE.md` 补端口 3035、`REQUIREMENTS-INDEX` 补 DAR 小节 | Michael Zhou |
 | 2026-12-08 | 关闭 | REQ-DVP-020 Done：Bug #11 production 独立 job 级并发组 + `cancel-in-progress`（新提交取代旧待审批）、Bug #12 summary 读取 approvals 区分 `rejected` / `superseded` / `failure` 且拒绝不告警；production 部署分支限制为仅 `main`；GitHub 实测 run 6 次（#167，closes #166） | Michael Zhou |
 | 2026-12-08 | 新增 | 登记 REQ-DVP-020（BUG，In Progress）：Bug #11 workflow 级串行使无人审批卡住部署队列（run 47803347275 等待 15.5h）、Bug #12 Reject 显示为 failure 且会误告警；附带 production 无部署分支限制（#166） | Michael Zhou |
 | 2026-12-08 | 关闭 | REQ-DVP-019 Done：Bug #9 `cypress-cache` PVC / NOTES 跟随开关、Bug #10 生产 RWX + 多副本非 RWX 渲染守卫；`test-helm-production-safety.sh` 25/25（NOTES 改为无集群渲染并加非空守卫）；k3d 实测 `--wait` 13s `deployed`；TROUBLESHOOTING 改按 k3s 进程判断节点故障（#164） | Michael Zhou |
