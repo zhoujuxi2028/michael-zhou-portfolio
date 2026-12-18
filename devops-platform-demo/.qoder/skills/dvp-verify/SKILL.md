@@ -20,6 +20,7 @@ description: devops-platform-demo 本地验证与 PR Gate 排障技能。改动�
 | PR Gate 判定真值表 | `bash tests/test-pr-gate-decision.sh` | 无 |
 | 能力矩阵 / README 同步 | `bash tests/test-capability-matrix.sh` | 无（改 README / 矩阵 / 需求登记后必跑） |
 | Node 版本联动 | `bash tests/test-node-version-sync.sh` | 无（改 `Dockerfile.newman` / `.nvmrc` / devcontainer / Node 文档后必跑） |
+| Newman 自定义镜像断言 | `bash tests/test-newman-image.sh` | docker（需先 `docker build -f Dockerfile.newman -t qa-newman-demo:test .`，校验 8 项） |
 | Secret / RBAC 渲染 | `bash tests/test-helm-secrets-rbac.sh` | 无 |
 | 工作流结构断言 | `bash tests/test-dvp-pr-workflow.sh` | docker（yq）+ actionlint |
 | 部署工作流断言 | `bash tests/test-dvp-deploy-workflow.sh` | docker（yq）+ actionlint |

@@ -77,6 +77,7 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 | `adas-log-toolchain-lab` | `adas-verify` / `adas-demo-run` | 本地 lint / typecheck / 单测与 CI 排障；gen -> replay 本地演示与统计产物 |
 | `devops-platform-demo` | `dvp-verify` / `dvp-local-stack` | 契约测试分类验证与 PR Gate 排障；LocalStack / k3d 演示栈启停与清理 |
 
+- `dual-agent-dev-review-demo/.qoder/agent-team/` 存放 Writer / Reviewer 子代理定义（`code-write.md`、`pro-reviewer.md`），与 `dual-agent-write` / `dual-agent-review` 配套
 - 新增技能后在本表登记；skill 命令必须与项目 README / `CLAUDE.md` 一致，不写敏感信息
 - **Skill 编写格式**：frontmatter 仅 `name`（小写连字符）与 `description`（做什么 + 何时用）；正文按「触发场景 → 执行命令/流程 → 边界 → 禁止项 → 参考」组织，有 CI 的项目补「CI 排障映射」；SKILL.md ≤ 500 行，引用的仓库路径必须已跟踪
 
