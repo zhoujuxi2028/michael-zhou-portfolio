@@ -14,15 +14,7 @@
 - **入口**：[项目说明](./devops-platform-demo/README.md) · [能力矩阵](./devops-platform-demo/docs/CAPABILITY-MATRIX.md) · [快速开始](./devops-platform-demo/docs/guides/QUICKSTART.md)
 - **边界**：使用外部示例 API 和 LocalStack；工作流执行 Helm render 与 `kubectl --dry-run`，不连接真实云端生产集群。
 
-### 2. Cloud Monitoring Platform — IoT 设备监控原型
-
-- **问题**：如何组织设备查询、状态监控和运维所需的系统能力？
-- **公开代码**：包含使用模拟数据的 Spring Boot 产品状态查询 POC，以及若干 AEP / 电信 IoT 查询、导出和注册验证代码；Vue / uni-app、MyBatis / MySQL 等是设计或规划内容，不是仓库中可整体运行的应用。
-- **可验证成果**：提供 Phase 1 需求与架构设计、产品状态查询 POC 源码和测试，以及 AEP 集成验证材料。
-- **入口**：[项目说明](./cloud-monitoring-platform/README.md) · [架构设计](./cloud-monitoring-platform/prototype/docs/architecture/architecture-design-phase1-v1.0.md) · [查询 POC](./cloud-monitoring-platform/prototype/poc/simple-product-status-query/README.md)
-- **边界**：产品状态查询 POC 使用模拟数据、不依赖真实平台，但当前 Maven 构建被 `VendorBAuthExample.java` 编译错误阻塞，尚不能视为可运行；完整前端、主系统后端及生产环境不在仓库中。AEP 验证需自行配置有效凭据和外部平台访问，不能据此视为已上线产品。
-
-### 3. Android — 应用与 UI 自动化实践
+### 2. Android — 应用与 UI 自动化实践
 
 - **问题**：如何实现可维护的 Android 界面，并验证登录与待办操作？
 - **关键实现**：Kotlin、MVVM 和 Room；分别使用 Jetpack Compose / StateFlow 与 XML View / LiveData 实现 Login + Todo，并配合 Compose UI Test / Espresso。

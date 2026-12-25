@@ -10,7 +10,6 @@
 | android-app | [android-app/CLAUDE.md](../android-app/CLAUDE.md) | `MainActivity.kt`；单模块时钟 UI 演示 |
 | android-testing-demo-compose | [README.md#module-map-for-agents](../android-testing-demo-compose/README.md#module-map-for-agents) | `MainActivity.kt`；Compose UI Test 演示 |
 | android-testing-demo-view | [README.md#module-map-for-agents](../android-testing-demo-view/README.md#module-map-for-agents) | `LoginActivity.kt`；Espresso UI Test 演示 |
-| cloud-monitoring-platform | [CLAUDE.md](../cloud-monitoring-platform/CLAUDE.md) | `prototype/`；历史原型边界，不参与活跃开发治理 |
 | devops-platform-demo | [docs/MODULE-MAP.md](../devops-platform-demo/docs/MODULE-MAP.md) | `.github/workflows/dvp-*.yml`；LocalStack / k3d 模拟环境 |
 | dual-agent-dev-review-demo | [README.md#模块地图面向-agent](../dual-agent-dev-review-demo/README.md#模块地图面向-agent) | `src/server.js`；角色 / 组织为种子模拟，会话内存态 |
 | edi-reporting-demo | [CLAUDE.md](../edi-reporting-demo/CLAUDE.md) | `edi/cli.py`；标准库实现，样本匿名化 |

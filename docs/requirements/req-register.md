@@ -53,7 +53,7 @@
 
 | REQ ID | 标题摘要 | 项目 / 范围 | 类型 | 优先级 | 关闭日期 | 关联 PR / Commit |
 |--------|----------|-------------|------|--------|----------|-----------------|
-| REQ-CMP-001 | 电信平台设备信息查询接口 | cloud-monitoring-platform | FR | P1 | — | — |
+| REQ-CMP-001 | 电信平台设备信息查询接口 | 已移除项目（CMP 历史记录） | FR | P1 | — | — |
 | REQ-EDI-01 | EDI 解析器重构为 parser + schema + validator 分层架构 + pytest 契约测试 | edi-reporting-demo | FR | P1 | 2026-11-03 | #22 |
 | REQ-CC-M5-01 | M5 文档生成 — 学习成果 section | copilot-cli-journey | DEMO | P2 | — | — |
 | REQ-CC-M8-01 | M8 工作流集成 — 实战验证 | copilot-cli-journey | DEMO | P2 | — | — |
@@ -118,7 +118,6 @@
 
 | 项目前缀 | 项目路径 | 活跃数 | 最近关闭 |
 |---------|---------|-------|---------|
-| `CMP` | `cloud-monitoring-platform/` | 0 | — |
 | `EDI` | `edi-reporting-demo/` | 0 | 2026-11-03 |
 | `CC` | `docs/copilot-cli-journey/` | 0 | — |
 | `CA` | `docs/claude-api-journey/` | 0 | — |
@@ -136,6 +135,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-25 | 移除 / 归档 | 移除 `cloud-monitoring-platform` 项目；保留 `REQ-CMP-001` 历史记录并停用 CMP 前缀 | Copilot |
 | 2026-12-18 | 新增并关闭 | 登记 REQ-DAR-001 Done：Writer / Reviewer 双 Agent 开发-审查闭环演示（冻结 spec、预跑双报告、Qoder agent/skill 资产）；新增项目前缀 `DAR`；根 `CLAUDE.md` 补端口 3035、`REQUIREMENTS-INDEX` 补 DAR 小节 | Michael Zhou |
 | 2026-12-08 | 关闭 | REQ-DVP-020 Done：Bug #11 production 独立 job 级并发组 + `cancel-in-progress`（新提交取代旧待审批）、Bug #12 summary 读取 approvals 区分 `rejected` / `superseded` / `failure` 且拒绝不告警；production 部署分支限制为仅 `main`；GitHub 实测 run 6 次（#167，closes #166） | Michael Zhou |
 | 2026-12-08 | 新增 | 登记 REQ-DVP-020（BUG，In Progress）：Bug #11 workflow 级串行使无人审批卡住部署队列（run 47803347275 等待 15.5h）、Bug #12 Reject 显示为 failure 且会误告警；附带 production 无部署分支限制（#166） | Michael Zhou |

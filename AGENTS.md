@@ -19,7 +19,6 @@
 | `android-app` | [`android-app/CLAUDE.md`](./android-app/CLAUDE.md) | |
 | `android-testing-demo-compose` | [`android-testing-demo-compose/README.md`](./android-testing-demo-compose/README.md) | 暂无独立 CLAUDE.md |
 | `android-testing-demo-view` | [`android-testing-demo-view/README.md`](./android-testing-demo-view/README.md) | 暂无独立 CLAUDE.md |
-| `cloud-monitoring-platform` | [`cloud-monitoring-platform/CLAUDE.md`](./cloud-monitoring-platform/CLAUDE.md) | 历史原型边界见 README |
 | `devops-platform-demo` | [`devops-platform-demo/CLAUDE.md`](./devops-platform-demo/CLAUDE.md) | |
 | `dual-agent-dev-review-demo` | [`dual-agent-dev-review-demo/CLAUDE.md`](./dual-agent-dev-review-demo/CLAUDE.md) | 含 `.qoder/skills/` |
 | `edi-reporting-demo` | [`edi-reporting-demo/CLAUDE.md`](./edi-reporting-demo/CLAUDE.md) | |
