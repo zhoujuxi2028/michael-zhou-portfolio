@@ -12,7 +12,6 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **android-app/** - Android ClockApp (Jetpack Compose + Material3 + MVVM)
 - **android-testing-demo-compose/** - Login + Todo app (Jetpack Compose + Compose UI Test + Room)
 - **android-testing-demo-view/** - Login + Todo app (XML View + Espresso)
-- **cloud-monitoring-platform/** - IoT cloud monitoring system (Spring Boot + Vue.js + uni-app)
 - **devops-platform-demo/** - DevOps platform demo (GitHub Actions CI/CD + Docker + Kubernetes + Helm + ArgoCD + Terraform + Trivy + Cypress + Newman)
 - **dual-agent-dev-review-demo/** - Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js + node:test + JSDoc 类型检查）
 - **edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)

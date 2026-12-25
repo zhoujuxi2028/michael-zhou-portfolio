@@ -19,7 +19,6 @@
 temp/
 
 # 本地数据与敏感配置
-cloud-monitoring-platform/reference/
 **/.sensitive-words.txt
 .claude/settings.local.json
 

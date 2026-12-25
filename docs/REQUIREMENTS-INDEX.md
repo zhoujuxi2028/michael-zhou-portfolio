@@ -12,7 +12,7 @@
 
 | 项目前缀 | 项目 | 需求数 |
 |---------|------|-------|
-| `CMP` | cloud-monitoring-platform | 1 |
+| `CMP` | 已移除项目（历史记录） | 1 |
 | `EDI` | edi-reporting-demo | 1 |
 | `CC` | copilot-cli-journey | 13 |
 | `CA` | claude-api-journey | 0 |
@@ -27,13 +27,13 @@
 
 ---
 
-## CMP — cloud-monitoring-platform
+## CMP — 已移除项目（历史记录）
 
 | 新编号 | 旧编号 | 描述 | 状态 |
 |--------|--------|------|------|
 | `REQ-CMP-001` | `REQ-001` | 电信平台设备信息查询接口 | ✅ |
 
-> 详见 `cloud-monitoring-platform/prototype/docs/requirements/requirements.md`
+> 项目已从仓库移除；`REQ-CMP-001` 仅作历史记录，CMP 前缀停用且不可复用。
 
 ---
 

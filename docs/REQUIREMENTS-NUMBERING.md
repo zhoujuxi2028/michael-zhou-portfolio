@@ -36,7 +36,7 @@ REQ-{PROJECT}-{SEQ}
 
 | 前缀 | 项目路径 | 说明 |
 |------|---------|------|
-| `CMP` | `cloud-monitoring-platform/` | IoT 云监控平台 |
+| `CMP` | 已移除（前缀停用） | IoT 云监控平台历史编号，仅供追溯且不可复用 |
 | `EDI` | `edi-reporting-demo/` | EDI 报文解析 + Jasper 报表 |
 | `CC` | `docs/copilot-cli-journey/` | Copilot CLI 学习路径 |
 | `CA` | `docs/claude-api-journey/` | Claude API 学习路径 |
@@ -70,7 +70,7 @@ REQ-{PROJECT}-{SEQ}
 
 | 旧编号 | 所属项目 | 新编号（规范） |
 |--------|---------|---------------|
-| `REQ-001` | cloud-monitoring-platform | `REQ-CMP-001` |
+| `REQ-001` | 已移除项目（CMP 历史记录） | `REQ-CMP-001` |
 | `REQ-MX-NN`（M0-M15） | copilot-cli-journey | `REQ-CC-MX-NN` |
 | `REQ-EDI-01` | edi-reporting-demo | 已是规范格式，无需映射 |
 
