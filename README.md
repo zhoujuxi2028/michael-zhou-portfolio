@@ -31,5 +31,6 @@
 | Copilot 学习 | [Copilot CLI 学习中心](./docs/copilot-cli-journey/) | 学习笔记、需求记录与实践示例 |
 | Claude 学习 | [Claude API 学习](./docs/claude-api-journey/) | 学习计划与示例代码 |
 | 软件工程标准 | [GJB Dev Standards Lab](./gjb-dev-standards-lab/) | GJB 软件开发标准学习笔记与文档剪裁示例；个人学习，不转载标准原文 |
+| 本地 AI / RAG | [Local RAG with Ollama](./local-rag-ollama/) | Ollama + 本地 Embedding + Chroma 的离线知识库问答原型；示例文档为虚构数据 |
 
 更多需求索引、最佳实践和文档见 [`docs/`](./docs/)。QA / 测试类项目见 [michael-zhou-qa-portfolio](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio)。

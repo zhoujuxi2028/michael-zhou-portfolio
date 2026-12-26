@@ -23,6 +23,7 @@
 | `dual-agent-dev-review-demo` | [`dual-agent-dev-review-demo/CLAUDE.md`](./dual-agent-dev-review-demo/CLAUDE.md) | 含 `.qoder/skills/` |
 | `edi-reporting-demo` | [`edi-reporting-demo/CLAUDE.md`](./edi-reporting-demo/CLAUDE.md) | |
 | `gjb-dev-standards-lab` | [`gjb-dev-standards-lab/CLAUDE.md`](./gjb-dev-standards-lab/CLAUDE.md) | |
+| `local-rag-ollama` | [`local-rag-ollama/CLAUDE.md`](./local-rag-ollama/CLAUDE.md) | Ollama + 本地 Embedding + Chroma 的离线 RAG 原型 |
 
 ## 维护规则
 

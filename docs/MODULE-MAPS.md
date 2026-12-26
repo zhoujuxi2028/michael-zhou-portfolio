@@ -14,6 +14,7 @@
 | dual-agent-dev-review-demo | [README.md#模块地图面向-agent](../dual-agent-dev-review-demo/README.md#模块地图面向-agent) | `src/server.js`；角色 / 组织为种子模拟，会话内存态 |
 | edi-reporting-demo | [CLAUDE.md](../edi-reporting-demo/CLAUDE.md) | `edi/cli.py`；标准库实现，样本匿名化 |
 | gjb-dev-standards-lab | [CLAUDE.md](../gjb-dev-standards-lab/CLAUDE.md) | `lessons/` + `scripts/check_docs.py`；学习项目，不构成合规结论 |
+| local-rag-ollama | [CLAUDE.md](../local-rag-ollama/CLAUDE.md) | `rag/` + `app.py`；本机 Ollama + 本地 Embedding + Chroma，不接外部 API |
 
 ## 更新约定
 
