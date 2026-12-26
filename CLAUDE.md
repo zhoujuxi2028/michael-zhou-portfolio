@@ -16,6 +16,7 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **dual-agent-dev-review-demo/** - Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js + node:test + JSDoc 类型检查）
 - **edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)
 - **gjb-dev-standards-lab/** - GJB 军用软件开发标准学习（笔记 + 文档模板 + 规范级自查 + C 编码门禁示例）
+- **local-rag-ollama/** - 本机离线 RAG 原型（Ollama 3B/7B 量化模型 + 本地 Embedding + Chroma 向量库）
 
 ## Local Ports
 
