@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CISP · 第一周自测</title>
+<style>
+body{max-width:660px;margin:5vh auto;padding:1rem;background:#f3f6f5;color:#153132;font:17px/1.7 system-ui}
+fieldset{background:white;border:1px solid #b6ceca;border-radius:14px;margin:24px 0;padding:18px}
+legend{font-weight:bold}label{display:block;padding:8px;cursor:pointer}
+button,select{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #14645e}
+button{background:#14645e;color:white;cursor:pointer}p{color:#105d58}
+</style>
+<main><small>CISP-CISE　/　第一周</small><h1>每天两题，先判断再看证据</h1>
+<label>选择学习日 <select id="day"></select></label>
+<form><section></section><button>提交答案</button></form>
+<p role="status"></p><small>原创练习 · 切换日期将清空本页作答，请自行记录成绩。</small></main>
+<script>
+const bank=[
+['本人能正常查询，其他顾客也看到了地址。主要损害什么？','完整性|保密性|可用性',1,'信息到达无权查看者，即使内容正确也已泄露。'],
+['页面金额少一位，哪项判断有充分依据？','显示异常，需核对接口和存储|数据库已被篡改|一定是网络中断',0,'观察到的是显示值，故障位置仍待核实。'],
+['共享链接没有失效机制属于什么？','资产|损失|脆弱性',2,'缺少失效机制是控制上的弱点。'],
+['哪项最直接减少测试环境中的真实客户信息？','增加服务器|使用合成订单|延长日志保留期',1,'合成数据可减少复制真实数据的需要。'],
+['异常导出告警属于哪个环节？','检测|恢复|防护',0,'告警告知异常，并未自动阻止操作。'],
+['09:08 告警，09:15 暂停，告警到暂停耗时多久？','15 分钟|8 分钟|7 分钟',2,'从告警时刻开始计时，15 减 8 等于 7。'],
+['判断某日期适用哪个版本，优先核对什么？','网页颜色|施行日期及修订记录|文章转载量',1,'发布日期与施行日期可能不同。'],
+['哪种记录最便于复核法规笔记？','版本、条号、原文和适用条件|只记关键词|只存练习答案',0,'可回溯原文并检查条件是否满足。'],
+['审批完成但停用账号仍能访问，优先记录什么？','审批一定伪造|系统整体合规|审批与实际行为不一致',2,'先记录可验证的差异，再排查原因。'],
+['验证停用权限实际生效，最直接的证据是什么？','申请邮件|停用后访问被拒的测试记录|会议日程',1,'行为测试直接观察该样本的结果。'],
+['只验证所有他人订单被拒，会漏掉什么？','本人也无法导出|订单编号长度|表格颜色',0,'还需要允许用例排除全部拒绝的情况。'],
+['客服界面显示脱敏地址，响应里有原文，如何判断？','通过|只需调整字体|原文已经暴露',2,'接收端已经拿到完整数据。'],
+['本人查询耗时 6 秒，约定上限 2 秒，内容正确。哪项未达标？','完整性|可用性目标|保密性',1,'本案例规定了明确的响应时限。'],
+['恢复导出后哪组证据更完整？','本人成功且他人被拒，核对文件字段|进程已启动|管理员能登录',0,'兼顾正常业务、访问边界和实际数据。']
+]
+const day=document.querySelector('select'),form=document.querySelector('form'),area=document.querySelector('section'),statusLine=document.querySelector('p')
+for(let d=1;d<=7;d++)day.add(new Option('Day '+d,d))
+function questions(){return bank.slice(2*day.value-2,2*day.value)}
+function render(){
+ statusLine.textContent=''
+ area.innerHTML=questions().map(([q,choices],i)=>'<fieldset><legend>'+q+'</legend>'+choices.split('|').map((v,j)=>'<label><input required type="radio" name="q'+i+'" value="'+j+'"> '+v+'</label>').join('')+'<p></p></fieldset>').join('')
+}
+day.onchange=render
+form.onsubmit=e=>{
+ e.preventDefault()
+ const answers=new FormData(form)
+ let score=0
+ questions().forEach(([,choices,key,why],i)=>{
+ const ok=answers.get('q'+i)===String(key)
+ if(ok)score++
+ area.querySelectorAll('p')[i].textContent=(ok?'答对了。':'再想想。正确答案为“'+choices.split('|')[key]+'”。')+why
+ })
+ statusLine.textContent='本次答对 '+score+' / 2。请用自己的话解释判断依据。'
+}
+render()
+</script></html>
