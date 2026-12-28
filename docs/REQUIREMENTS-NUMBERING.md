@@ -37,15 +37,15 @@ REQ-{PROJECT}-{SEQ}
 | 前缀 | 项目路径 | 说明 |
 |------|---------|------|
 | `CMP` | 已移除（前缀停用） | IoT 云监控平台历史编号，仅供追溯且不可复用 |
-| `EDI` | `edi-reporting-demo/` | EDI 报文解析 + Jasper 报表 |
+| `EDI` | `projects/data/edi-reporting-demo/` | EDI 报文解析 + Jasper 报表 |
 | `CC` | `docs/copilot-cli-journey/` | Copilot CLI 学习路径 |
 | `CA` | `docs/claude-api-journey/` | Claude API 学习路径 |
-| `AND` | `android-app/` | Android 时钟应用（ClockApp） |
+| `AND` | `projects/android/android-app/` | Android 时钟应用（ClockApp） |
 | `ANDT` | `android-testing-demo-*/` | Android UI 测试演示（View / Compose） |
-| `DVP` | `devops-platform-demo/` | DevOps 平台演示（CI/CD + K8s + IaC + DevSecOps） |
-| `ADAS` | `adas-log-toolchain-lab/` | ADAS 日志工具链（TS 解析 + 用例生成 + 数据采集 + 回放 + 看板） |
-| `GJB` | `gjb-dev-standards-lab/` | GJB 软件开发标准学习（笔记 + 文档模板） |
-| `DAR` | `dual-agent-dev-review-demo/` | Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js） |
+| `DVP` | `projects/platform/devops-platform-demo/` | DevOps 平台演示（CI/CD + K8s + IaC + DevSecOps） |
+| `ADAS` | `projects/data/adas-log-toolchain-lab/` | ADAS 日志工具链（TS 解析 + 用例生成 + 数据采集 + 回放 + 看板） |
+| `GJB` | `projects/engineering/gjb-dev-standards-lab/` | GJB 软件开发标准学习（笔记 + 文档模板） |
+| `DAR` | `projects/engineering/dual-agent-dev-review-demo/` | Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js） |
 | `REPO` | 仓库根目录（`.github/`、`docs/`、根配置） | 跨项目 / 仓库级需求 |
 
 > 已废弃前缀（保留，不得复用）：`DRV`（`linux-driver/`，项目取消，2026-12-03）

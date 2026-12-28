@@ -22,7 +22,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: devops-platform-demo
+    working-directory: projects/platform/devops-platform-demo
 
 env:
   # 默认跳过 Cypress 二进制下载以加速 npm ci；仅 e2e job 在步骤级覆盖为 '' 以安装
@@ -49,7 +49,7 @@ jobs:
         with:
           filters: |
             dvp:
-              - 'devops-platform-demo/**'
+              - 'projects/platform/devops-platform-demo/**'
               - '.github/workflows/dvp-*.yml'
               - 'README.md'
               - 'docs/REQUIREMENTS-INDEX.md'
@@ -70,9 +70,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version-file: devops-platform-demo/.nvmrc
+          node-version-file: projects/platform/devops-platform-demo/.nvmrc
           cache: npm
-          cache-dependency-path: devops-platform-demo/package-lock.json
+          cache-dependency-path: projects/platform/devops-platform-demo/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -100,9 +100,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version-file: devops-platform-demo/.nvmrc
+          node-version-file: projects/platform/devops-platform-demo/.nvmrc
           cache: npm
-          cache-dependency-path: devops-platform-demo/package-lock.json
+          cache-dependency-path: projects/platform/devops-platform-demo/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -229,14 +229,14 @@ jobs:
       - name: Build Newman Docker image (PR validation)
         uses: docker/build-push-action@v7
         with:
-          context: devops-platform-demo
-          file: devops-platform-demo/Dockerfile.newman
+          context: projects/platform/devops-platform-demo
+          file: projects/platform/devops-platform-demo/Dockerfile.newman
           push: false
           load: true
           tags: qa-newman-demo:pr-${{ github.event.pull_request.number || 'manual' }}
 
       - name: Assert image contents
-        working-directory: devops-platform-demo
+        working-directory: projects/platform/devops-platform-demo
         run: bash tests/test-newman-image.sh qa-newman-demo:pr-${{ github.event.pull_request.number || 'manual' }}
 
       - name: Trivy image scan (CRITICAL gate)
@@ -266,9 +266,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version-file: devops-platform-demo/.nvmrc
+          node-version-file: projects/platform/devops-platform-demo/.nvmrc
           cache: npm
-          cache-dependency-path: devops-platform-demo/package-lock.json
+          cache-dependency-path: projects/platform/devops-platform-demo/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -280,11 +280,11 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
-          scan-ref: devops-platform-demo
+          scan-ref: projects/platform/devops-platform-demo
           severity: 'CRITICAL,HIGH'
           exit-code: '1'
           ignore-unfixed: true
-          trivyignores: 'devops-platform-demo/.trivyignore'
+          trivyignores: 'projects/platform/devops-platform-demo/.trivyignore'
 
   # ---------------------------------------------------------------------------
   # Job: Policy Check —— Kyverno 策略即代码（REQ-DVP-010）
@@ -352,9 +352,9 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version-file: devops-platform-demo/.nvmrc
+          node-version-file: projects/platform/devops-platform-demo/.nvmrc
           cache: npm
-          cache-dependency-path: devops-platform-demo/package-lock.json
+          cache-dependency-path: projects/platform/devops-platform-demo/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -434,7 +434,7 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           CHANGED=$(git diff --name-only "origin/${BASE_REF}...HEAD")
-          if grep -qE '^devops-platform-demo/(elastic/|docker-compose\.elastic\.yml$|tests/test-elastic-stack\.sh$)|^\.github/workflows/dvp-pr\.yml$' <<< "$CHANGED"; then
+          if grep -qE '^projects/platform/devops-platform-demo/(elastic/|docker-compose\.elastic\.yml$|tests/test-elastic-stack\.sh$)|^\.github/workflows/dvp-pr\.yml$' <<< "$CHANGED"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -471,7 +471,7 @@ jobs:
           fi
           CHANGED=$(git diff --name-only "origin/${BASE_REF}...HEAD")
           echo "$CHANGED"
-          if grep -qE '^devops-platform-demo/(cypress/|cypress\.config\.js$|package(-lock)?\.json$|\.nvmrc$)|^\.github/workflows/dvp-pr\.yml$' <<< "$CHANGED"; then
+          if grep -qE '^projects/platform/devops-platform-demo/(cypress/|cypress\.config\.js$|package(-lock)?\.json$|\.nvmrc$)|^\.github/workflows/dvp-pr\.yml$' <<< "$CHANGED"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -482,16 +482,16 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         uses: actions/setup-node@v7
         with:
-          node-version-file: devops-platform-demo/.nvmrc
+          node-version-file: projects/platform/devops-platform-demo/.nvmrc
           cache: npm
-          cache-dependency-path: devops-platform-demo/package-lock.json
+          cache-dependency-path: projects/platform/devops-platform-demo/package-lock.json
 
       - name: Cache Cypress binary
         if: steps.changes.outputs.run == 'true'
         uses: actions/cache@v6
         with:
           path: ~/.cache/Cypress
-          key: cypress-${{ runner.os }}-${{ hashFiles('devops-platform-demo/package-lock.json') }}
+          key: cypress-${{ runner.os }}-${{ hashFiles('projects/platform/devops-platform-demo/package-lock.json') }}
 
       - name: Install dependencies (with Cypress binary)
         if: steps.changes.outputs.run == 'true'
@@ -511,8 +511,8 @@ jobs:
         with:
           name: cypress-artifacts
           path: |
-            devops-platform-demo/cypress/screenshots
-            devops-platform-demo/cypress/videos
+            projects/platform/devops-platform-demo/cypress/screenshots
+            projects/platform/devops-platform-demo/cypress/videos
           if-no-files-found: ignore
           retention-days: 7
 
@@ -536,12 +536,12 @@ jobs:
       - name: Checkout decision script
         uses: actions/checkout@v7
         with:
-          sparse-checkout: devops-platform-demo/scripts
+          sparse-checkout: projects/platform/devops-platform-demo/scripts
 
       - name: Aggregate PR check results
         shell: bash
         run: |
-          bash devops-platform-demo/scripts/pr-gate-decision.sh \
+          bash projects/platform/devops-platform-demo/scripts/pr-gate-decision.sh \
             "${{ needs.changes.result }}" "${{ needs.changes.outputs.dvp }}" \
             lint=${{ needs.lint.result }} \
             unit-tests=${{ needs.unit-tests.result }} \
@@ -576,11 +576,11 @@ jobs:
           CI_ENVIRONMENT: ci
         run: |
           set -euo pipefail
-          chmod +x devops-platform-demo/scripts/push-metrics.sh
+          chmod +x projects/platform/devops-platform-demo/scripts/push-metrics.sh
           GATE="${{ needs.pr-gate.result }}"
           STATUS="failure"
           [ "$GATE" = "success" ] && STATUS="success"
-          bash devops-platform-demo/scripts/push-metrics.sh \
+          bash projects/platform/devops-platform-demo/scripts/push-metrics.sh \
             --job        "pr-pipeline" \
             --status     "$STATUS" \
             --duration   "0" \

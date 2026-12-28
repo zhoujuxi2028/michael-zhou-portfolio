@@ -8,21 +8,21 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 
 ## Projects
 
-- **adas-log-toolchain-lab/** - ADAS log toolchain (TypeScript CLI + rule engine + replay + Pandas/PySpark analysis + ECharts dashboard)
-- **android-app/** - Android ClockApp (Jetpack Compose + Material3 + MVVM)
-- **android-testing-demo-compose/** - Login + Todo app (Jetpack Compose + Compose UI Test + Room)
-- **android-testing-demo-view/** - Login + Todo app (XML View + Espresso)
-- **devops-platform-demo/** - DevOps platform demo (GitHub Actions CI/CD + Docker + Kubernetes + Helm + ArgoCD + Terraform + Trivy + Cypress + Newman)
-- **dual-agent-dev-review-demo/** - Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js + node:test + JSDoc 类型检查）
-- **edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)
-- **gjb-dev-standards-lab/** - GJB 军用软件开发标准学习（笔记 + 文档模板 + 规范级自查 + C 编码门禁示例）
-- **local-rag-ollama/** - 本机离线 RAG 原型（Ollama 3B/7B 量化模型 + 本地 Embedding + Chroma 向量库）
+- **projects/data/adas-log-toolchain-lab/** - ADAS log toolchain (TypeScript CLI + rule engine + replay + Pandas/PySpark analysis + ECharts dashboard)
+- **projects/android/android-app/** - Android ClockApp (Jetpack Compose + Material3 + MVVM)
+- **projects/android/android-testing-demo-compose/** - Login + Todo app (Jetpack Compose + Compose UI Test + Room)
+- **projects/android/android-testing-demo-view/** - Login + Todo app (XML View + Espresso)
+- **projects/platform/devops-platform-demo/** - DevOps platform demo (GitHub Actions CI/CD + Docker + Kubernetes + Helm + ArgoCD + Terraform + Trivy + Cypress + Newman)
+- **projects/engineering/dual-agent-dev-review-demo/** - Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js + node:test + JSDoc 类型检查）
+- **projects/data/edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)
+- **projects/engineering/gjb-dev-standards-lab/** - GJB 军用软件开发标准学习（笔记 + 文档模板 + 规范级自查 + C 编码门禁示例）
+- **projects/engineering/local-rag-ollama/** - 本机离线 RAG 原型（Ollama 3B/7B 量化模型 + 本地 Embedding + Chroma 向量库）
 
 ## Local Ports
 
 | 端口 | 项目 | 说明 |
 |------|------|------|
-| 3035 | `dual-agent-dev-review-demo/` | `npm start`（`PORT` 可覆盖）；本地演示应用，删除 `data/` 复位 |
+| 3035 | `projects/engineering/dual-agent-dev-review-demo/` | `npm start`（`PORT` 可覆盖）；本地演示应用，删除 `data/` 复位 |
 
 ## Local Environment Notes
 
@@ -77,7 +77,7 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 | `adas-log-toolchain-lab` | `adas-verify` / `adas-demo-run` | 本地 lint / typecheck / 单测与 CI 排障；gen -> replay 本地演示与统计产物 |
 | `devops-platform-demo` | `dvp-verify` / `dvp-local-stack` | 契约测试分类验证与 PR Gate 排障；LocalStack / k3d 演示栈启停与清理 |
 
-- `dual-agent-dev-review-demo/.qoder/agent-team/` 存放 Writer / Reviewer 子代理定义（`code-write.md`、`pro-reviewer.md`），与 `dual-agent-write` / `dual-agent-review` 配套
+- `projects/engineering/dual-agent-dev-review-demo/.qoder/agent-team/` 存放 Writer / Reviewer 子代理定义（`code-write.md`、`pro-reviewer.md`），与 `dual-agent-write` / `dual-agent-review` 配套
 - 新增技能后在本表登记；skill 命令必须与项目 README / `CLAUDE.md` 一致，不写敏感信息
 - **Skill 编写格式**：frontmatter 仅 `name`（小写连字符）与 `description`（做什么 + 何时用）；正文按「触发场景 → 执行命令/流程 → 边界 → 禁止项 → 参考」组织，有 CI 的项目补「CI 排障映射」；SKILL.md ≤ 500 行，引用的仓库路径必须已跟踪
 

@@ -118,15 +118,15 @@
 
 | 项目前缀 | 项目路径 | 活跃数 | 最近关闭 |
 |---------|---------|-------|---------|
-| `EDI` | `edi-reporting-demo/` | 0 | 2026-11-03 |
+| `EDI` | `projects/data/edi-reporting-demo/` | 0 | 2026-11-03 |
 | `CC` | `docs/copilot-cli-journey/` | 0 | — |
 | `CA` | `docs/claude-api-journey/` | 0 | — |
-| `AND` | `android-app/` | 0 | 2026-11-06 |
+| `AND` | `projects/android/android-app/` | 0 | 2026-11-06 |
 | `ANDT` | `android-testing-demo-*/` | 0 | 2026-11-07 |
-| `DVP` | `devops-platform-demo/` | 0 | 2026-12-07 |
-| `ADAS` | `adas-log-toolchain-lab/` | 0 | 2026-11-23 |
-| `GJB` | `gjb-dev-standards-lab/` | 0 | 2026-12-07 |
-| `DAR` | `dual-agent-dev-review-demo/` | 0 | 2026-12-16 |
+| `DVP` | `projects/platform/devops-platform-demo/` | 0 | 2026-12-07 |
+| `ADAS` | `projects/data/adas-log-toolchain-lab/` | 0 | 2026-11-23 |
+| `GJB` | `projects/engineering/gjb-dev-standards-lab/` | 0 | 2026-12-07 |
+| `DAR` | `projects/engineering/dual-agent-dev-review-demo/` | 0 | 2026-12-16 |
 | `REPO` | 仓库根目录 | 0 | 2026-12-07 |
 
 ---

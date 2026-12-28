@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: "npm"
-    directory: "/devops-platform-demo"
+    directory: "/projects/platform/devops-platform-demo"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -12,7 +12,7 @@ updates:
           - "*"
 
   - package-ecosystem: "docker"
-    directory: "/devops-platform-demo"
+    directory: "/projects/platform/devops-platform-demo"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -22,7 +22,7 @@ updates:
       - dependency-name: "node"
 
   - package-ecosystem: "docker"
-    directory: "/devops-platform-demo/.devcontainer"
+    directory: "/projects/platform/devops-platform-demo/.devcontainer"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -43,7 +43,7 @@ updates:
           - "*"
 
   - package-ecosystem: "terraform"
-    directory: "/devops-platform-demo/terraform"
+    directory: "/projects/platform/devops-platform-demo/terraform"
     schedule:
       interval: "weekly"
       day: "monday"

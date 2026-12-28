@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'gjb-dev-standards-lab/**'
+      - 'projects/engineering/gjb-dev-standards-lab/**'
       - '.github/workflows/gjb-docs.yml'
 
 concurrency:
@@ -25,8 +25,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Unit tests for check_docs.py
-        run: python -m unittest discover -s gjb-dev-standards-lab/scripts/tests -v
+        run: python -m unittest discover -s projects/engineering/gjb-dev-standards-lab/scripts/tests -v
       - name: Check docs
         env:
           DOCS_SENSITIVE_WORDS: ${{ secrets.DOCS_SENSITIVE_WORDS }}
-        run: python gjb-dev-standards-lab/scripts/check_docs.py gjb-dev-standards-lab
+        run: python projects/engineering/gjb-dev-standards-lab/scripts/check_docs.py projects/engineering/gjb-dev-standards-lab

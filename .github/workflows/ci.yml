@@ -13,6 +13,17 @@ permissions:
   pull-requests: read  # dorny/paths-filter lists PR files via API
 
 jobs:
+  project-layout:
+    name: Project layout and workflow paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m unittest scripts.tests.test_project_layout -v
+
   # Run each project's job only when its files (or this workflow) change.
   changes:
     name: Detect changed projects
@@ -35,25 +46,25 @@ jobs:
               - '.github/workflows/ci.yml'
             android-compose:
               - *workflow
-              - 'android-testing-demo-compose/**'
+              - 'projects/android/android-testing-demo-compose/**'
             android-view:
               - *workflow
-              - 'android-testing-demo-view/**'
+              - 'projects/android/android-testing-demo-view/**'
             edi:
               - *workflow
-              - 'edi-reporting-demo/**'
+              - 'projects/data/edi-reporting-demo/**'
             adas:
               - *workflow
-              - 'adas-log-toolchain-lab/**'
+              - 'projects/data/adas-log-toolchain-lab/**'
             adas-analysis:
               - *workflow
-              - 'adas-log-toolchain-lab/analysis/**'
+              - 'projects/data/adas-log-toolchain-lab/analysis/**'
             adas-dashboard:
               - *workflow
-              - 'adas-log-toolchain-lab/dashboard/**'
+              - 'projects/data/adas-log-toolchain-lab/dashboard/**'
             dual-agent:
               - *workflow
-              - 'dual-agent-dev-review-demo/**'
+              - 'projects/engineering/dual-agent-dev-review-demo/**'
 
   dual-agent:
     name: Tests & Typecheck (dual-agent-dev-review-demo)
@@ -63,7 +74,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: dual-agent-dev-review-demo
+        working-directory: projects/engineering/dual-agent-dev-review-demo
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -88,7 +99,7 @@ jobs:
           distribution: 'temurin'
           cache: gradle
       - name: Run unit tests
-        working-directory: android-testing-demo-compose
+        working-directory: projects/android/android-testing-demo-compose
         run: ./gradlew test
 
   android-view:
@@ -105,7 +116,7 @@ jobs:
           distribution: 'temurin'
           cache: gradle
       - name: Run unit tests
-        working-directory: android-testing-demo-view
+        working-directory: projects/android/android-testing-demo-view
         run: ./gradlew test
 
   android-instrumentation:
@@ -137,15 +148,15 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: cd ${{ matrix.project }} && ./gradlew connectedDebugAndroidTest
+          script: cd projects/android/${{ matrix.project }} && ./gradlew connectedDebugAndroidTest
       - name: Upload instrumentation reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: android-ui-reports-${{ matrix.project }}
           path: |
-            ${{ matrix.project }}/app/build/reports/androidTests/connected
-            ${{ matrix.project }}/app/build/outputs/androidTest-results/connected
+            projects/android/${{ matrix.project }}/app/build/reports/androidTests/connected
+            projects/android/${{ matrix.project }}/app/build/outputs/androidTest-results/connected
           if-no-files-found: warn
           retention-days: 7
 
@@ -163,7 +174,7 @@ jobs:
       - name: Install pytest
         run: pip install pytest
       - name: Run tests
-        working-directory: edi-reporting-demo/edi
+        working-directory: projects/data/edi-reporting-demo/edi
         run: PYTHONPATH=. pytest tests/ -v
 
   adas:
@@ -174,14 +185,14 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: adas-log-toolchain-lab
+        working-directory: projects/data/adas-log-toolchain-lab
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: adas-log-toolchain-lab/package-lock.json
+          cache-dependency-path: projects/data/adas-log-toolchain-lab/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
@@ -199,7 +210,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: adas-log-toolchain-lab/analysis
+        working-directory: projects/data/adas-log-toolchain-lab/analysis
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -217,7 +228,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: adas-log-toolchain-lab/analysis
+        working-directory: projects/data/adas-log-toolchain-lab/analysis
     steps:
       - uses: actions/checkout@v7
       # Spark 4.0 supports Java 17 / 21 only.
@@ -230,8 +241,8 @@ jobs:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: |
-            adas-log-toolchain-lab/analysis/requirements.txt
-            adas-log-toolchain-lab/analysis/requirements-spark.txt
+            projects/data/adas-log-toolchain-lab/analysis/requirements.txt
+            projects/data/adas-log-toolchain-lab/analysis/requirements-spark.txt
       - run: pip install -r requirements-spark.txt
       # The tests use importorskip; fail here instead of skipping if the install is broken.
       - run: python -c "import pyspark; print(pyspark.__version__)"
@@ -245,14 +256,14 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: adas-log-toolchain-lab/dashboard
+        working-directory: projects/data/adas-log-toolchain-lab/dashboard
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: adas-log-toolchain-lab/dashboard/package-lock.json
+          cache-dependency-path: projects/data/adas-log-toolchain-lab/dashboard/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck

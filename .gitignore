@@ -55,7 +55,7 @@ Thumbs.db
 
 # SQLite generated databases
 **/*.db
-!devops-platform-demo/package-lock.json
+!projects/platform/devops-platform-demo/package-lock.json
 
 # 文档检查的本地敏感词清单（公开仓库，不提交；CI 用 Secret DOCS_SENSITIVE_WORDS）
 **/.sensitive-words.txt

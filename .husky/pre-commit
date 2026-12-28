@@ -9,50 +9,50 @@ if command -v /usr/libexec/java_home >/dev/null 2>&1; then
 fi
 
 # Python: flake8 on edi-reporting-demo
-if echo "$STAGED" | grep -q "^edi-reporting-demo/"; then
+if echo "$STAGED" | grep -q "^projects/data/edi-reporting-demo/"; then
   echo "→ flake8: edi-reporting-demo"
-  (cd edi-reporting-demo && python3 -m flake8 edi/ \
+  (cd projects/data/edi-reporting-demo && python3 -m flake8 edi/ \
     --max-line-length=100 \
     --exclude=edi/__pycache__,edi/tests/__pycache__ \
     --extend-ignore=E501)
 fi
 
 # Android compose: lint
-if echo "$STAGED" | grep -q "^android-testing-demo-compose/"; then
+if echo "$STAGED" | grep -q "^projects/android/android-testing-demo-compose/"; then
   echo "→ lint: android-testing-demo-compose"
-  (cd android-testing-demo-compose && ./gradlew lint --quiet)
+  (cd projects/android/android-testing-demo-compose && ./gradlew lint --quiet)
 fi
 
 # Android view: lint
-if echo "$STAGED" | grep -q "^android-testing-demo-view/"; then
+if echo "$STAGED" | grep -q "^projects/android/android-testing-demo-view/"; then
   echo "→ lint: android-testing-demo-view"
-  (cd android-testing-demo-view && ./gradlew lint --quiet)
+  (cd projects/android/android-testing-demo-view && ./gradlew lint --quiet)
 fi
 
 # devops-platform-demo: ESLint
-if echo "$STAGED" | grep -q "^devops-platform-demo/"; then
+if echo "$STAGED" | grep -q "^projects/platform/devops-platform-demo/"; then
   echo "→ lint: devops-platform-demo"
-  (cd devops-platform-demo && npm run lint --if-present)
+  (cd projects/platform/devops-platform-demo && npm run lint --if-present)
 fi
 
 # adas-log-toolchain-lab: lint + typecheck
-if echo "$STAGED" | grep -q "^adas-log-toolchain-lab/"; then
+if echo "$STAGED" | grep -q "^projects/data/adas-log-toolchain-lab/"; then
   echo "→ lint: adas-log-toolchain-lab"
-  (cd adas-log-toolchain-lab && npm run lint && npm run typecheck)
+  (cd projects/data/adas-log-toolchain-lab && npm run lint && npm run typecheck)
 fi
 
-# adas-log-toolchain-lab/analysis: flake8 (skipped if flake8 is not installed locally; CI always runs it)
-if echo "$STAGED" | grep -q "^adas-log-toolchain-lab/analysis/"; then
+# projects/data/adas-log-toolchain-lab/analysis: flake8 (skipped if flake8 is not installed locally; CI always runs it)
+if echo "$STAGED" | grep -q "^projects/data/adas-log-toolchain-lab/analysis/"; then
   if python3 -m flake8 --version >/dev/null 2>&1; then
-    echo "→ flake8: adas-log-toolchain-lab/analysis"
-    (cd adas-log-toolchain-lab/analysis && python3 -m flake8 --max-line-length 100 .)
+    echo "→ flake8: projects/data/adas-log-toolchain-lab/analysis"
+    (cd projects/data/adas-log-toolchain-lab/analysis && python3 -m flake8 --max-line-length 100 .)
   else
-    echo "→ flake8 not installed, skipping adas-log-toolchain-lab/analysis (CI runs it)"
+    echo "→ flake8 not installed, skipping projects/data/adas-log-toolchain-lab/analysis (CI runs it)"
   fi
 fi
 
-# adas-log-toolchain-lab/dashboard: lint + typecheck
-if echo "$STAGED" | grep -q "^adas-log-toolchain-lab/dashboard/"; then
-  echo "→ lint: adas-log-toolchain-lab/dashboard"
-  (cd adas-log-toolchain-lab/dashboard && npm run lint && npm run typecheck)
+# projects/data/adas-log-toolchain-lab/dashboard: lint + typecheck
+if echo "$STAGED" | grep -q "^projects/data/adas-log-toolchain-lab/dashboard/"; then
+  echo "→ lint: projects/data/adas-log-toolchain-lab/dashboard"
+  (cd projects/data/adas-log-toolchain-lab/dashboard && npm run lint && npm run typecheck)
 fi

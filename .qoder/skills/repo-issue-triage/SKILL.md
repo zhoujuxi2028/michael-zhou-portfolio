@@ -81,4 +81,4 @@ description: 仓库级 GitHub issue 批量分诊与收尾技能。按“拉取�
 
 - 根 `CLAUDE.md`（Branch Discipline / Context & Cost Discipline / WIP 工作区提交协议 / Qoder Skills 清单）
 - `AGENTS.md`、`docs/MODULE-MAPS.md`
-- 项目级技能：`adas-log-toolchain-lab/.qoder/skills/adas-verify/SKILL.md`、`devops-platform-demo/.qoder/skills/dvp-verify/SKILL.md`
+- 项目级技能：`projects/data/adas-log-toolchain-lab/.qoder/skills/adas-verify/SKILL.md`、`projects/platform/devops-platform-demo/.qoder/skills/dvp-verify/SKILL.md`

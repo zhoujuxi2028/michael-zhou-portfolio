@@ -6,15 +6,15 @@
 
 | 项目 | 模块地图位置 | 入口 / 边界一句话 |
 |------|--------------|------------------|
-| adas-log-toolchain-lab | [README.md#module-map](../adas-log-toolchain-lab/README.md#module-map)（[中文](../adas-log-toolchain-lab/README.zh.md#模块地图)） | `src/cli.ts`；模拟数据实验，不接实车 / 真实存储 |
-| android-app | [android-app/CLAUDE.md](../android-app/CLAUDE.md) | `MainActivity.kt`；单模块时钟 UI 演示 |
-| android-testing-demo-compose | [README.md#module-map-for-agents](../android-testing-demo-compose/README.md#module-map-for-agents) | `MainActivity.kt`；Compose UI Test 演示 |
-| android-testing-demo-view | [README.md#module-map-for-agents](../android-testing-demo-view/README.md#module-map-for-agents) | `LoginActivity.kt`；Espresso UI Test 演示 |
-| devops-platform-demo | [docs/MODULE-MAP.md](../devops-platform-demo/docs/MODULE-MAP.md) | `.github/workflows/dvp-*.yml`；LocalStack / k3d 模拟环境 |
-| dual-agent-dev-review-demo | [README.md#模块地图面向-agent](../dual-agent-dev-review-demo/README.md#模块地图面向-agent) | `src/server.js`；角色 / 组织为种子模拟，会话内存态 |
-| edi-reporting-demo | [CLAUDE.md](../edi-reporting-demo/CLAUDE.md) | `edi/cli.py`；标准库实现，样本匿名化 |
-| gjb-dev-standards-lab | [CLAUDE.md](../gjb-dev-standards-lab/CLAUDE.md) | `lessons/` + `scripts/check_docs.py`；学习项目，不构成合规结论 |
-| local-rag-ollama | [CLAUDE.md](../local-rag-ollama/CLAUDE.md) | `rag/` + `app.py`；本机 Ollama + 本地 Embedding + Chroma，不接外部 API |
+| adas-log-toolchain-lab | [README.md#module-map](../projects/data/adas-log-toolchain-lab/README.md#module-map)（[中文](../projects/data/adas-log-toolchain-lab/README.zh.md#模块地图)） | `src/cli.ts`；模拟数据实验，不接实车 / 真实存储 |
+| android-app | [projects/android/android-app/CLAUDE.md](../projects/android/android-app/CLAUDE.md) | `MainActivity.kt`；单模块时钟 UI 演示 |
+| android-testing-demo-compose | [README.md#module-map-for-agents](../projects/android/android-testing-demo-compose/README.md#module-map-for-agents) | `MainActivity.kt`；Compose UI Test 演示 |
+| android-testing-demo-view | [README.md#module-map-for-agents](../projects/android/android-testing-demo-view/README.md#module-map-for-agents) | `LoginActivity.kt`；Espresso UI Test 演示 |
+| devops-platform-demo | [docs/MODULE-MAP.md](../projects/platform/devops-platform-demo/docs/MODULE-MAP.md) | `.github/workflows/dvp-*.yml`；LocalStack / k3d 模拟环境 |
+| dual-agent-dev-review-demo | [README.md#模块地图面向-agent](../projects/engineering/dual-agent-dev-review-demo/README.md#模块地图面向-agent) | `src/server.js`；角色 / 组织为种子模拟，会话内存态 |
+| edi-reporting-demo | [CLAUDE.md](../projects/data/edi-reporting-demo/CLAUDE.md) | `edi/cli.py`；标准库实现，样本匿名化 |
+| gjb-dev-standards-lab | [CLAUDE.md](../projects/engineering/gjb-dev-standards-lab/CLAUDE.md) | `lessons/` + `scripts/check_docs.py`；学习项目，不构成合规结论 |
+| local-rag-ollama | [CLAUDE.md](../projects/engineering/local-rag-ollama/CLAUDE.md) | `rag/` + `app.py`；本机 Ollama + 本地 Embedding + Chroma，不接外部 API |
 
 ## 更新约定
 

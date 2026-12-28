@@ -9,13 +9,13 @@ name: DVP / Deploy Pipeline
 #   4. deploy-production   — 手动审批部署到 production（GitHub Environment: production）
 #
 # 注意：本流水线在 GitHub Actions runner 内做 dry-run 部署演示（helm template + kubectl --dry-run）
-#       真实集群部署应通过 ArgoCD（见 devops-platform-demo/gitops/argocd/）或在 self-hosted runner 上配置 KUBECONFIG。
+#       真实集群部署应通过 ArgoCD（见 projects/platform/devops-platform-demo/gitops/argocd/）或在 self-hosted runner 上配置 KUBECONFIG。
 
 on:
   push:
     branches: [main]
     paths:
-      - 'devops-platform-demo/**'
+      - 'projects/platform/devops-platform-demo/**'
       - '.github/workflows/dvp-deploy.yml'
   workflow_dispatch:
     inputs:
@@ -32,7 +32,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: devops-platform-demo
+    working-directory: projects/platform/devops-platform-demo
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -77,7 +77,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: helm-chart
-          path: devops-platform-demo/dist/*.tgz
+          path: projects/platform/devops-platform-demo/dist/*.tgz
           retention-days: 30
 
       # -----------------------------------------------------------------------
@@ -87,7 +87,7 @@ jobs:
       - name: Generate SBOM with Syft
         uses: anchore/sbom-action@v0
         with:
-          path: devops-platform-demo
+          path: projects/platform/devops-platform-demo
           format: cyclonedx-json
           output-file: sbom.cyclonedx.json
           artifact-name: sbom-cyclonedx
@@ -121,7 +121,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: helm-chart
-          path: devops-platform-demo/dist
+          path: projects/platform/devops-platform-demo/dist
 
       - name: Render manifests for staging
         run: |
@@ -149,7 +149,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: staging-manifests
-          path: devops-platform-demo/rendered/staging.yaml
+          path: projects/platform/devops-platform-demo/rendered/staging.yaml
           retention-days: 30
 
   # ---------------------------------------------------------------------------
@@ -171,16 +171,16 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version-file: devops-platform-demo/.nvmrc
+          node-version-file: projects/platform/devops-platform-demo/.nvmrc
           cache: npm
-          cache-dependency-path: devops-platform-demo/package-lock.json
+          cache-dependency-path: projects/platform/devops-platform-demo/package-lock.json
 
       - name: Install Newman
         run: npm ci
-        working-directory: devops-platform-demo
+        working-directory: projects/platform/devops-platform-demo
 
       - name: Run Newman smoke test
-        working-directory: devops-platform-demo
+        working-directory: projects/platform/devops-platform-demo
         shell: bash
         run: |
           set -euo pipefail
@@ -199,7 +199,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: staging-smoke-results
-          path: devops-platform-demo/newman/smoke-junit.xml
+          path: projects/platform/devops-platform-demo/newman/smoke-junit.xml
           if-no-files-found: ignore
           retention-days: 14
 
@@ -231,7 +231,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: helm-chart
-          path: devops-platform-demo/dist
+          path: projects/platform/devops-platform-demo/dist
 
       - name: Render manifests for production
         run: |
@@ -259,7 +259,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: production-manifests
-          path: devops-platform-demo/rendered/production.yaml
+          path: projects/platform/devops-platform-demo/rendered/production.yaml
           retention-days: 90
 
   # ---------------------------------------------------------------------------
@@ -285,7 +285,7 @@ jobs:
       - name: Checkout status script
         uses: actions/checkout@v7
         with:
-          sparse-checkout: devops-platform-demo/scripts
+          sparse-checkout: projects/platform/devops-platform-demo/scripts
 
       - name: Classify production result
         id: production
@@ -301,7 +301,7 @@ jobs:
             # 读取失败时按真实失败处理（宁可多报警，不吞掉故障）
             approvals=$(gh api "$APPROVALS_URL") || approvals='[]'
           fi
-          status=$(bash devops-platform-demo/scripts/deploy-production-status.sh "$RESULT" <<<"$approvals")
+          status=$(bash projects/platform/devops-platform-demo/scripts/deploy-production-status.sh "$RESULT" <<<"$approvals")
           echo "status=$status" >> "$GITHUB_OUTPUT"
           if [[ $status == rejected:* ]]; then
             echo "rejected=true" >> "$GITHUB_OUTPUT"
