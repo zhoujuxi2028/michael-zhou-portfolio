@@ -72,8 +72,8 @@ check "versions.env matches .nvmrc" "yes" "$(has "$DVP/.devcontainer/versions.en
 check "devcontainer.json matches .nvmrc" "yes" "$(perl -0777 -ne "exit(/ghcr\\.io\\/devcontainers\\/features\\/node:1\":\\s*\\{\\s*\"version\": \"\\Q$current\\E\"/ ? 0 : 1)" "$DVP/.devcontainer/devcontainer.json" && echo yes || echo no)"
 
 # --- workflow wiring ---
-WF="$DVP/../.github/workflows/dvp-node-upgrade.yml"
-DEPS="$DVP/../.github/dependabot.yml"
+WF="$DVP/../../../.github/workflows/dvp-node-upgrade.yml"
+DEPS="$DVP/../../../.github/dependabot.yml"
 check "upgrade workflow exists" "yes" "$([ -f "$WF" ] && echo yes || echo no)"
 check "upgrade workflow runs sync script" "yes" "$(has "$WF" 'update-node-version\.sh')"
 check "upgrade workflow runs sync tests" "yes" "$(has "$WF" 'test-node-version-sync\.sh')"
