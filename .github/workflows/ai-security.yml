@@ -1,0 +1,33 @@
+name: AI security evaluation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'projects/engineering/ai-security-evaluation-demo/**'
+      - '.github/workflows/ai-security.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'projects/engineering/ai-security-evaluation-demo/**'
+      - '.github/workflows/ai-security.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    name: Offline evaluation (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        node: [22, 26]
+    defaults:
+      run:
+        working-directory: projects/engineering/ai-security-evaluation-demo
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: node --check src/ui.js
+      - run: npm test

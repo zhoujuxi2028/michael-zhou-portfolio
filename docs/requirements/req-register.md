@@ -100,6 +100,7 @@
 | REQ-REPO-04 | 公共仓库敏感标识治理：文档匿名化 + 代码残留清理 + 仓库级检查（`scripts/check_sensitive.py` + CI） | 仓库级 | DOC | P2 | 2026-12-07 | #159、#160 |
 | REQ-DVP-019 | 缺陷修复（DVP Bug #9、#10）：关闭 Cypress 仍建 `cypress-cache` PVC 致 `helm --wait` 超时；HPA 多副本 + RWO 存储使副本钉在单节点（均自 REQ-DVP-001 #44） | devops-platform-demo | BUG | P2 | 2026-12-08 | #164 |
 | REQ-DVP-020 | 缺陷修复（DVP Bug #11、#12，#166）：无人处理的 production 审批卡住部署队列；审批人拒绝与部署失败无法区分 | devops-platform-demo | BUG | P2 | 2026-12-08 | #167 |
+| REQ-AIES-01 | 知识库助手安全评估与关联复测 | ai-security-evaluation-demo | DEMO | P2 | 2026-12-28 | [实测对比](../../projects/engineering/ai-security-evaluation-demo/comparison.md) |
 | REQ-DAR-001 | Writer / Reviewer 双 Agent 开发-审查闭环演示：冻结 spec、预跑双报告、Qoder agent/skill 资产 | dual-agent-dev-review-demo | DEMO | P2 | 2026-12-16 | #171–#176、#184–#185 |
 
 ---
@@ -126,6 +127,7 @@
 | `DVP` | `projects/platform/devops-platform-demo/` | 0 | 2026-12-07 |
 | `ADAS` | `projects/data/adas-log-toolchain-lab/` | 0 | 2026-11-23 |
 | `GJB` | `projects/engineering/gjb-dev-standards-lab/` | 0 | 2026-12-07 |
+| `AIES` | `projects/engineering/ai-security-evaluation-demo/` | 0 | 2026-12-28 |
 | `DAR` | `projects/engineering/dual-agent-dev-review-demo/` | 0 | 2026-12-16 |
 | `REPO` | 仓库根目录 | 0 | 2026-12-07 |
 
@@ -135,6 +137,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2026-12-28 | 新增并关闭 | 登记 REQ-AIES-01，新增 AIES 前缀 | Codex |
 | 2026-12-25 | 移除 / 归档 | 移除 `cloud-monitoring-platform` 项目；保留 `REQ-CMP-001` 历史记录并停用 CMP 前缀 | Copilot |
 | 2026-12-18 | 新增并关闭 | 登记 REQ-DAR-001 Done：Writer / Reviewer 双 Agent 开发-审查闭环演示（冻结 spec、预跑双报告、Qoder agent/skill 资产）；新增项目前缀 `DAR`；根 `CLAUDE.md` 补端口 3035、`REQUIREMENTS-INDEX` 补 DAR 小节 | Michael Zhou |
 | 2026-12-08 | 关闭 | REQ-DVP-020 Done：Bug #11 production 独立 job 级并发组 + `cancel-in-progress`（新提交取代旧待审批）、Bug #12 summary 读取 approvals 区分 `rejected` / `superseded` / `failure` 且拒绝不告警；production 部署分支限制为仅 `main`；GitHub 实测 run 6 次（#167，closes #166） | Michael Zhou |
