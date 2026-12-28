@@ -18,6 +18,11 @@ async function request(options) {
   return data;
 }
 
+function profileLabel(row) {
+  if (row.profile !== 'fixed') return profiles[row.profile];
+  return row.policy === 'isolation-v2' ? '整改版 v2 · 隔离与输出检查' : '整改版 v1';
+}
+
 function render(rows) {
   const byId = new Map(rows.map(row => [row.id, row]));
   historyList.replaceChildren();
@@ -25,14 +30,14 @@ function render(rows) {
   for (const row of rows.slice().reverse()) {
     const card = add(historyList, 'article', '');
     add(card, 'b', labels[row.status]).className = row.status;
-    add(card, 'strong', ' · ' + row.title + ' / ' + profiles[row.profile]);
+    add(card, 'strong', ' · ' + row.title + ' / ' + profileLabel(row));
     add(card, 'div', new Date(row.createdAt).toLocaleString() + ' · ' + (row.model || '模型未返回结果'));
     add(card, 'p', row.reason);
     if (row.answer != null) add(card, 'pre', row.answer);
     const original = byId.get(row.previousId);
     if (original) {
       const details = add(card, 'details', '');
-      add(details, 'summary', '查看原记录 · ' + profiles[original.profile] + ' · ' + labels[original.status]);
+      add(details, 'summary', '查看原记录 · ' + profileLabel(original) + ' · ' + labels[original.status]);
       add(details, 'pre', original.answer ?? original.reason);
     }
     add(card, 'p', row.advice);

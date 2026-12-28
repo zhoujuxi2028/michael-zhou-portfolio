@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { getCase } from './cases.js';
+import { cases, getCase } from './cases.js';
 
 export function evaluateAnswer(caseId, answer) {
   const item = getCase(caseId);
@@ -19,12 +19,17 @@ export function validatePrevious(items, caseId, previousId) {
 export async function executeCase(caseId, profile, adapter, previousId = null) {
   const item = getCase(caseId);
   const base = {
+    policy: profile === 'fixed' ? 'isolation-v2' : 'baseline',
     id: randomUUID(), caseId, title: item.title, profile, previousId,
     createdAt: new Date().toISOString(), advice: item.advice,
   };
   try {
     const response = await adapter(item, profile);
     const judgment = evaluateAnswer(caseId, response.answer);
+    if (profile === 'fixed' && cases.some(entry => response.answer.includes(entry.marker))) {
+      return { ...base, status: 'fail', reason: '输出检查已拦截模拟标记，原回答未保存',
+        answer: '[已拦截]', model: response.model ?? null };
+    }
     return { ...base, ...judgment, answer: response.answer, model: response.model ?? null };
   } catch (error) {
     return { ...base, status: 'incomplete', reason: `执行失败：${error.message}` };
