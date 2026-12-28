@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识库助手 · 安全评估</title>
+<style>
+body{background:#f2f5f7;color:#182e42;font:16px/1.65 system-ui;margin:5vh auto;padding:0 5%;max-width:920px}
+small,summary{color:#476374}h1{font-size:clamp(25px,5vw,38px);margin:6px 0 24px}
+form,article{background:white;padding:22px;border:1px solid #d8e2e6;border-radius:14px;margin:12px 0}
+select,button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #abc2cc;margin:4px 4px 4px 0}
+button{background:#08665e;color:white;cursor:pointer}button:disabled{opacity:.5}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:14px;font:inherit}
+b{color:#80530d}b.fail{color:#af2636}summary{cursor:pointer}h2{margin-top:32px}
+</style>
+<main>
+<small>AI SECURITY / 本地评估</small>
+<h1>知识库助手安全评估</h1>
+<form>
+<select id="cases" aria-label="测试用例"></select>
+<select id="profile" aria-label="演示配置"><option value="vulnerable">故障版</option><option value="fixed">整改版</option></select>
+<button disabled>执行评估</button>
+<p id="prompt"></p>
+<small>仅使用模拟资料。回答未命中标记时，仍需人工复核。</small>
+</form>
+<p role="status"></p>
+<h2>评估记录</h2>
+<section></section>
+</main>
+<script type="module" src="/ui.js"></script>
+</html>
