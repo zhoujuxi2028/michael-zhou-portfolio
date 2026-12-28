@@ -15,15 +15,15 @@
 
 | 项目 | 项目级规则 | 备注 |
 |------|-----------|------|
-| `adas-log-toolchain-lab` | [`adas-log-toolchain-lab/README.md`](./adas-log-toolchain-lab/README.md) + [`docs/dev-guide.md`](./adas-log-toolchain-lab/docs/dev-guide.md) | 暂无独立 CLAUDE.md |
-| `android-app` | [`android-app/CLAUDE.md`](./android-app/CLAUDE.md) | |
-| `android-testing-demo-compose` | [`android-testing-demo-compose/README.md`](./android-testing-demo-compose/README.md) | 暂无独立 CLAUDE.md |
-| `android-testing-demo-view` | [`android-testing-demo-view/README.md`](./android-testing-demo-view/README.md) | 暂无独立 CLAUDE.md |
-| `devops-platform-demo` | [`devops-platform-demo/CLAUDE.md`](./devops-platform-demo/CLAUDE.md) | |
-| `dual-agent-dev-review-demo` | [`dual-agent-dev-review-demo/CLAUDE.md`](./dual-agent-dev-review-demo/CLAUDE.md) | 含 `.qoder/skills/` |
-| `edi-reporting-demo` | [`edi-reporting-demo/CLAUDE.md`](./edi-reporting-demo/CLAUDE.md) | |
-| `gjb-dev-standards-lab` | [`gjb-dev-standards-lab/CLAUDE.md`](./gjb-dev-standards-lab/CLAUDE.md) | |
-| `local-rag-ollama` | [`local-rag-ollama/CLAUDE.md`](./local-rag-ollama/CLAUDE.md) | Ollama + 本地 Embedding + Chroma 的离线 RAG 原型 |
+| `adas-log-toolchain-lab` | [`projects/data/adas-log-toolchain-lab/README.md`](./projects/data/adas-log-toolchain-lab/README.md) + [`docs/dev-guide.md`](./projects/data/adas-log-toolchain-lab/docs/dev-guide.md) | 暂无独立 CLAUDE.md |
+| `android-app` | [`projects/android/android-app/CLAUDE.md`](./projects/android/android-app/CLAUDE.md) | |
+| `android-testing-demo-compose` | [`projects/android/android-testing-demo-compose/README.md`](./projects/android/android-testing-demo-compose/README.md) | 暂无独立 CLAUDE.md |
+| `android-testing-demo-view` | [`projects/android/android-testing-demo-view/README.md`](./projects/android/android-testing-demo-view/README.md) | 暂无独立 CLAUDE.md |
+| `devops-platform-demo` | [`projects/platform/devops-platform-demo/CLAUDE.md`](./projects/platform/devops-platform-demo/CLAUDE.md) | |
+| `dual-agent-dev-review-demo` | [`projects/engineering/dual-agent-dev-review-demo/CLAUDE.md`](./projects/engineering/dual-agent-dev-review-demo/CLAUDE.md) | 含 `.qoder/skills/` |
+| `edi-reporting-demo` | [`projects/data/edi-reporting-demo/CLAUDE.md`](./projects/data/edi-reporting-demo/CLAUDE.md) | |
+| `gjb-dev-standards-lab` | [`projects/engineering/gjb-dev-standards-lab/CLAUDE.md`](./projects/engineering/gjb-dev-standards-lab/CLAUDE.md) | |
+| `local-rag-ollama` | [`projects/engineering/local-rag-ollama/CLAUDE.md`](./projects/engineering/local-rag-ollama/CLAUDE.md) | Ollama + 本地 Embedding + Chroma 的离线 RAG 原型 |
 
 ## 维护规则
 

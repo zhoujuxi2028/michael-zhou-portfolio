@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'devops-platform-demo/terraform/**'
+      - 'projects/platform/devops-platform-demo/terraform/**'
       - '.github/workflows/dvp-terraform.yml'
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: devops-platform-demo/terraform
+    working-directory: projects/platform/devops-platform-demo/terraform
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -96,13 +96,13 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: 'config'
-          scan-ref: 'devops-platform-demo/terraform'
+          scan-ref: 'projects/platform/devops-platform-demo/terraform'
           severity: 'CRITICAL,HIGH'
           exit-code: '1'
           format: 'table'
-          trivyignores: 'devops-platform-demo/.trivyignore'
+          trivyignores: 'projects/platform/devops-platform-demo/.trivyignore'
           # 以真实云环境变量评估（use_localstack=false）；LocalStack 豁免仅适用于本地 dev
-          tf-vars: 'devops-platform-demo/terraform/environments/production.tfvars'
+          tf-vars: 'projects/platform/devops-platform-demo/terraform/environments/production.tfvars'
 
   # ---------------------------------------------------------------------------
   # Job 3b: LocalStack network apply —— network.tf 真实 apply + EC2 API 回读（REQ-DVP-017）
@@ -113,7 +113,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: devops-platform-demo
+        working-directory: projects/platform/devops-platform-demo
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

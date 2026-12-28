@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'adas-log-toolchain-lab/**'
+      - 'projects/data/adas-log-toolchain-lab/**'
       - '.github/workflows/adas-pages.yml'
   workflow_dispatch:
 
@@ -30,32 +30,32 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install toolchain
-        working-directory: adas-log-toolchain-lab
+        working-directory: projects/data/adas-log-toolchain-lab
         run: npm ci
       - name: Generate synthetic log and detect anomalies
-        working-directory: adas-log-toolchain-lab
+        working-directory: projects/data/adas-log-toolchain-lab
         run: |
           node src/cli.ts gen --out out
           node src/cli.ts parse out/events.jsonl --out out/anomalies.json
       - name: Generate regression cases and replay them
-        working-directory: adas-log-toolchain-lab
+        working-directory: projects/data/adas-log-toolchain-lab
         run: |
           node src/cli.ts cases regression --anomalies out/anomalies.json --log out/events.jsonl --out out/cases
           node src/cli.ts replay --manifest out/cases/manifest.json --out out/replay-report.json
       - name: Install analysis dependencies
-        working-directory: adas-log-toolchain-lab/analysis
+        working-directory: projects/data/adas-log-toolchain-lab/analysis
         run: pip install -r requirements.txt
       - name: Build summary.json
-        working-directory: adas-log-toolchain-lab/analysis
+        working-directory: projects/data/adas-log-toolchain-lab/analysis
         run: python -m adas_analysis --anomalies ../out/anomalies.json --replay ../out/replay-report.json --out ../dashboard/public/summary.json
       - name: Build dashboard
-        working-directory: adas-log-toolchain-lab/dashboard
+        working-directory: projects/data/adas-log-toolchain-lab/dashboard
         run: |
           npm ci
           npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: adas-log-toolchain-lab/dashboard/dist
+          path: projects/data/adas-log-toolchain-lab/dashboard/dist
 
   deploy:
     name: Deploy to GitHub Pages

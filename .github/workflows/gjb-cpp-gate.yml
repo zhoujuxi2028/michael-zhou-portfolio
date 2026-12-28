@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'gjb-dev-standards-lab/practice/csrc-gate-demo/**'
+      - 'projects/engineering/gjb-dev-standards-lab/practice/csrc-gate-demo/**'
       - '.github/workflows/gjb-cpp-gate.yml'
 
 concurrency:
@@ -26,8 +26,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends g++ clang-tidy cppcheck
       - name: Run gate
-        working-directory: gjb-dev-standards-lab/practice/csrc-gate-demo
+        working-directory: projects/engineering/gjb-dev-standards-lab/practice/csrc-gate-demo
         run: ./scripts/check.sh
       - name: Negative gate test (violations must be caught)
-        working-directory: gjb-dev-standards-lab/practice/csrc-gate-demo
+        working-directory: projects/engineering/gjb-dev-standards-lab/practice/csrc-gate-demo
         run: ./scripts/test-gate.sh
