@@ -45,6 +45,7 @@ REQ-{PROJECT}-{SEQ}
 | `DVP` | `projects/platform/devops-platform-demo/` | DevOps 平台演示（CI/CD + K8s + IaC + DevSecOps） |
 | `ADAS` | `projects/data/adas-log-toolchain-lab/` | ADAS 日志工具链（TS 解析 + 用例生成 + 数据采集 + 回放 + 看板） |
 | `GJB` | `projects/engineering/gjb-dev-standards-lab/` | GJB 软件开发标准学习（笔记 + 文档模板） |
+| `AIES` | `projects/engineering/ai-security-evaluation-demo/` | 知识库助手安全评估 |
 | `DAR` | `projects/engineering/dual-agent-dev-review-demo/` | Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js） |
 | `REPO` | 仓库根目录（`.github/`、`docs/`、根配置） | 跨项目 / 仓库级需求 |
 

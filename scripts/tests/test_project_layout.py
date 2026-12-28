@@ -20,9 +20,11 @@ PROJECTS = {
     "edi-reporting-demo": "projects/data/edi-reporting-demo",
     "dual-agent-dev-review-demo": "projects/engineering/dual-agent-dev-review-demo",
     "gjb-dev-standards-lab": "projects/engineering/gjb-dev-standards-lab",
+    "ai-security-evaluation-demo": "projects/engineering/ai-security-evaluation-demo",
     "local-rag-ollama": "projects/engineering/local-rag-ollama",
 }
 FILTERS = {
+    ".github/workflows/ai-security.yml": ("projects/engineering/ai-security-evaluation-demo/**",),
     ".github/workflows/ci.yml": (
         "projects/android/android-testing-demo-compose/**",
         "projects/android/android-testing-demo-view/**",

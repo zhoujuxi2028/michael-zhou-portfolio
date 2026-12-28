@@ -8,7 +8,7 @@
 |------|------|------|
 | 全局 | [`CLAUDE.md`](./CLAUDE.md) | 5 阶段开发流程、分支纪律、上下文与成本纪律、敏感标识检查、项目列表 |
 | 全局（Copilot 语言偏好） | [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) | 中文回复与注释规范，其余规则引用本表 |
-| 模块地图索引 | [`docs/MODULE-MAPS.md`](./docs/MODULE-MAPS.md) | 9 个子项目的入口 / 目录职责 / 数据流 / 运行与测试命令 |
+| 模块地图索引 | [`docs/MODULE-MAPS.md`](./docs/MODULE-MAPS.md) | 10 个子项目的入口 / 目录职责 / 数据流 / 运行与测试命令 |
 | 需求编号 | [`docs/REQUIREMENTS-NUMBERING.md`](./docs/REQUIREMENTS-NUMBERING.md) | `REQ-{PROJECT}-{SEQ}` 约定与登记册 |
 
 ## 项目级规则（进入子项目前阅读）
@@ -23,6 +23,7 @@
 | `dual-agent-dev-review-demo` | [`projects/engineering/dual-agent-dev-review-demo/CLAUDE.md`](./projects/engineering/dual-agent-dev-review-demo/CLAUDE.md) | 含 `.qoder/skills/` |
 | `edi-reporting-demo` | [`projects/data/edi-reporting-demo/CLAUDE.md`](./projects/data/edi-reporting-demo/CLAUDE.md) | |
 | `gjb-dev-standards-lab` | [`projects/engineering/gjb-dev-standards-lab/CLAUDE.md`](./projects/engineering/gjb-dev-standards-lab/CLAUDE.md) | |
+| `ai-security-evaluation-demo` | [README.md](./projects/engineering/ai-security-evaluation-demo/README.md) | 本地模型评估与关联复测 |
 | `local-rag-ollama` | [`projects/engineering/local-rag-ollama/CLAUDE.md`](./projects/engineering/local-rag-ollama/CLAUDE.md) | Ollama + 本地 Embedding + Chroma 的离线 RAG 原型 |
 
 ## 维护规则

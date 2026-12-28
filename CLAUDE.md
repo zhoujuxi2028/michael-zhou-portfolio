@@ -16,12 +16,14 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **projects/engineering/dual-agent-dev-review-demo/** - Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js + node:test + JSDoc 类型检查）
 - **projects/data/edi-reporting-demo/** - EDI message parsing + Jasper report template (Python + EDIFACT + Jasper Reports + SQLite)
 - **projects/engineering/gjb-dev-standards-lab/** - GJB 军用软件开发标准学习（笔记 + 文档模板 + 规范级自查 + C 编码门禁示例）
+- **projects/engineering/ai-security-evaluation-demo/** - 知识库助手安全评估（Node.js + Ollama），模块地图见项目 README
 - **projects/engineering/local-rag-ollama/** - 本机离线 RAG 原型（Ollama 3B/7B 量化模型 + 本地 Embedding + Chroma 向量库）
 
 ## Local Ports
 
 | 端口 | 项目 | 说明 |
 |------|------|------|
+| 3036 | `ai-security-evaluation-demo/` | `OLLAMA_MODEL=qwen2.5:3b npm start`，仅监听 127.0.0.1 |
 | 3035 | `projects/engineering/dual-agent-dev-review-demo/` | `npm start`（`PORT` 可覆盖）；本地演示应用，删除 `data/` 复位 |
 
 ## Local Environment Notes
