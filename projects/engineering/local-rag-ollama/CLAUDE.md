@@ -24,9 +24,18 @@ ollama serve                                  # 单独终端启动服务
 | `rag/ingest.py` | 建库 CLI |
 | `rag/qa.py` | Prompt 组装、检索距离门限、调用本地模型、返回引用 |
 | `rag/query.py` | 查询 CLI |
-| `app.py` | Streamlit 页面 |
+| `app.py` | Streamlit 九场景工作台 |
+| `lab/catalog.py` | 场景标题、可编辑样例与字段提示 |
+| `lab/scenarios.py` | 九类确定性业务步骤 |
+| `lab/store.py` | SQLite 运行历史、步骤、修订与任务清单 |
+| `lab/links.py` | 跨场景字段映射与来源快照 |
+| `scripts/demo.py` | 离线九场景与 B17 演示 |
+| `docs/v1-verification.md` | 批次 E 验证与未执行项记录 |
 | `sample_docs/` | 虚构示例文档（非敏感） |
 | `tests/test_rag.py` | 分块、Prompt、Chroma 往返、无依据拒答测试 |
+| `tests/test_v1.py` | 索引候选切换、规则矩阵、证据过滤测试 |
+| `tests/test_lab.py` | 九场景正常/边界、跨场景、重启、修订、导出测试 |
+| `tests/test_workbench.py` | Streamlit 页面执行、改输入重算与重启测试 |
 
 ## 边界
 

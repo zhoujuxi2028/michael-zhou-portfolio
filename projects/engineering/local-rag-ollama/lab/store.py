@@ -85,6 +85,9 @@ class Store:
             raise ValueError("草稿不能为空，退回时请填写理由")
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
+            run = db.execute("SELECT status FROM runs WHERE id=?", (key,)).fetchone()
+            if not run or run["status"] != "review":
+                raise ValueError("仅可复核有结果的任务")
             version = db.execute(
                 "SELECT count(*) FROM revisions WHERE run_id=?", (key,)
             ).fetchone()[0]

@@ -88,7 +88,11 @@ def sales(p):
         def norm(s):
             return "".join(s.lower().split())
 
-        found = next((line for line in lines if norm(need) in norm(line)), None)
+        matches = [line for line in lines if norm(need) in norm(line)]
+        found = next(
+            (line for line in matches if line.startswith("- ")),
+            matches[0] if matches else None,
+        )
         status = "待确认"
         if found and len(norm(need)) >= 2:
             if "不支持" in found and norm(need) in ("手机直连", "手机直连卫星"):

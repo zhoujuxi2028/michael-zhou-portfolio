@@ -11,9 +11,9 @@ V1.0 开发版沿用 local-rag-ollama 目录。在项目目录安装 requirement
 3. 在结果页展开证据与执行参数，编辑、接受或退回草稿。可对比修订、导出选定版本 Markdown 及完整 JSON。关联任务复用原始结构化输入和输出，人工编辑只改变草稿。
 4. 仅运行一个工作台进程。SQLite 默认写入 .lab/runs.sqlite3，设置 LAB_HOME 可隔离测试数据。启动时未完成任务标为中断，重试会新建记录。保留数据库文件以保留历史。
 
-业务步骤使用规则、精确匹配和模板，示例数据仅用于演示。证据过滤依赖文本重合度，可能漏掉同义表达。销售匹配需要人工核对，报销仅核算登记城市的普通住宿情形。未接入真实业务系统。开发检查使用 `.venv/bin/python -m pytest -q`。
+业务步骤使用规则、精确匹配和模板，示例数据仅用于演示。证据过滤依赖文本重合度，可能漏掉同义表达。销售匹配需要人工核对，报销仅核算登记城市的普通住宿情形。未接入真实业务系统。开发检查使用 `.venv/bin/python -m pytest -q`，离线演示（不调用模型、使用临时数据库）运行 `.venv/bin/python scripts/demo.py`。
 
-[九类场景](docs/business-agent-scope.md) · [详细架构](docs/v1-architecture.md) · [版本路线](docs/roadmap.md)
+[九类场景](docs/business-agent-scope.md) · [详细架构](docs/v1-architecture.md) · [版本路线](docs/roadmap.md) · [验证记录](docs/v1-verification.md)
 
 ## 可选的本地知识库
 
@@ -124,7 +124,7 @@ ollama pull bge-m3
 
 ## 测试
 
-单元测试不需要 Ollama（验证文档切分、元数据、Prompt 构造、Chroma 往返和无依据拒答，共 6 个用例）：
+离线测试不需要 Ollama（覆盖九类固定流程、边界与跨场景关联、重启恢复、复核修订、导出内容、索引重建、规则矩阵、工作台页面）：
 
 ```bash
 .venv/bin/python -m pytest tests -q
@@ -134,18 +134,22 @@ ollama pull bge-m3
 
 ```text
 projects/engineering/local-rag-ollama/
-├── app.py                 # Streamlit 页面
+├── app.py                 # Streamlit 九场景工作台
+├── lab/                   # 场景注册、确定性步骤、SQLite 存储与跨场景关联
 ├── rag/
 │   ├── config.py          # 环境变量配置
 │   ├── documents.py       # 文档解析、分块
 │   ├── ollama_client.py   # Ollama Chat/Embedding 封装
-│   ├── index.py           # Chroma 建库与检索
+│   ├── index.py           # Chroma 候选索引切换与检索
 │   ├── ingest.py          # 入库 CLI
-│   ├── qa.py              # Prompt 组装与回答
+│   ├── policy.py          # 差旅制度规则
+│   ├── qa.py              # Prompt 组装、规则与证据过滤
 │   └── query.py           # 查询 CLI
+├── docs/                  # 需求、架构、存储契约与验证记录
 ├── sample_docs/           # 虚构示例文档
 ├── scripts/setup.sh       # 一键安装/拉模型/建索引
-├── tests/test_rag.py
+├── scripts/demo.py        # 离线九场景与 B17 演示
+├── tests/                 # 离线测试与 Streamlit 工作台测试
 ├── requirements.txt
 └── .chroma/               # 本地向量库（gitignore）
 ```
