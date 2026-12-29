@@ -4,7 +4,8 @@ import sqlite3
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from lab import auth
+from lab import audit, auth
+from lab.audit import AuditEvent
 from lab.catalog import SAMPLES, TITLES
 from lab.permissions import Actor
 from lab.store import Store
@@ -703,6 +704,253 @@ def test_export_download_buttons_write_audit(tmp_path, monkeypatch):
     )
     assert len(exports) == 2
     assert json.loads(exports[-1][0])["format"] == "markdown"
+
+
+def test_self_password_reset_invalidates_session_and_relogin(tmp_path, monkeypatch):
+    store, users, actors = seed_users(tmp_path)
+    path = store.path
+    root = users["root_admin"]
+    app = new_app(tmp_path, monkeypatch)
+    login(app, "root_admin", PASSWORD)
+    click(app, "用户管理")
+    app.text_input(key=f"new-password-{root['id']}").input(NEW_PASSWORD)
+    click_key(app, f"reset-password-{root['id']}")
+    assert not app.exception
+    assert any(b.label == "登录" for b in app.button)
+    assert not any(b.label == "工作台" for b in app.button)
+    for key in ("user_id", "session_version", "page"):
+        assert key not in app.session_state
+
+    denies = db_rows(
+        path,
+        """SELECT actor_id, outcome, detail_json FROM audit_log
+           WHERE action='access.deny' ORDER BY id""",
+    )
+    session_denies = [
+        (actor_id, json.loads(detail))
+        for actor_id, outcome, detail in denies
+        if outcome == "deny"
+        and json.loads(detail).get("reason") == "session_invalid"
+    ]
+    assert len(session_denies) == 1
+    actor_id, detail = session_denies[0]
+    assert actor_id == root["id"]
+    assert detail["attempted_action"] == "session.resolve"
+    assert detail["resource_type"] == "session"
+
+    login(app, "root_admin", PASSWORD)
+    assert any(auth.LOGIN_FAILED_MESSAGE in e.value for e in app.error)
+    assert not any(b.label == "工作台" for b in app.button)
+    login(app, "root_admin", NEW_PASSWORD)
+    assert any(b.label == "工作台" for b in app.button)
+
+
+def test_forged_record_and_invalid_kind_write_deny_audits(tmp_path, monkeypatch):
+    store, users, actors = seed_users(tmp_path, [("op1", "operator")])
+    path = store.path
+    app = new_app(tmp_path, monkeypatch)
+    login(app, "op1", PASSWORD)
+
+    set_state(app, page="record", selected="")
+    app.run()
+    assert not app.exception
+    assert any("记录不存在或无权访问" in e.value for e in app.error)
+    denies = db_rows(
+        path,
+        """SELECT actor_id, resource_type, resource_id, detail_json FROM audit_log
+           WHERE action='access.deny' ORDER BY id""",
+    )
+    record_denies = [
+        (actor_id, resource_type, resource_id, json.loads(detail))
+        for actor_id, resource_type, resource_id, detail in denies
+        if json.loads(detail).get("attempted_action") == "run.view"
+    ]
+    assert len(record_denies) == 1
+    actor_id, resource_type, resource_id, detail = record_denies[0]
+    assert actor_id == users["op1"]["id"]
+    assert resource_type == "run" and resource_id is None
+    assert detail["resource_type"] == "run" and detail["resource_id"] is None
+    assert detail["reason"] in ("not_found", "forbidden")
+
+    set_state(
+        app,
+        page="edit",
+        kind="not-a-kind",
+        parent=None,
+        request="forged-invalid-kind",
+    )
+    app.run()
+    assert not app.exception
+    assert any("无效的任务类型" in e.value for e in app.error)
+    denies = db_rows(
+        path,
+        """SELECT actor_id, resource_type, resource_id, detail_json FROM audit_log
+           WHERE action='access.deny' ORDER BY id""",
+    )
+    kind_denies = [
+        (actor_id, resource_type, resource_id, json.loads(detail))
+        for actor_id, resource_type, resource_id, detail in denies
+        if json.loads(detail).get("attempted_action") == "run.execute"
+        and json.loads(detail).get("resource_id") is None
+    ]
+    assert len(kind_denies) == 1
+    actor_id, resource_type, resource_id, detail = kind_denies[0]
+    assert actor_id == users["op1"]["id"]
+    assert resource_type == "run" and resource_id is None
+    assert detail["reason"] == "forbidden"
+
+
+def test_export_callbacks_write_deny_audits_on_invalid_session(tmp_path, monkeypatch):
+    store, users, actors = seed_users(
+        tmp_path, [("op1", "operator"), ("admin2", "admin")]
+    )
+    path = store.path
+    run_id = store.run(actors["op1"], "qa", SAMPLES["qa"], "req-export-invalid")
+    op_id = users["op1"]["id"]
+
+    op_app = new_app(tmp_path, monkeypatch)
+    login(op_app, "op1", PASSWORD)
+    click(op_app, "执行历史 · 1")
+    click(op_app, "查看")
+    assert op_app.get("download_button")
+    auth.reset_password(path, actors["root_admin"], op_id, NEW_PASSWORD)
+    op_app.download_button(key=f"download-json-{run_id}").click().run()
+    assert not op_app.exception
+    assert any(b.label == "登录" for b in op_app.button)
+    exports = db_rows(
+        path,
+        """SELECT actor_id, actor_name, outcome, resource_type, resource_id,
+                  detail_json FROM audit_log
+           WHERE action='export.run' ORDER BY id""",
+    )
+    assert len(exports) == 1
+    actor_id, actor_name, outcome, resource_type, resource_id, detail = exports[0]
+    assert actor_id == op_id and actor_name == "op1"
+    assert outcome == "deny" and resource_type == "run"
+    assert resource_id == run_id
+    parsed = json.loads(detail)
+    assert parsed["run_id"] == run_id
+    assert parsed["format"] == "json"
+    assert parsed["reason"] == "session_invalid"
+    session_denies = [
+        json.loads(d)
+        for (d,) in db_rows(
+            path,
+            "SELECT detail_json FROM audit_log WHERE action='access.deny'",
+        )
+    ]
+    assert any(
+        d.get("attempted_action") == "session.resolve"
+        and d.get("reason") == "session_invalid"
+        for d in session_denies
+    )
+
+    admin_id = users["admin2"]["id"]
+    admin_app = new_app(tmp_path, monkeypatch)
+    login(admin_app, "admin2", PASSWORD)
+    click(admin_app, "审计日志")
+    assert any(b.label == "导出审计 JSON" for b in admin_app.get("download_button"))
+    auth.reset_password(path, actors["root_admin"], admin_id, NEW_PASSWORD)
+    admin_app.get("download_button")[0].click().run()
+    assert not admin_app.exception
+    assert any(b.label == "登录" for b in admin_app.button)
+    audit_exports = db_rows(
+        path,
+        """SELECT actor_id, actor_name, outcome, resource_type, detail_json
+           FROM audit_log WHERE action='export.audit' ORDER BY id""",
+    )
+    assert len(audit_exports) == 1
+    actor_id, actor_name, outcome, resource_type, detail = audit_exports[0]
+    assert actor_id == admin_id and actor_name == "admin2"
+    assert outcome == "deny" and resource_type == "audit"
+    parsed = json.loads(detail)
+    assert parsed["format"] == "json"
+    assert parsed["filters"] == {}
+    assert parsed["reason"] == "session_invalid"
+
+
+def test_audit_export_callback_denies_after_role_downgrade(tmp_path, monkeypatch):
+    store, users, actors = seed_users(
+        tmp_path, [("admin2", "admin"), ("op1", "operator")]
+    )
+    path = store.path
+    admin_id = users["admin2"]["id"]
+    app = new_app(tmp_path, monkeypatch)
+    login(app, "admin2", PASSWORD)
+    click(app, "审计日志")
+    app.selectbox(key="audit-action-filter").select("user.create").run()
+    assert not app.exception
+    assert any(b.label == "导出审计 JSON" for b in app.get("download_button"))
+    auth.change_user_role(path, actors["root_admin"], admin_id, "operator")
+    app.get("download_button")[0].click().run()
+    assert not app.exception
+    assert any("当前角色无权执行此操作" in e.value for e in app.error)
+    assert any(b.label == "我的审计" for b in app.button)
+    audit_exports = db_rows(
+        path,
+        """SELECT actor_id, outcome, resource_type, detail_json FROM audit_log
+           WHERE action='export.audit' ORDER BY id""",
+    )
+    assert len(audit_exports) == 1
+    actor_id, outcome, resource_type, detail = audit_exports[0]
+    assert actor_id == admin_id
+    assert outcome == "deny" and resource_type == "audit"
+    parsed = json.loads(detail)
+    assert parsed["format"] == "json"
+    assert parsed["filters"] == {"action": "user.create"}
+    assert parsed["reason"] == "forbidden"
+
+
+def test_audit_export_count_uses_render_snapshot(tmp_path, monkeypatch):
+    store, users, actors = seed_users(tmp_path)
+    path = store.path
+    admin_actor = actors["root_admin"]
+    app = new_app(tmp_path, monkeypatch)
+    login(app, "root_admin", PASSWORD)
+    click(app, "审计日志")
+    assert any(b.label == "导出审计 JSON" for b in app.get("download_button"))
+    snapshot_count = audit.export_payload(path, admin_actor, {})["count"]
+    assert snapshot_count >= 1
+
+    audit.record_independent(
+        path,
+        AuditEvent(
+            action=audit.ACCESS_DENY,
+            resource_type="run",
+            resource_id=None,
+            outcome="deny",
+            actor_name="anonymous",
+            detail={
+                "attempted_action": "test.snapshot",
+                "resource_type": "run",
+                "resource_id": None,
+                "reason": "forbidden",
+            },
+        ),
+    )
+    assert audit.export_payload(path, admin_actor, {})["count"] == snapshot_count + 1
+    before = len(
+        db_rows(path, "SELECT id FROM audit_log WHERE action='export.audit'")
+    )
+    app.get("download_button")[0].click().run()
+    assert not app.exception
+    exports = db_rows(
+        path,
+        """SELECT actor_id, outcome, detail_json FROM audit_log
+           WHERE action='export.audit' ORDER BY id""",
+    )
+    assert len(exports) == before + 1
+    actor_id, outcome, detail = exports[-1]
+    assert actor_id == users["root_admin"]["id"]
+    assert outcome == "allow"
+    parsed = json.loads(detail)
+    assert parsed["format"] == "json"
+    assert parsed["filters"] == {}
+    assert parsed["count"] == snapshot_count
+    assert parsed["count"] != audit.export_payload(
+        path, admin_actor, {}
+    )["count"]
+    assert audit.verify_chain(path)["ok"]
 
 
 def test_legacy_run_only_admin_visible(tmp_path, monkeypatch):

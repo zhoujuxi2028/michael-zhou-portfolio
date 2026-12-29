@@ -73,7 +73,7 @@ def clear_session():
     state.clear()
 
 
-def record_session_invalid(db, user_id):
+def _actor_identity(db, user_id):
     actor_id = None
     actor_name = "anonymous"
     if isinstance(user_id, str) and user_id:
@@ -83,6 +83,11 @@ def record_session_invalid(db, user_id):
             ).fetchone()
         if row is not None:
             actor_id, actor_name = row["id"], row["username"]
+    return actor_id, actor_name
+
+
+def record_session_invalid(db, user_id):
+    actor_id, actor_name = _actor_identity(db, user_id)
     audit.record_independent(
         db.path,
         AuditEvent(
@@ -130,6 +135,23 @@ def log_export_click(db_path, user_id, session_version, key, format):
         store = database(Path(db_path))
         actor = auth.resolve_session(store.path, user_id, session_version)
         if actor is None:
+            actor_id, actor_name = _actor_identity(store, user_id)
+            audit.record_independent(
+                store.path,
+                AuditEvent(
+                    action=audit.EXPORT_RUN,
+                    resource_type="run",
+                    resource_id=None if key is None else str(key),
+                    outcome="deny",
+                    actor_id=actor_id,
+                    actor_name=actor_name,
+                    detail={
+                        "run_id": key,
+                        "format": format,
+                        "reason": "session_invalid",
+                    },
+                ),
+            )
             st.session_state["export_error"] = "会话已失效，导出未记录"
             return
         store.log_export(actor, key, format)
@@ -140,15 +162,68 @@ def log_export_click(db_path, user_id, session_version, key, format):
         st.session_state["export_error"] = "导出记录未完成，请稍后重试"
 
 
-def log_audit_export_click(db_path, user_id, session_version, filters):
+def log_audit_export_click(
+    db_path, user_id, session_version, filters, snapshot_count
+):
     """审计 JSON 下载 on_click：只写一条 export.audit，不递归。"""
     try:
         store = database(Path(db_path))
         actor = auth.resolve_session(store.path, user_id, session_version)
         if actor is None:
+            actor_id, actor_name = _actor_identity(store, user_id)
+            audit.record_independent(
+                store.path,
+                AuditEvent(
+                    action=audit.EXPORT_AUDIT,
+                    resource_type="audit",
+                    resource_id=None,
+                    outcome="deny",
+                    actor_id=actor_id,
+                    actor_name=actor_name,
+                    detail={
+                        "format": "json",
+                        "filters": dict(filters or {}),
+                        "reason": "session_invalid",
+                    },
+                ),
+            )
             st.session_state["audit_export_error"] = "会话已失效，导出未记录"
             return
-        store.export_audit(actor, "json", filters)
+        if not can_export_audit(actor):
+            audit.record_independent(
+                store.path,
+                AuditEvent(
+                    action=audit.EXPORT_AUDIT,
+                    resource_type="audit",
+                    resource_id=None,
+                    outcome="deny",
+                    actor_id=actor.id,
+                    actor_name=actor.username,
+                    detail={
+                        "format": "json",
+                        "filters": dict(filters or {}),
+                        "reason": "forbidden",
+                    },
+                ),
+            )
+            st.session_state["audit_export_error"] = PERMISSION_DENIED_MESSAGE
+            return
+        audit.record_independent(
+            store.path,
+            AuditEvent(
+                action=audit.EXPORT_AUDIT,
+                resource_type="audit",
+                resource_id=None,
+                outcome="allow",
+                actor_id=actor.id,
+                actor_name=actor.username,
+                detail={
+                    "format": "json",
+                    "count": snapshot_count,
+                    "filters": dict(filters or {}),
+                },
+            ),
+        )
         st.session_state["audit_export_notice"] = "已记录审计导出"
     except LabError as exc:
         st.session_state["audit_export_error"] = str(exc)
@@ -295,6 +370,7 @@ def edit(db, actor, history):
         return
     kind = state.get("kind")
     if kind not in TITLES:
+        record_access_deny(db, actor, "run.execute", "run", None)
         st.error("无效的任务类型")
         return
     parent_id = state.get("parent")
@@ -396,6 +472,7 @@ def edit(db, actor, history):
 def record(db, actor):
     selected = state.get("selected")
     if not selected:
+        record_access_deny(db, actor, "run.view", "run", None)
         raise NotFound()
     row = db.get(actor, selected)
     key = row["id"]
@@ -637,11 +714,8 @@ def audit_page(db, actor):
                 "哈希链校验失败 · 首个异常 ID："
                 f"{verification['first_bad_id']} · 原因：{verification['reason']}"
             )
-        snapshot = json.dumps(
-            audit.export_payload(db.path, actor, filters),
-            ensure_ascii=False,
-            indent=2,
-        )
+        payload = audit.export_payload(db.path, actor, filters)
+        snapshot = json.dumps(payload, ensure_ascii=False, indent=2)
         st.download_button(
             "导出审计 JSON",
             snapshot,
@@ -654,12 +728,16 @@ def audit_page(db, actor):
                 state["user_id"],
                 state["session_version"],
                 filters,
+                payload["count"],
             ),
         )
         st.caption(
             "哈希链仅用于检测常规篡改与误改；拥有本机数据库文件写权限者可重算或截断尾部。"
         )
     else:
+        error_notice = state.pop("audit_export_error", None)
+        if error_notice:
+            st.error(error_notice)
         st.caption("仅显示本人作为操作者的审计记录（只读），不提供导出与校验。")
         entries = db.audit_entries(actor)
     if not entries:
