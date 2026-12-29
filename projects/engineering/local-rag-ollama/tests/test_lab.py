@@ -4,6 +4,16 @@ from lab.catalog import SAMPLES
 from lab.scenarios import execute
 
 
+def _store_admin(path):
+    from lab.auth import bootstrap_admin
+    from lab.permissions import Actor
+    from lab.store import Store
+
+    store = Store(path)
+    user = bootstrap_admin(path, "test_admin", "Passw0rd!2026")
+    return store, Actor(user["id"], user["username"], user["role"])
+
+
 @pytest.mark.parametrize(
     "key,expected",
     [
@@ -96,37 +106,37 @@ def test_store(tmp_path):
     from lab.store import Store
 
     path = tmp_path / "runs.db"
+    db, actor = _store_admin(path)
+    a = db.run(actor, "personal", SAMPLES["personal"], "first")
+    assert a == db.run(actor, "personal", SAMPLES["personal"], "first")
+    db.revise(actor, a, "return", "需要修改", "补充期限")
+    b = db.run(actor, "personal", SAMPLES["personal"], "second", parent=a)
     db = Store(path)
-    a = db.run("personal", SAMPLES["personal"], "first")
-    assert a == db.run("personal", SAMPLES["personal"], "first")
-    db.revise(a, "return", "需要修改", "补充期限")
-    b = db.run("personal", SAMPLES["personal"], "second", parent=a)
-    db = Store(path)
-    assert len(db.history()) == 2
-    assert db.get(a)["revisions"][0]["note"] == "补充期限"
-    assert db.get(b)["parent_id"] == a
-    assert len(db.tasks()) == 2
-    assert db.get(b)["steps"][0]["tool"] == "personal"
-    bad = db.run("qa", SAMPLES["qa"] | {"JUnit": "<testsuite/>"}, "bad")
-    assert db.get(bad)["status"] == "needs_input"
+    assert len(db.history(actor)) == 2
+    assert db.get(actor, a)["revisions"][0]["note"] == "补充期限"
+    assert db.get(actor, b)["parent_id"] == a
+    assert len(db.tasks(actor)) == 2
+    assert db.get(actor, b)["steps"][0]["tool"] == "personal"
+    bad = db.run(actor, "qa", SAMPLES["qa"] | {"JUnit": "<testsuite/>"}, "bad")
+    assert db.get(actor, bad)["status"] == "needs_input"
 
 
 def test_model_failure(tmp_path, monkeypatch):
-    from lab.store import Store
-
-    db = Store(tmp_path / "runs.db")
+    path = tmp_path / "runs.db"
+    db, actor = _store_admin(path)
     monkeypatch.setattr("lab.store.answer", lambda *a, **k: 1 / 0)
-    key = db.run("knowledge", SAMPLES["knowledge"], "failure", model="fixture")
-    assert db.get(key)["status"] == "failed"
+    key = db.run(actor, "knowledge", SAMPLES["knowledge"], "failure", model="fixture")
+    assert db.get(actor, key)["status"] == "failed"
 
 
 def test_join(tmp_path):
     from lab.links import import_rows
     from lab.store import Store
 
-    db = Store(tmp_path / "runs.db")
+    path = tmp_path / "runs.db"
+    db, actor = _store_admin(path)
     rows = [
-        db.get(db.run(k, SAMPLES[k], k))
+        db.get(actor, db.run(actor, k, SAMPLES[k], k))
         for k in ("qa", "analytics", "support", "knowledge")
     ]
     fields = import_rows("quality", rows)
@@ -139,78 +149,96 @@ def test_join(tmp_path):
 def test_changed_input_and_conflicting_tasks(tmp_path):
     from lab.store import Store
 
-    db = Store(tmp_path / "test.db")
-    a = db.run("expense", SAMPLES["expense"] | {"逐夜金额": "150.25,501.51"}, "expense")
-    assert db.get(a)["output"]["facts"]["excess"] == "1.51"
-    db.run("personal", SAMPLES["personal"], "original")
-    b = db.run("personal", {"行动项": "会议|M17|2|新增|\n会议|M17|1|变更|"}, "conflict")
-    assert db.get(b)["status"] == "needs_input"
-    assert len(db.tasks()) == 2
+    path = tmp_path / "test.db"
+    db, actor = _store_admin(path)
+    a = db.run(
+        actor, "expense", SAMPLES["expense"] | {"逐夜金额": "150.25,501.51"}, "expense"
+    )
+    assert db.get(actor, a)["output"]["facts"]["excess"] == "1.51"
+    db.run(actor, "personal", SAMPLES["personal"], "original")
+    b = db.run(
+        actor,
+        "personal",
+        {"行动项": "会议|M17|2|新增|\n会议|M17|1|变更|"},
+        "conflict",
+    )
+    assert db.get(actor, b)["status"] == "needs_input"
+    assert len(db.tasks(actor)) == 2
 
 
 def test_b17_chain_and_retry(tmp_path):
     from lab.links import import_rows
     from lab.store import Store
 
-    db = Store(tmp_path / "runs.db")
+    path = tmp_path / "runs.db"
+    db, actor = _store_admin(path)
     payloads = {
         **SAMPLES,
         "knowledge": {"问题": "设备离线后需要记录什么？"},
     }
     upstream = {
-        key: db.run(key, payloads[key], key)
+        key: db.run(actor, key, payloads[key], key)
         for key in ("support", "knowledge", "qa", "analytics")
     }
     order = ("support", "knowledge", "qa", "analytics")
-    fields = import_rows("quality", [db.get(upstream[key]) for key in order])
+    fields = import_rows("quality", [db.get(actor, upstream[key]) for key in order])
     assert fields["批次"] == "B17"
     assert "test_reconnect" in fields["日志"]
     first = db.run(
-        "quality", fields, "quality", links=[upstream[key] for key in order]
+        actor,
+        "quality",
+        fields,
+        "quality",
+        links=[upstream[key] for key in order],
     )
-    record = db.get(first)
+    record = db.get(actor, first)
     assert record["status"] == "review"
     assert record["config"]["sources"] == list(upstream.values())
     assert "test_reconnect" in record["output"]["draft"]
     assert record["output"]["citations"][-1]["source"] == "日志"
-    retry = db.run("quality", fields | {"日志": ""}, "quality-no-log", parent=first)
-    retried = db.get(retry)
+    retry = db.run(
+        actor, "quality", fields | {"日志": ""}, "quality-no-log", parent=first
+    )
+    retried = db.get(actor, retry)
     assert retried["status"] == "review"
     assert retried["parent_id"] == first
     assert "缺少日志" in retried["output"]["warnings"]
     assert "根因待确认" in retried["output"]["draft"]
     assert "test_reconnect" not in retried["output"]["draft"]
-    assert "test_reconnect" in db.get(first)["output"]["draft"]
+    assert "test_reconnect" in db.get(actor, first)["output"]["draft"]
 
 
 def test_restart_recovery_and_revisions(tmp_path):
+    from lab.permissions import NotFound
     from lab.store import Store
 
     path = tmp_path / "runs.db"
-    db = Store(path)
-    run = db.run("personal", SAMPLES["personal"], "personal")
-    assert db.revise(run, "edit", "修订稿", "") is None
+    db, actor = _store_admin(path)
+    run = db.run(actor, "personal", SAMPLES["personal"], "personal")
+    assert db.revise(actor, run, "edit", "修订稿", "") is None
     with pytest.raises(ValueError, match="理由"):
-        db.revise(run, "return", "修订稿", " ")
+        db.revise(actor, run, "return", "修订稿", " ")
     with pytest.raises(ValueError, match="已更新"):
-        db.revise(run, "accept", "版本冲突", "", expected=0)
+        db.revise(actor, run, "accept", "版本冲突", "", expected=0)
     with db.connection() as conn:
         conn.execute(
-            """INSERT INTO runs(id,request_key,scenario,mode,input_json,config_json)
-               VALUES('running-1','request-running','qa','rules','{}','{}')"""
+            """INSERT INTO runs
+               (id,request_key,scenario,mode,input_json,config_json,owner_id)
+               VALUES('running-1','request-running','qa','rules','{}','{}',?)""",
+            (actor.id,),
         )
     db = Store(path)
-    interrupted = db.get("running-1")
+    interrupted = db.get(actor, "running-1")
     assert interrupted["status"] == "interrupted"
     assert interrupted["error"] == "上次执行中断"
-    assert db.get(run)["status"] == "review"
-    assert len(db.get(run)["revisions"]) == 1
-    assert db.get(run)["revisions"][0]["draft"] == "修订稿"
-    failed = db.run("qa", SAMPLES["qa"] | {"JUnit": "<testsuite/>"}, "bad")
+    assert db.get(actor, run)["status"] == "review"
+    assert len(db.get(actor, run)["revisions"]) == 1
+    assert db.get(actor, run)["revisions"][0]["draft"] == "修订稿"
+    failed = db.run(actor, "qa", SAMPLES["qa"] | {"JUnit": "<testsuite/>"}, "bad")
     with pytest.raises(ValueError, match="复核"):
-        db.revise(failed, "edit", "不能复核", "")
-    with pytest.raises(ValueError, match="复核"):
-        db.revise("missing", "edit", "不存在", "")
+        db.revise(actor, failed, "edit", "不能复核", "")
+    with pytest.raises(NotFound):
+        db.revise(actor, "missing", "edit", "不存在", "")
 
 
 def test_export_payload_contains_revisions_and_steps(tmp_path):
@@ -218,10 +246,11 @@ def test_export_payload_contains_revisions_and_steps(tmp_path):
 
     from lab.store import Store
 
-    db = Store(tmp_path / "runs.db")
-    run = db.run("expense", SAMPLES["expense"], "expense")
-    db.revise(run, "accept", db.get(run)["output"]["draft"], "金额核对")
-    exported = json.loads(json.dumps(db.get(run), ensure_ascii=False))
+    path = tmp_path / "runs.db"
+    db, actor = _store_admin(path)
+    run = db.run(actor, "expense", SAMPLES["expense"], "expense")
+    db.revise(actor, run, "accept", db.get(actor, run)["output"]["draft"], "金额核对")
+    exported = json.loads(json.dumps(db.get(actor, run), ensure_ascii=False))
     assert exported["input"] == SAMPLES["expense"]
     assert exported["config"]["version"] == "1.0"
     assert exported["output"]["facts"]["approved"] == "900"

@@ -32,6 +32,6 @@
 | Claude 学习 | [Claude API 学习](./docs/claude-api-journey/) | 学习计划与示例代码 |
 | 软件工程标准 | [GJB Dev Standards Lab](./projects/engineering/gjb-dev-standards-lab/) | GJB 软件开发标准学习笔记与文档剪裁示例；个人学习，不转载标准原文 |
 | AI 安全测试 | [知识库助手安全评估](./projects/engineering/ai-security-evaluation-demo/) | 对比文档隔离前后的模型回答，覆盖越权访问、提示注入与模拟令牌泄露 · [实测记录](./projects/engineering/ai-security-evaluation-demo/comparison.md) |
-| 本地 AI / RAG | [Local RAG with Ollama](./projects/engineering/local-rag-ollama/) | Ollama + 本地 Embedding + Chroma 的离线知识库问答原型；示例文档为虚构数据 |
+| 本地 AI / RAG | [Local RAG with Ollama](./projects/engineering/local-rag-ollama/) | Enterprise AI Agent Lab 九场景工作台 + 本地三角色权限/审计 + 离线知识库问答；示例文档为虚构数据 |
 
 更多需求索引、最佳实践和文档见 [`docs/`](./docs/)。QA / 测试类项目见 [michael-zhou-qa-portfolio](https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio)。
