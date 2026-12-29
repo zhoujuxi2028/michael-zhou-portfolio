@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from pathlib import Path
 import json
-from uuid import uuid4
-from hashlib import sha256
 from contextlib import suppress
+from hashlib import sha256
+from pathlib import Path
+from uuid import uuid4
 
 from .config import Settings
 from .documents import build_chunks

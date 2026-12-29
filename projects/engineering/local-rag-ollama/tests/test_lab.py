@@ -1,4 +1,5 @@
 import pytest
+
 from lab.catalog import SAMPLES
 from lab.scenarios import execute
 
@@ -82,8 +83,8 @@ def test_model_failure(tmp_path, monkeypatch):
 
 
 def test_join(tmp_path):
-    from lab.store import Store
     from lab.links import import_rows
+    from lab.store import Store
 
     db = Store(tmp_path / "runs.db")
     rows = [
@@ -95,3 +96,15 @@ def test_join(tmp_path):
     rows[0]["input"]["批次"] = "B18"
     with pytest.raises(ValueError):
         import_rows("quality", rows)
+
+
+def test_changed_input_and_conflicting_tasks(tmp_path):
+    from lab.store import Store
+
+    db = Store(tmp_path / "test.db")
+    a = db.run("expense", SAMPLES["expense"] | {"逐夜金额": "150.25,501.51"}, "expense")
+    assert db.get(a)["output"]["facts"]["excess"] == "1.51"
+    db.run("personal", SAMPLES["personal"], "original")
+    b = db.run("personal", {"行动项": "会议|M17|2|新增|\n会议|M17|1|变更|"}, "conflict")
+    assert db.get(b)["status"] == "needs_input"
+    assert len(db.tasks()) == 2

@@ -1,7 +1,7 @@
-from pathlib import Path
 import pytest
-from rag.config import Settings, ROOT
+
 from rag import index, qa
+from rag.config import ROOT, Settings
 
 
 def test_rebuild(tmp_path, monkeypatch):
@@ -34,7 +34,7 @@ def test_rebuild(tmp_path, monkeypatch):
 @pytest.mark.parametrize("role", ["普通员工", "部门负责人"])
 def test_rule(monkeypatch, city, role):
     f = ROOT / "sample_docs/差旅报销制度.md"
-    hit = dict(source=f.name, text=f.read_text(), distance=0.3)
+    hit = {"source": f.name, "text": f.read_text(), "distance": 0.3}
     monkeypatch.setattr(qa, "search", lambda *a, **kw: [hit, dict(hit, distance=0.9)])
     monkeypatch.setattr(qa, "chat", lambda *a, **kw: pytest.fail("规则问题不能猜测"))
     result = qa.answer(f"{role}在{city}住宿标准是多少？", Settings())
@@ -47,3 +47,20 @@ def test_rule(monkeypatch, city, role):
         "普通员工火星住宿限额",
     ):
         assert not qa.answer(question, Settings())["sources"]
+
+
+def test_generation_keeps_only_grounded_hits(monkeypatch):
+    good = {"source": "产品.md", "text": "XM100 支持卫星通信", "distance": 0.3}
+    far = dict(good, source="远距离.md", distance=0.8)
+    other = dict(good, source="无关.md", text="员工休假")
+    monkeypatch.setattr(qa, "search", lambda *a, **kw: [good, far, other])
+
+    def model(messages, *args, **kwargs):
+        assert "远距离.md" not in messages[1]["content"]
+        assert "无关.md" not in messages[1]["content"]
+        return "支持卫星通信 [1]"
+
+    monkeypatch.setattr(qa, "chat", model)
+    assert qa.answer("XM100 支持卫星通信吗？", Settings())["sources"] == [good]
+    monkeypatch.setattr(qa, "chat", lambda *a, **kw: "无效引用 [2]")
+    assert qa.answer("XM100 支持卫星通信吗？", Settings())["sources"] == []

@@ -7,27 +7,29 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import date
 from decimal import Decimal
+
 from rag.config import ROOT
-from rag.policy import limit, POLICY
+from rag.policy import POLICY, limit
 from rag.qa import resolve
+
 from .catalog import TITLES
 
 DOCS = ROOT / "sample_docs"
 
 
 def result(draft, source, excerpt, warnings=(), **facts):
-    return dict(
-        draft=draft,
-        citations=[dict(source=source, text=excerpt)],
-        warnings=list(warnings),
-        facts=facts,
-    )
+    return {
+        "draft": draft,
+        "citations": [{"source": source, "text": excerpt}],
+        "warnings": list(warnings),
+        "facts": facts,
+    }
 
 
 def knowledge(p):
     question = p["问题"]
     hits = [
-        dict(source=f.name, text=f.read_text(encoding="utf8"), distance=0)
+        {"source": f.name, "text": f.read_text(encoding="utf8"), "distance": 0}
         for f in sorted(DOCS.glob("*.md"))
     ]
     direct, sources = resolve(question, hits, 0)
@@ -43,9 +45,12 @@ def knowledge(p):
         if score:
             return result(line, source, line)
         direct = "未找到依据"
-    return dict(
-        draft=direct, citations=sources, warnings=[] if sources else [direct], facts={}
-    )
+    return {
+        "draft": direct,
+        "citations": sources,
+        "warnings": [] if sources else [direct],
+        "facts": {},
+    }
 
 
 def qa(p):
@@ -215,24 +220,24 @@ D8 关闭 · 等待复验与人工签字"""
     )
     out["citations"] += stats["citations"]
     if p.get("参考资料"):
-        out["citations"].append(dict(source="参考资料", text=p["参考资料"]))
+        out["citations"].append({"source": "参考资料", "text": p["参考资料"]})
         out["draft"] += "\n参考资料 · " + p["参考资料"]
     if log:
-        out["citations"].append(dict(source="日志", text=log))
+        out["citations"].append({"source": "日志", "text": log})
     return out
 
 
-HANDLERS = dict(
-    knowledge=knowledge,
-    qa=qa,
-    sales=sales,
-    support=support,
-    meeting=actions,
-    analytics=offline,
-    expense=expense,
-    quality=quality,
-    personal=actions,
-)
+HANDLERS = {
+    "knowledge": knowledge,
+    "qa": qa,
+    "sales": sales,
+    "support": support,
+    "meeting": actions,
+    "analytics": offline,
+    "expense": expense,
+    "quality": quality,
+    "personal": actions,
+}
 
 
 def execute(key, p):

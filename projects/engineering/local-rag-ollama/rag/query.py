@@ -6,7 +6,7 @@ import sys
 from .config import Settings
 from .index import search
 from .ollama_client import OllamaError, chat_stream
-from .qa import resolve, build_messages
+from .qa import build_messages, resolve
 
 
 def main(argv: list[str] | None = None) -> int:

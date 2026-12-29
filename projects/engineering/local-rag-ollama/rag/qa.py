@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import re
-from .policy import limit, CITIES, ROLES, POLICY
+
 from .config import Settings
 from .index import search
 from .ollama_client import chat
+from .policy import CITIES, POLICY, ROLES, limit
 
 NO_EVIDENCE_ANSWER = "根据现有资料未找到依据，建议补充文档或换个问法。"
 
@@ -93,4 +94,4 @@ def answer(
             or "未找到依据" in content
         ):
             content, sources = NO_EVIDENCE_ANSWER, []
-    return dict(answer=content, sources=sources, hits=hits, generated=generated)
+    return {"answer": content, "sources": sources, "hits": hits, "generated": generated}

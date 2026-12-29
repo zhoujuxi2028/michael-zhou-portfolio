@@ -1,6 +1,21 @@
-# Local RAG with Ollama
+# Enterprise AI Agent Lab · 企业智能体应用实践平台
 
-> Enterprise AI Agent Lab V1.0 正在设计评审。当前可运行功能仍为本地知识问答。参阅[九类场景](docs/business-agent-scope.md)、[详细架构](docs/v1-architecture.md)和[版本路线](docs/roadmap.md)。
+V1.0 开发版沿用 local-rag-ollama 目录。在项目目录安装 requirements.txt 后，运行以下命令即可在本机体验九类固定流程，无需下载模型。
+
+```bash
+.venv/bin/python -m streamlit run app.py
+```
+
+1. 选择知识问答、研发测试、销售、客服、会议、数据分析、差旅核算、质量或待办，修改虚构样例后执行。知识问答默认摘录样例原文，可单独选择 Ollama 检索模式。
+2. 依次运行客服、研发测试、数据分析，再进入质量与售后关联三条 B17 记录。删除日志重试，检查 D4 证据缺口。会议输入采用“待办：内容｜负责人｜日期”格式，其他文本不自动提取。
+3. 在结果页展开证据与执行参数，编辑、接受或退回草稿。可对比修订、导出选定版本 Markdown 及完整 JSON。关联任务复用原始结构化输入和输出，人工编辑只改变草稿。
+4. 仅运行一个工作台进程。SQLite 默认写入 .lab/runs.sqlite3，设置 LAB_HOME 可隔离测试数据。启动时未完成任务标为中断，重试会新建记录。保留数据库文件以保留历史。
+
+业务步骤使用规则、精确匹配和模板，示例数据仅用于演示。证据过滤依赖文本重合度，可能漏掉同义表达。销售匹配需要人工核对，报销仅核算登记城市的普通住宿情形。未接入真实业务系统。开发检查使用 `.venv/bin/python -m pytest -q`。
+
+[九类场景](docs/business-agent-scope.md) · [详细架构](docs/v1-architecture.md) · [版本路线](docs/roadmap.md)
+
+## 可选的本地知识库
 
 基于 **Ollama + 本地 Embedding + Chroma 向量库** 的离线知识库问答原型，面向“内部制度 + 产品文档问答”场景。所有推理和向量生成都在本机完成，不调用外部 API。
 
@@ -69,7 +84,7 @@ ollama pull bge-m3
 ### 3. CLI 提问
 
 ```bash
-.venv/bin/python -m rag.query "出差住宿标准是多少？"
+.venv/bin/python -m rag.query "普通员工在上海出差住宿标准是多少？"
 .venv/bin/python -m rag.query "XM100 支持哪些认证？" --show-context
 .venv/bin/python -m rag.query "年假有几天？" --model qwen2.5:7b --top-k 3
 ```
@@ -80,13 +95,13 @@ ollama pull bge-m3
 .venv/bin/streamlit run app.py
 ```
 
-打开页面后可在侧边栏选择模型、调整 Top-K、重建索引并提问。
+在侧栏“知识库管理”重建索引或回切上一版。进入“知识问答”选择本地向量检索后可配置模型与 Top-K。
 
 ## 交互与性能
 
 - CLI 会先输出检索提示，再以流式方式逐字打印回答；首次加载本地模型在 Intel CPU 上约需 20–60 秒，请等待提示，不要提前按 `Ctrl-C`。
 - 回答完成后会列出引用来源与 distance；`RAG_MAX_DISTANCE=0.5` 时，检索距离过远会直接返回“根据现有资料未找到依据”。
-- 本机已验证：
+- 原型历史检索结果（不代表当前版本的回答）：
   - “出差住宿标准是多少？” → 命中 `差旅报销制度.md`（distance `0.2746`）
   - “年假有几天，怎么申请？” → 命中 `员工手册-考勤与休假.md`（distance `0.2977`）
   - “XM100 需要完成哪些认证？” → 命中 `产品规格书-XM100.md`（distance `0.4076`）

@@ -1,12 +1,14 @@
 """单进程工作台。每次写入单独提交，推理期间不持有数据库锁。"""
 
-from contextlib import closing, contextmanager
 import json
 import sqlite3
 import time
+from contextlib import closing, contextmanager
 from uuid import uuid4
+
 from rag.config import ROOT, Settings
 from rag.qa import answer
+
 from .scenarios import execute
 
 
@@ -98,15 +100,15 @@ class Store:
     ):
         key = uuid4().hex
         settings = Settings()
-        config = dict(
-            model=model,
-            top_k=top_k,
-            threshold=settings.max_distance,
-            embedding=settings.embed_model,
-            version="1.0",
-            dataset="sample-v1",
-            sources=list(links),
-        )
+        config = {
+            "model": model,
+            "top_k": top_k,
+            "threshold": settings.max_distance,
+            "embedding": settings.embed_model,
+            "version": "1.0",
+            "dataset": "sample-v1",
+            "sources": list(links),
+        }
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             prior = db.execute(
@@ -136,20 +138,20 @@ class Store:
                 if scenario != "knowledge" or not payload["问题"].strip():
                     raise ValueError("本地模型模式需要知识问答问题")
                 res = answer(payload["问题"], settings, model, top_k)
-                out = dict(
-                    draft=res["answer"],
-                    citations=res["sources"],
-                    facts=dict(
-                        generated=res["generated"],
-                        distances=[h["distance"] for h in res["hits"]],
-                    ),
-                    warnings=[] if res["sources"] else ["缺少有效依据"],
-                )
+                out = {
+                    "draft": res["answer"],
+                    "citations": res["sources"],
+                    "facts": {
+                        "generated": res["generated"],
+                        "distances": [h["distance"] for h in res["hits"]],
+                    },
+                    "warnings": [] if res["sources"] else ["缺少有效依据"],
+                }
             else:
                 out = execute(scenario, payload)
             if not out["citations"]:
                 status = "needs_input"
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 — 持久化任务失败原因
             status = (
                 "needs_input" if isinstance(exc, ValueError) and not model else "failed"
             )
