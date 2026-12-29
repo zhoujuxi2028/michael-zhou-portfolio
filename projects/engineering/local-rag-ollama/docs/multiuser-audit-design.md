@@ -1,6 +1,6 @@
 # V1.1 多用户权限与审计 · Stage 2 设计评审稿
 
-状态：Stage 2 待评审。分支 `feature/agent-multiuser-audit`，基线 `d260e73`。上游需求见 [multiuser-audit-scope.md](multiuser-audit-scope.md) 与 [v1-architecture.md](v1-architecture.md)；V1 契约见 [v1-storage.sql](v1-storage.sql)（冻结，不修改），V2 契约拟新增 `docs/v2-storage.sql`。范围仍为本机单进程 Streamlit + SQLite + 本地 Chroma/Ollama，不引入外部服务。
+状态：Stage 2 已确认并实现完成（Stage 3/4 已完成，验证见 [multiuser-audit-verification.md](multiuser-audit-verification.md)）。分支 `feature/agent-multiuser-audit`，基线 `d260e73`。上游需求见 [multiuser-audit-scope.md](multiuser-audit-scope.md) 与 [v1-architecture.md](v1-architecture.md)；V1 契约见 [v1-storage.sql](v1-storage.sql)（冻结，不修改），V2 契约见 `docs/v2-storage.sql`。范围仍为本机单进程 Streamlit + SQLite + 本地 Chroma/Ollama，不引入外部服务。
 
 ## 1. 目标、范围与已确认决策
 
@@ -32,13 +32,13 @@
 | `lab/store.py` | 修改 | V2 Schema 初始化与 V1→V2 迁移；所有 `run/get/revise/history/tasks/export/audit` API 接收 `Actor` 并在 Store 层强制鉴权；包裹业务事务与审计；启动恢复；全局 `request_key` 冲突处理；任务 owner 维度去重/冲突；parent/link 归属校验；`get` 缺 ID 返回 `NotFound`。 |
 | `lab/links.py` | 保持 | 纯字段映射与来源快照；演员可见性由 Store/UI 校验，不在此拼 SQL。 |
 | `app.py` | 修改 | 认证门禁、首启建管、角色化导航与页面、record/id 防伪造、导出 `on_click` 审计回调、错误分类提示、退出清空会话与业务 state。 |
-| `docs/v2-storage.sql` | 拟新增 | 新库完整 V2 契约（`PRAGMA user_version = 2`），与 `v1-storage.sql` 并存。 |
+| `docs/v2-storage.sql` | 已实现 | 新库完整 V2 契约（`PRAGMA user_version = 2`），与 `v1-storage.sql` 并存。 |
 | `scripts/demo.py` | 修改 | 创建临时 V2 库并 bootstrap admin，以 admin `Actor` 调用 Store，行为与输出保持。 |
 | 测试 | 拟新增/修改 | 见第 9、10 节；新增 `tests/conftest.py` 共享 fixture。 |
 
 依赖方向：`app.py → lab/store.py → {lab/auth.py, lab/permissions.py, lab/audit.py, lab/scenarios.py, rag/*}`；`lab/permissions.py`、`lab/audit.py` 为基础模块，不反向依赖 `app.py` 或 Streamlit。
 
-## 3. V2 数据模型（`docs/v2-storage.sql` 拟新增）
+## 3. V2 数据模型（`docs/v2-storage.sql`）
 
 所有连接（`Store.connection` 与测试连接）必须设置：
 
