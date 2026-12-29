@@ -12,7 +12,7 @@ from .ollama_client import OllamaError
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="把文档写入本地 Chroma 向量库（Ollama 本地 Embedding）")
     parser.add_argument("--docs", type=Path, default=ROOT / "sample_docs", help="文档目录")
-    parser.add_argument("--reset", action="store_true", help="先清空当前 collection 再重建")
+    parser.add_argument("--reset", action="store_true", help="构建并验证新索引后切换")
     args = parser.parse_args(argv)
     settings = Settings()
     try:

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+from .policy import limit, CITIES, ROLES, POLICY
 from .config import Settings
 from .index import search
 from .ollama_client import chat
@@ -29,20 +31,66 @@ def format_contexts(hits: list[dict]) -> str:
 
 def build_messages(question: str, hits: list[dict]) -> list[dict[str, str]]:
     context = format_contexts(hits)
-    user_prompt = f"资料片段：\n{context}\n\n问题：{question}\n\n请根据资料回答，并标注引用编号。"
+    user_prompt = (
+        f"资料片段：\n{context}\n\n问题：{question}\n\n请根据资料回答，并标注引用编号。"
+    )
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_prompt},
     ]
 
 
-def answer(question: str, settings: Settings, model: str | None = None, top_k: int | None = None) -> dict:
+def relevant(question, text):
+    text = text.lower()
+    tokens = re.findall(r"[a-z]+[0-9]*|[一-龥]+", question.lower())
+    for token in tokens:
+        if token.isascii() and token not in text:
+            return False
+    pairs = {t[i : i + 2] for t in tokens for i in range(len(t) - 1)}
+    return bool(pairs) and sum(pair in text for pair in pairs) >= max(
+        1, len(pairs) * 0.35
+    )
+
+
+def resolve(question, hits, threshold):
+    valid = [h for h in hits if h["distance"] <= threshold]
+    if "住宿" in question or "酒店限额" in question:
+        cities = [c for c in CITIES if c in question]
+        roles = [r for r in ROLES if r in question]
+        if len(cities) == len(roles) == 1 and not any(
+            x in question for x in ("特殊", "展会", "旺季", "境外")
+        ):
+            for h in valid:
+                if h["source"] == POLICY:
+                    try:
+                        amount, _ = limit(cities[0], roles[0], h["text"])
+                    except ValueError:
+                        continue
+                    return (
+                        f"{cities[0]}{roles[0]}住宿标准为每晚不超过 {amount} 元。[1]",
+                        [h],
+                    )
+        return "未找到依据或适用条件不完整，请补充城市与职级并核对制度。", []
+    valid = [h for h in valid if relevant(question, h["text"])]
+    return (None, valid) if valid else (NO_EVIDENCE_ANSWER, [])
+
+
+def answer(
+    question: str,
+    settings: Settings,
+    model: str | None = None,
+    top_k: int | None = None,
+) -> dict:
     hits = search(question, settings, top_k=top_k)
-    if not hits or all(hit["distance"] > settings.max_distance for hit in hits):
-        return {
-            "answer": NO_EVIDENCE_ANSWER,
-            "sources": [],
-            "hits": hits,
-        }
-    content = chat(build_messages(question, hits), settings, model=model)
-    return {"answer": content, "sources": hits, "hits": hits}
+    content, sources = resolve(question, hits, settings.max_distance)
+    generated = content is None
+    if generated:
+        content = chat(build_messages(question, sources), settings, model=model)
+        refs = re.findall(r"\[(\d+)\]", content)
+        if (
+            not refs
+            or any(not 1 <= int(i) <= len(sources) for i in refs)
+            or "未找到依据" in content
+        ):
+            content, sources = NO_EVIDENCE_ANSWER, []
+    return dict(answer=content, sources=sources, hits=hits, generated=generated)
