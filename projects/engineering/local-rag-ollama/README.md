@@ -1,5 +1,7 @@
 # Local RAG with Ollama
 
+> Enterprise AI Agent Lab V1.0 正在设计评审。当前可运行功能仍为本地知识问答。参阅[九类场景](docs/business-agent-scope.md)、[详细架构](docs/v1-architecture.md)和[版本路线](docs/roadmap.md)。
+
 基于 **Ollama + 本地 Embedding + Chroma 向量库** 的离线知识库问答原型，面向“内部制度 + 产品文档问答”场景。所有推理和向量生成都在本机完成，不调用外部 API。
 
 > 示例文档位于 `sample_docs/`，均为虚构样例，不代表任何真实公司资料。不要在本机原型中放入未经批准的敏感文档。
