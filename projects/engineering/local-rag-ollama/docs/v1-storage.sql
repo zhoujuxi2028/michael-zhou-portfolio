@@ -48,5 +48,38 @@ CREATE TABLE tasks (
   run_id TEXT NOT NULL REFERENCES runs(id),
   PRIMARY KEY(source_type,source_id,action_id)
 );
+-- parent_id 仅用于同场景重试。跨场景引用写入配置快照。
+CREATE TRIGGER retry_guard BEFORE INSERT ON runs
+WHEN NEW.parent_id IS NOT NULL AND NOT EXISTS (
+  SELECT 1 FROM runs WHERE id=NEW.parent_id
+    AND scenario=NEW.scenario AND status!='running'
+)
+BEGIN
+  SELECT RAISE(ABORT,'invalid retry parent');
+END;
+CREATE TRIGGER run_update_guard BEFORE UPDATE ON runs
+WHEN OLD.status!='running' OR NEW.status='running'
+  OR NEW.id!=OLD.id OR NEW.request_key!=OLD.request_key
+  OR NEW.parent_id IS NOT OLD.parent_id OR NEW.scenario!=OLD.scenario
+  OR NEW.mode!=OLD.mode OR NEW.input_json!=OLD.input_json
+  OR NEW.config_json!=OLD.config_json OR NEW.started_at!=OLD.started_at
+BEGIN
+  SELECT RAISE(ABORT,'invalid run transition');
+END;
+CREATE TRIGGER revision_guard BEFORE INSERT ON revisions
+WHEN NOT EXISTS (SELECT 1 FROM runs WHERE id=NEW.run_id AND status='review')
+  OR NEW.version!=(SELECT coalesce(max(version),0)+1 FROM revisions WHERE run_id=NEW.run_id)
+  OR (NEW.decision='return' AND length(trim(NEW.note,char(9,10,13,32)))=0)
+BEGIN
+  SELECT RAISE(ABORT,'invalid review');
+END;
+CREATE TRIGGER revision_no_update BEFORE UPDATE ON revisions
+BEGIN
+  SELECT RAISE(ABORT,'append revisions only');
+END;
+CREATE TRIGGER revision_no_delete BEFORE DELETE ON revisions
+BEGIN
+  SELECT RAISE(ABORT,'append revisions only');
+END;
 PRAGMA user_version = 1;
 COMMIT;
