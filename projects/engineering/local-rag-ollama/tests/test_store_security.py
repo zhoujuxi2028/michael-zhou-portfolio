@@ -1,9 +1,12 @@
 import pytest
 
+from lab import auth
 from lab.catalog import SAMPLES
-from lab.permissions import NotFound, PermissionDenied
+from lab.permissions import Actor, NotFound, PermissionDenied
 from lab.scenarios import execute as real_execute
 from lab.store import Store
+
+PASSWORD = "Passw0rd!2026"
 
 RUN_OWNER_GUARD_SQL = """CREATE TRIGGER run_owner_guard BEFORE INSERT ON runs
 WHEN NEW.owner_id IS NULL
@@ -565,3 +568,163 @@ def test_legacy_records_tasks_and_denials_only_admin_visible(
         ]
         assert any(e["detail"]["run_id"] == legacy for e in export_denies)
     assert store.verify_audit(admin_actor)["ok"] is True
+
+
+def _assert_session_invalid_deny(denies, actor_id, attempted_action):
+    return any(
+        e["actor_id"] == actor_id
+        and e["detail"].get("reason") == "session_invalid"
+        and e["detail"].get("attempted_action") == attempted_action
+        for e in denies
+    )
+
+
+def test_store_apis_revalidate_disabled_reset_and_reenabled_actor(
+    store, db, admin_actor, make_actor, clock
+):
+    op = make_actor("operator", username="stale_op", password=PASSWORD)
+    op_run = store.run(op, "qa", SAMPLES["qa"], "req-stale-op")
+
+    # 停用：旧 Actor 的 session_version 已落后且 active=0。
+    auth.disable_user(db, admin_actor, op.id, clock=clock)
+    denied_calls = [
+        ("run.history", lambda: store.history(op)),
+        ("task.list", lambda: store.tasks(op)),
+        ("run.view", lambda: store.get(op, op_run)),
+        ("review.revise", lambda: store.revise(op, op_run, "edit", "越权", "")),
+        (
+            "run.execute",
+            lambda: store.run(op, "qa", SAMPLES["qa"], "req-after-disable"),
+        ),
+        ("export.run", lambda: store.log_export(op, op_run, "json")),
+        ("audit.view", lambda: store.audit_entries(op)),
+        ("export.audit", lambda: store.export_audit(op, "json")),
+        ("audit.verify", lambda: store.verify_audit(op)),
+        (
+            "index.rebuild",
+            lambda: store.record_index(op, "rebuild", True, fragment_count=1),
+        ),
+    ]
+    for attempted, call in denied_calls:
+        with pytest.raises(PermissionDenied):
+            call()
+        denies = _denies(store, admin_actor)
+        assert _assert_session_invalid_deny(denies, op.id, attempted)
+    assert [r["id"] for r in store.history(admin_actor)] == [op_run]
+    assert store.get(admin_actor, op_run)["revisions"] == []
+    assert (
+        db.execute(
+            "SELECT count(*) FROM runs WHERE request_key='req-after-disable'"
+        ).fetchone()[0]
+        == 0
+    )
+
+    # 重新启用不恢复旧 session_version，旧 Actor 仍无效。
+    auth.enable_user(db, admin_actor, op.id, clock=clock)
+    with pytest.raises(PermissionDenied):
+        store.history(op)
+    assert _assert_session_invalid_deny(
+        _denies(store, admin_actor), op.id, "run.history"
+    )
+
+    # 重新 resolve_session 后（版本仍为 2）恢复访问。
+    assert auth.resolve_session(db, op.id, 1) is None
+    fresh = auth.resolve_session(db, op.id, 2)
+    assert fresh == Actor(op.id, op.username, "operator", 2)
+    assert [r["id"] for r in store.history(fresh)] == [op_run]
+    assert store.get(fresh, op_run)["owner_id"] == op.id
+
+    # 重置密码递增 session_version，旧有效 Actor 立即失效。
+    reset = auth.reset_password(
+        db, admin_actor, op.id, "NewPass!456", clock=clock
+    )
+    assert reset["session_version"] == 3
+    with pytest.raises(PermissionDenied):
+        store.get(fresh, op_run)
+    assert _assert_session_invalid_deny(
+        _denies(store, admin_actor), op.id, "run.view"
+    )
+
+    # 重新登录（或 resolve_session 新版本）后有效。
+    relogin = auth.authenticate(db, "stale_op", "NewPass!456", clock=clock)
+    relogin_actor = Actor(
+        relogin["id"],
+        relogin["username"],
+        relogin["role"],
+        relogin["session_version"],
+    )
+    assert store.get(relogin_actor, op_run)["owner_id"] == op.id
+    assert store.verify_audit(admin_actor)["ok"] is True
+
+
+def test_store_role_change_immediate_and_stale_role_actor_rejected(
+    store, db, admin_actor, make_actor, clock
+):
+    op = make_actor("operator", username="changed_role_op")
+    op_run = store.run(op, "qa", SAMPLES["qa"], "req-role-change")
+    auth.change_user_role(db, admin_actor, op.id, "reviewer", clock=clock)
+
+    # 旧 Actor 仍声称 operator，与 DB 当前角色不一致 → session_invalid。
+    with pytest.raises(PermissionDenied):
+        store.history(op)
+    assert _assert_session_invalid_deny(
+        _denies(store, admin_actor), op.id, "run.history"
+    )
+
+    # 新 resolve_session 立即使用新角色 reviewer：可查看非 legacy、不可执行。
+    current = auth.resolve_session(db, op.id, 1)
+    assert current == Actor(op.id, op.username, "reviewer", 1)
+    assert [r["id"] for r in store.history(current)] == [op_run]
+    assert store.get(current, op_run)["owner_id"] == op.id
+    with pytest.raises(PermissionDenied):
+        store.run(current, "qa", SAMPLES["qa"], "req-role-forbidden")
+    denies = _denies(store, admin_actor)
+    assert any(
+        e["actor_id"] == op.id
+        and e["detail"].get("reason") == "forbidden"
+        and e["detail"].get("attempted_action") == "run.execute"
+        for e in denies
+    )
+    assert (
+        db.execute(
+            "SELECT count(*) FROM runs WHERE request_key='req-role-forbidden'"
+        ).fetchone()[0]
+        == 0
+    )
+    assert store.verify_audit(admin_actor)["ok"] is True
+
+
+def test_run_start_rejects_disabled_and_role_changed_actor_without_creating_run(
+    store, db, admin_actor, make_actor, clock
+):
+    disabled = make_actor("operator", username="run_disabled")
+    auth.disable_user(db, admin_actor, disabled.id, clock=clock)
+    with pytest.raises(PermissionDenied):
+        store.run(disabled, "qa", SAMPLES["qa"], "req-run-disabled")
+    denies = _denies(store, admin_actor)
+    assert _assert_session_invalid_deny(denies, disabled.id, "run.execute")
+
+    changed = make_actor("operator", username="run_changed")
+    auth.change_user_role(db, admin_actor, changed.id, "reviewer", clock=clock)
+    with pytest.raises(PermissionDenied):
+        store.run(changed, "qa", SAMPLES["qa"], "req-run-changed")
+    denies = _denies(store, admin_actor)
+    assert _assert_session_invalid_deny(
+        denies, changed.id, "run.execute"
+    )
+    assert (
+        db.execute(
+            """SELECT count(*) FROM runs
+               WHERE request_key IN ('req-run-disabled','req-run-changed')"""
+        ).fetchone()[0]
+        == 0
+    )
+    assert store.history(admin_actor) == []
+    # 失败路径已释放写锁，且 deny 审计独立提交、链可验证。
+    assert store.verify_audit(admin_actor)["ok"] is True
+    assert (
+        db.execute(
+            "SELECT count(*) FROM audit_log WHERE action='run.start'"
+        ).fetchone()[0]
+        == 0
+    )

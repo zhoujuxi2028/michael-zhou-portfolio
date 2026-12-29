@@ -491,3 +491,114 @@ def test_legacy_task_sentinel_is_independent_from_users(tmp_path):
             conn.execute("SELECT count(*) FROM tasks WHERE owner_id=?", (admin["id"],)).fetchone()[0]
             == 1
         )
+
+
+def test_migrated_v1_run_update_guard_rejects_owner_change(tmp_path):
+    from lab.auth import bootstrap_admin
+    from lab.store import Store
+
+    path = _build_v1(tmp_path, "v1-owner-guard.db")
+    Store(path)
+    admin = bootstrap_admin(path, "admin", "Passw0rd!2026")
+    db = _connect(path)
+    try:
+        with pytest.raises(sqlite3.IntegrityError, match="invalid run transition"):
+            db.execute(
+                "UPDATE runs SET owner_id=? WHERE id='legacy-run'",
+                (admin["id"],),
+            )
+        with pytest.raises(sqlite3.IntegrityError, match="invalid run transition"):
+            db.execute("UPDATE runs SET owner_id=NULL WHERE id='legacy-run'")
+        row = db.execute(
+            "SELECT owner_id FROM runs WHERE id='legacy-run'"
+        ).fetchone()
+        assert row["owner_id"] is None
+    finally:
+        db.close()
+
+
+def test_migrated_v1_revision_actor_required_and_task_guards(tmp_path):
+    from lab.audit import verify_chain
+    from lab.auth import bootstrap_admin, create_user
+    from lab.permissions import Actor
+    from lab.store import Store
+
+    path = _build_v1(tmp_path, "v1-guards.db")
+    Store(path)
+    admin = bootstrap_admin(path, "admin", "Passw0rd!2026")
+    admin_actor = Actor(
+        admin["id"], admin["username"], admin["role"], admin["session_version"]
+    )
+    other = create_user(path, admin_actor, "other_user", "Passw0rd!2026", "operator")
+    db = _connect(path)
+    try:
+        # 迁移后的 legacy run 新增修订必须带非空且合法的 actor_id。
+        with pytest.raises(sqlite3.IntegrityError, match="invalid review"):
+            db.execute(
+                """INSERT INTO revisions
+                   (run_id,version,decision,draft,note,actor_id)
+                   VALUES('legacy-run',2,'edit','missing actor','ok',NULL)"""
+            )
+        db.execute(
+            """INSERT INTO revisions
+               (run_id,version,decision,draft,note,actor_id)
+               VALUES('legacy-run',2,'edit','legacy edit','ok',?)""",
+            (admin["id"],),
+        )
+        revision = db.execute(
+            """SELECT * FROM revisions
+               WHERE run_id='legacy-run' AND version=2"""
+        ).fetchone()
+        assert revision["actor_id"] == admin["id"]
+        assert revision["draft"] == "legacy edit"
+
+        # legacy 任务与新建用户同 source 编号可共存（哨兵隔离）。
+        db.execute(
+            """INSERT INTO runs
+               (id,request_key,scenario,mode,input_json,config_json,owner_id)
+               VALUES('u-run','req-u','personal','rules','{}','{}',?)""",
+            (admin["id"],),
+        )
+        insert_task = """INSERT INTO tasks
+            (owner_id,source_type,source_id,action_id,title,due_on,run_id)
+            VALUES(?,?,?,?,?,?,?)"""
+        db.execute(
+            insert_task,
+            (admin["id"], "ticket", "T1", "1", "用户任务", None, "u-run"),
+        )
+        same = db.execute(
+            """SELECT owner_id FROM tasks
+               WHERE source_type='ticket' AND source_id='T1' AND action_id='1'
+               ORDER BY owner_id IS NOT NULL, id"""
+        ).fetchall()
+        assert [r["owner_id"] for r in same] == [None, admin["id"]]
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute(
+                insert_task,
+                (admin["id"], "ticket", "T1", "1", "重复用户任务", None, "u-run"),
+            )
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute(
+                insert_task,
+                (None, "ticket", "T1", "1", "重复 legacy", None, "legacy-run"),
+            )
+
+        # task_owner_guard 拒绝错误 owner 或缺失 owner。
+        with pytest.raises(sqlite3.IntegrityError, match="task owner mismatch"):
+            db.execute(
+                insert_task,
+                (admin["id"], "ticket", "T2", "1", "错挂 legacy", None, "legacy-run"),
+            )
+        with pytest.raises(sqlite3.IntegrityError, match="task owner mismatch"):
+            db.execute(
+                insert_task,
+                (other["id"], "ticket", "T3", "1", "错挂他人", None, "u-run"),
+            )
+        with pytest.raises(sqlite3.IntegrityError, match="task owner mismatch"):
+            db.execute(
+                insert_task,
+                (None, "ticket", "T4", "1", "无主任务", None, "u-run"),
+            )
+        assert verify_chain(db)["ok"] is True
+    finally:
+        db.close()

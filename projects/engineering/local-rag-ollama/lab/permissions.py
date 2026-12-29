@@ -33,6 +33,7 @@ class Actor:
     id: str
     username: str
     role: str  # operator | reviewer | admin
+    session_version: int | None = None
 
 
 def _role(actor) -> str | None:

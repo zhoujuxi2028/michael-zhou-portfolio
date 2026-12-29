@@ -257,9 +257,38 @@ class Store:
                 ),
             )
 
+    def _session_invalid_reason(self, db, actor):
+        actor_id = getattr(actor, "id", None)
+        if not isinstance(actor_id, str) or not actor_id:
+            return "session_invalid"
+        row = db.execute(
+            "SELECT role, active, session_version FROM users WHERE id=?",
+            (actor_id,),
+        ).fetchone()
+        if row is None or row[1] != 1:
+            return "session_invalid"
+        if row[0] != getattr(actor, "role", None):
+            return "session_invalid"
+        actor_version = getattr(actor, "session_version", None)
+        if actor_version is not None and actor_version != row[2]:
+            return "session_invalid"
+        return None
+
+    def _validate_actor(self, db, actor, attempted_action, resource_type, resource_id):
+        reason = self._session_invalid_reason(db, actor)
+        if reason is None:
+            return
+        if db.in_transaction:
+            db.execute("ROLLBACK")
+        self._record_deny(
+            actor, attempted_action, resource_type, resource_id, reason
+        )
+        raise PermissionDenied()
+
     def history(self, actor):
         clause, params = runs_visibility(actor)
         with self.connection() as db:
+            self._validate_actor(db, actor, "run.history", "run", None)
             return [
                 dict(r)
                 for r in db.execute(
@@ -273,6 +302,7 @@ class Store:
     def tasks(self, actor):
         clause, params = tasks_visibility(actor)
         with self.connection() as db:
+            self._validate_actor(db, actor, "task.list", "task", None)
             return [
                 dict(r)
                 for r in db.execute(
@@ -285,6 +315,7 @@ class Store:
     def get(self, actor, key):
         denied = False
         with self.connection() as db:
+            self._validate_actor(db, actor, "run.view", "run", key)
             row = db.execute("SELECT * FROM runs WHERE id=?", (key,)).fetchone()
             run = dict(row) if row is not None else None
             if run is None or not can_view_run(actor, run):
@@ -318,6 +349,7 @@ class Store:
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             try:
+                self._validate_actor(db, actor, "review.revise", "run", key)
                 row = db.execute("SELECT * FROM runs WHERE id=?", (key,)).fetchone()
                 run = dict(row) if row is not None else None
                 if run is None or not can_view_run(actor, run):
@@ -401,72 +433,7 @@ class Store:
         top_k=4,
         links=(),
     ):
-        if not can_execute(actor):
-            self._record_deny(actor, "run.execute", "run", None, "forbidden")
-            raise PermissionDenied()
         links = list(links or ())
-        failure = None
-        with self.connection() as db:
-            if parent is not None:
-                prow_row = db.execute(
-                    "SELECT * FROM runs WHERE id=?", (parent,)
-                ).fetchone()
-                prow = dict(prow_row) if prow_row is not None else None
-                if prow is None or not can_view_run(actor, prow):
-                    failure = (
-                        NotFound(),
-                        "run.retry",
-                        parent,
-                        "parent_not_found",
-                    )
-                elif not can_retry_parent(actor, prow):
-                    failure = (
-                        PermissionDenied(),
-                        "run.retry",
-                        parent,
-                        "parent_forbidden",
-                    )
-                elif prow["scenario"] != scenario:
-                    failure = (
-                        ValueError("重试任务需与父任务同场景"),
-                        "run.retry",
-                        parent,
-                        "parent_scenario_mismatch",
-                    )
-                elif prow["status"] == "running":
-                    failure = (
-                        ValueError("父任务尚未结束，暂不可重试"),
-                        "run.retry",
-                        parent,
-                        "parent_running",
-                    )
-            if failure is None:
-                for link in links:
-                    link_row = db.execute(
-                        "SELECT * FROM runs WHERE id=?", (link,)
-                    ).fetchone()
-                    row = dict(link_row) if link_row is not None else None
-                    if row is None or not can_view_run(actor, row):
-                        failure = (
-                            NotFound(),
-                            "run.link",
-                            link,
-                            "link_not_found",
-                        )
-                        break
-                    if not can_link_upstream(actor, row):
-                        failure = (
-                            PermissionDenied(),
-                            "run.link",
-                            link,
-                            "link_forbidden",
-                        )
-                        break
-        if failure is not None:
-            exc, action, resource_id, reason = failure
-            self._record_deny(actor, action, "run", resource_id, reason)
-            raise exc
-
         key = uuid4().hex
         settings = Settings()
         config = {
@@ -478,71 +445,145 @@ class Store:
             "dataset": "sample-v1",
             "sources": links,
         }
-        conflict = False
+        failure = None
+        prior_id = None
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             try:
-                prior = db.execute(
-                    "SELECT id,owner_id FROM runs WHERE request_key=?", (request,)
-                ).fetchone()
-                if prior is not None:
-                    owner = prior["owner_id"]
-                    actor_id = getattr(actor, "id", None)
-                    if (
-                        owner is not None
-                        and isinstance(actor_id, str)
-                        and actor_id
-                        and owner == actor_id
-                    ):
-                        db.execute("ROLLBACK")
-                        return prior["id"]
-                    db.execute("ROLLBACK")
-                    conflict = True
-                else:
-                    mode = "local_model" if model else "rules"
-                    db.execute(
-                        """INSERT INTO runs
-                           (id,request_key,parent_id,scenario,mode,input_json,
-                            config_json,owner_id)
-                           VALUES(?,?,?,?,?,?,?,?)""",
-                        (
-                            key,
-                            request,
+                self._validate_actor(db, actor, "run.execute", "run", None)
+                if not can_execute(actor):
+                    failure = (
+                        PermissionDenied(),
+                        "run.execute",
+                        None,
+                        "forbidden",
+                    )
+                if failure is None and parent is not None:
+                    prow_row = db.execute(
+                        "SELECT * FROM runs WHERE id=?", (parent,)
+                    ).fetchone()
+                    prow = dict(prow_row) if prow_row is not None else None
+                    if prow is None or not can_view_run(actor, prow):
+                        failure = (
+                            NotFound(),
+                            "run.retry",
                             parent,
-                            scenario,
-                            mode,
-                            encode(payload),
-                            encode(config),
-                            getattr(actor, "id", None),
-                        ),
-                    )
-                    audit.append(
-                        db,
-                        AuditEvent(
-                            action=audit.RUN_START,
-                            resource_type="run",
-                            resource_id=key,
-                            outcome="allow",
-                            actor_id=getattr(actor, "id", None),
-                            actor_name=_actor_name(actor),
-                            detail={
-                                "run_id": key,
-                                "scenario": scenario,
-                                "parent_id": parent,
-                                "mode": mode,
-                            },
-                        ),
-                    )
+                            "parent_not_found",
+                        )
+                    elif not can_retry_parent(actor, prow):
+                        failure = (
+                            PermissionDenied(),
+                            "run.retry",
+                            parent,
+                            "parent_forbidden",
+                        )
+                    elif prow["scenario"] != scenario:
+                        failure = (
+                            ValueError("重试任务需与父任务同场景"),
+                            "run.retry",
+                            parent,
+                            "parent_scenario_mismatch",
+                        )
+                    elif prow["status"] == "running":
+                        failure = (
+                            ValueError("父任务尚未结束，暂不可重试"),
+                            "run.retry",
+                            parent,
+                            "parent_running",
+                        )
+                if failure is None:
+                    for link in links:
+                        link_row = db.execute(
+                            "SELECT * FROM runs WHERE id=?", (link,)
+                        ).fetchone()
+                        row = dict(link_row) if link_row is not None else None
+                        if row is None or not can_view_run(actor, row):
+                            failure = (
+                                NotFound(),
+                                "run.link",
+                                link,
+                                "link_not_found",
+                            )
+                            break
+                        if not can_link_upstream(actor, row):
+                            failure = (
+                                PermissionDenied(),
+                                "run.link",
+                                link,
+                                "link_forbidden",
+                            )
+                            break
+                if failure is None:
+                    prior = db.execute(
+                        "SELECT id,owner_id FROM runs WHERE request_key=?",
+                        (request,),
+                    ).fetchone()
+                    if prior is not None:
+                        owner = prior["owner_id"]
+                        actor_id = getattr(actor, "id", None)
+                        if (
+                            owner is not None
+                            and isinstance(actor_id, str)
+                            and actor_id
+                            and owner == actor_id
+                        ):
+                            prior_id = prior["id"]
+                        else:
+                            failure = (
+                                PermissionDenied(),
+                                "run.execute",
+                                request,
+                                "request_key_conflict",
+                            )
+                    else:
+                        mode = "local_model" if model else "rules"
+                        db.execute(
+                            """INSERT INTO runs
+                               (id,request_key,parent_id,scenario,mode,input_json,
+                                config_json,owner_id)
+                               VALUES(?,?,?,?,?,?,?,?)""",
+                            (
+                                key,
+                                request,
+                                parent,
+                                scenario,
+                                mode,
+                                encode(payload),
+                                encode(config),
+                                getattr(actor, "id", None),
+                            ),
+                        )
+                        audit.append(
+                            db,
+                            AuditEvent(
+                                action=audit.RUN_START,
+                                resource_type="run",
+                                resource_id=key,
+                                outcome="allow",
+                                actor_id=getattr(actor, "id", None),
+                                actor_name=_actor_name(actor),
+                                detail={
+                                    "run_id": key,
+                                    "scenario": scenario,
+                                    "parent_id": parent,
+                                    "mode": mode,
+                                },
+                            ),
+                        )
+                if failure is not None or prior_id is not None:
+                    db.execute("ROLLBACK")
+                else:
                     db.execute("COMMIT")
             except BaseException:
                 if db.in_transaction:
                     db.execute("ROLLBACK")
                 raise
-        if conflict:
-            self._record_deny(
-                actor, "run.execute", "run", request, "request_key_conflict"
-            )
-            raise PermissionDenied()
+        if failure is not None:
+            exc, action, resource_id, reason = failure
+            self._record_deny(actor, action, "run", resource_id, reason)
+            raise exc
+        if prior_id is not None:
+            return prior_id
 
         start = time.monotonic()
         status = "review"
@@ -643,9 +684,10 @@ class Store:
         return key
 
     def log_export(self, actor, key, format):
-        if format not in ("json", "markdown"):
-            raise ValueError("不支持的导出格式")
         with self.connection() as db:
+            self._validate_actor(db, actor, "export.run", "run", key)
+            if format not in ("json", "markdown"):
+                raise ValueError("不支持的导出格式")
             row = db.execute("SELECT * FROM runs WHERE id=?", (key,)).fetchone()
             run = dict(row) if row is not None else None
             allowed = run is not None and can_export_run(actor, run)
@@ -669,9 +711,13 @@ class Store:
         return result
 
     def audit_entries(self, actor, filters=None):
+        with self.connection() as db:
+            self._validate_actor(db, actor, "audit.view", "audit", None)
         return audit.query_entries(self.path, actor, filters)
 
     def export_audit(self, actor, format="json", filters=None):
+        with self.connection() as db:
+            self._validate_actor(db, actor, "export.audit", "audit", None)
         if not can_export_audit(actor):
             self._record_deny(actor, "export.audit", "audit", None, "forbidden")
             raise PermissionDenied()
@@ -698,6 +744,8 @@ class Store:
         return payload
 
     def verify_audit(self, actor):
+        with self.connection() as db:
+            self._validate_actor(db, actor, "audit.verify", "audit", None)
         if not can_verify_audit(actor):
             self._record_deny(actor, "audit.verify", "audit", None, "forbidden")
             raise PermissionDenied()
@@ -712,12 +760,14 @@ class Store:
         error=None,
         detail=None,
     ):
+        attempted = (
+            action
+            if isinstance(action, str) and action.startswith("index.")
+            else f"index.{action}"
+        )
+        with self.connection() as db:
+            self._validate_actor(db, actor, attempted, "index", None)
         if not can_manage_index(actor):
-            attempted = (
-                action
-                if isinstance(action, str) and action.startswith("index.")
-                else f"index.{action}"
-            )
             self._record_deny(actor, attempted, "index", None, "forbidden")
             raise PermissionDenied()
         actions = {

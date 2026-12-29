@@ -343,6 +343,55 @@ def test_query_and_export_helpers_respect_visibility(db):
         export_payload(db, unknown)
 
 
+def test_verify_chain_detects_middle_delete(db):
+    for i in range(4):
+        record_independent(db, sys_event("test.event", {"i": i}))
+    assert [
+        r[0] for r in db.execute("SELECT id FROM audit_log ORDER BY id")
+    ] == [1, 2, 3, 4]
+    db.execute("DROP TRIGGER audit_no_delete")
+    db.execute("DELETE FROM audit_log WHERE id=2")
+    result = verify_chain(db)
+    assert result["ok"] is False
+    # 删除中间行后，其后的第一行 prev_hash 与前一有效行的 entry_hash 断链。
+    assert result["first_bad_id"] == 3
+    assert "prev_hash" in result["reason"]
+
+
+def test_verify_chain_detects_forged_middle_insert(db):
+    for i in range(4):
+        record_independent(db, sys_event("test.event", {"i": i}))
+    db.execute("DROP TRIGGER audit_no_delete")
+    db.execute("DELETE FROM audit_log WHERE id=3")
+    prev_hash = db.execute(
+        "SELECT entry_hash FROM audit_log WHERE id=2"
+    ).fetchone()[0]
+    db.execute(
+        """INSERT INTO audit_log
+           (id,created_at,actor_id,actor_name,action,resource_type,
+            resource_id,outcome,detail_json,prev_hash,entry_hash)
+           VALUES(3,?,?,?,?,?,?,?,?,?,?)""",
+        (
+            "2026-01-01T00:00:09Z",
+            None,
+            "system",
+            "test.event",
+            "database",
+            "db",
+            "allow",
+            canonical({"forged": True}),
+            prev_hash,
+            "f" * 64,
+        ),
+    )
+    rows = db.execute("SELECT id FROM audit_log ORDER BY id").fetchall()
+    assert [r[0] for r in rows] == [1, 2, 3, 4]
+    result = verify_chain(db)
+    assert result["ok"] is False
+    assert result["first_bad_id"] == 3
+    assert "entry_hash" in result["reason"]
+
+
 def test_event_action_constants_cover_design():
     expected = {
         "SYSTEM_MIGRATE",

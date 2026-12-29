@@ -193,7 +193,27 @@ def _actor_name(actor) -> str:
 
 
 def _require_admin(db, actor, attempted_action, resource_id=None, clock=None) -> None:
-    if can_manage_users(actor):
+    actor_id = getattr(actor, "id", None)
+    row = None
+    if isinstance(actor_id, str) and actor_id:
+        row = db.execute(
+            "SELECT id, username, role, active, session_version FROM users WHERE id=?",
+            (actor_id,),
+        ).fetchone()
+    reason = None
+    if row is None:
+        reason = "session_invalid"
+    else:
+        db_role, db_active, db_version = row[2], row[3], row[4]
+        actor_role = getattr(actor, "role", None)
+        actor_version = getattr(actor, "session_version", None)
+        if db_active != 1 or db_role != actor_role:
+            reason = "session_invalid"
+        elif actor_version is not None and actor_version != db_version:
+            reason = "session_invalid"
+        elif not can_manage_users(actor) or db_role != "admin":
+            reason = "forbidden"
+    if reason is None:
         return
     audit.record_independent(
         db,
@@ -208,7 +228,7 @@ def _require_admin(db, actor, attempted_action, resource_id=None, clock=None) ->
                 "attempted_action": attempted_action,
                 "resource_type": "user",
                 "resource_id": resource_id,
-                "reason": "forbidden",
+                "reason": reason,
             },
             created_at=utc_now(clock),
         ),
@@ -445,7 +465,7 @@ def resolve_session(target, user_id, session_version) -> Actor | None:
         return None
     if role not in ROLES:
         return None
-    return Actor(uid, uname, role)
+    return Actor(uid, uname, role, stored_version)
 
 
 def record_logout(target, actor, clock=None) -> dict:

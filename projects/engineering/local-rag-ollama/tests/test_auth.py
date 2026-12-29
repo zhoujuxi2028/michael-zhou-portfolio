@@ -350,7 +350,7 @@ def test_admin_unlock_and_reset_password(db, admin_actor, make_actor, clock):
 def test_disable_enable_and_reset_session_version(db, admin_actor, make_actor, clock):
     actor = make_actor("operator", username="sess_user", password=PASSWORD)
     assert auth.resolve_session(db, actor.id, 1) == Actor(
-        actor.id, actor.username, "operator"
+        actor.id, actor.username, "operator", 1
     )
     disabled = auth.disable_user(db, admin_actor, actor.id, clock=clock)
     assert disabled["active"] == 0
@@ -363,7 +363,7 @@ def test_disable_enable_and_reset_session_version(db, admin_actor, make_actor, c
     assert enabled["session_version"] == 2
     assert auth.resolve_session(db, actor.id, 1) is None
     assert auth.resolve_session(db, actor.id, 2) == Actor(
-        actor.id, actor.username, "operator"
+        actor.id, actor.username, "operator", 2
     )
 
     reset = auth.reset_password(
@@ -372,7 +372,7 @@ def test_disable_enable_and_reset_session_version(db, admin_actor, make_actor, c
     assert reset["session_version"] == 3
     assert auth.resolve_session(db, actor.id, 2) is None
     assert auth.resolve_session(db, actor.id, 3) == Actor(
-        actor.id, actor.username, "operator"
+        actor.id, actor.username, "operator", 3
     )
     assert auth.resolve_session(db, "missing-id", 1) is None
     assert auth.resolve_session(db, actor.id, None) is None
@@ -391,6 +391,7 @@ def test_role_change_immediate_without_session_version_bump(
     current = auth.resolve_session(db, actor.id, 1)
     assert current is not None
     assert current.role == "reviewer"
+    assert current.session_version == 1
     assert can_execute(current) is False
     event = db.execute(
         """SELECT actor_id, resource_id, detail_json FROM audit_log
@@ -417,10 +418,16 @@ def test_last_admin_and_self_protection(db, admin_actor, make_actor, clock):
     second = make_actor("admin", username="second_admin")
     updated = auth.disable_user(db, second, admin_actor.id, clock=clock)
     assert updated["active"] == 0
-    with pytest.raises(ValueError):
+    # 被停用的旧管理员会话不再能执行管理操作（Minor-1 会话重查）。
+    with pytest.raises(PermissionDenied):
         auth.change_user_role(db, admin_actor, second.id, "operator", clock=clock)
-    with pytest.raises(ValueError):
+    with pytest.raises(PermissionDenied):
         auth.disable_user(db, admin_actor, second.id, clock=clock)
+    # 最后一名启用管理员仍受自我保护约束（ValueError 而非权限拒绝）。
+    with pytest.raises(ValueError):
+        auth.change_user_role(db, second, second.id, "operator", clock=clock)
+    with pytest.raises(ValueError):
+        auth.disable_user(db, second, second.id, clock=clock)
     still = db.execute(
         "SELECT role, active FROM users WHERE id=?", (second.id,)
     ).fetchone()
@@ -531,4 +538,82 @@ def test_record_logout_writes_audit(db, make_actor, clock):
     assert row["action"] == "auth.logout"
     assert row["outcome"] == "allow"
     assert row["actor_id"] == actor.id
+    assert verify_chain(db)["ok"] is True
+
+
+def _last_deny(db):
+    row = db.execute(
+        """SELECT actor_id, detail_json FROM audit_log
+           WHERE action='access.deny' ORDER BY id DESC LIMIT 1"""
+    ).fetchone()
+    return row["actor_id"], json.loads(row["detail_json"])
+
+
+def test_management_rechecks_db_state_for_reset_demoted_and_disabled_admin(
+    db, admin_actor, make_actor, clock
+):
+    # 重置密码：旧 session_version 的管理员 Actor 立即失效。
+    reset_admin = make_actor("admin", username="reset_admin", password=PASSWORD)
+    reset = auth.reset_password(
+        db, admin_actor, reset_admin.id, "NewPass!456", clock=clock
+    )
+    assert reset["session_version"] == reset_admin.session_version + 1
+    with pytest.raises(PermissionDenied):
+        auth.create_user(
+            db, reset_admin, "sneaky_reset", PASSWORD, "operator", clock=clock
+        )
+    actor_id, detail = _last_deny(db)
+    assert actor_id == reset_admin.id
+    assert detail["attempted_action"] == "user.create"
+    assert detail["reason"] == "session_invalid"
+    assert (
+        db.execute(
+            "SELECT count(*) FROM users WHERE username='sneaky_reset'"
+        ).fetchone()[0]
+        == 0
+    )
+    fresh_reset = auth.resolve_session(db, reset_admin.id, 2)
+    assert fresh_reset == Actor(
+        reset_admin.id, reset_admin.username, "admin", 2
+    )
+    assert any(
+        u["id"] == reset_admin.id for u in auth.list_users(db, fresh_reset)
+    )
+
+    # 角色降级：旧 admin Actor 角色不匹配 → session_invalid；
+    # 新 resolve_session 立即以 reviewer 身份被拒绝（forbidden）。
+    demoted = make_actor("admin", username="demoted_admin")
+    auth.change_user_role(db, admin_actor, demoted.id, "reviewer", clock=clock)
+    with pytest.raises(PermissionDenied):
+        auth.list_users(db, demoted)
+    actor_id, detail = _last_deny(db)
+    assert actor_id == demoted.id
+    assert detail["attempted_action"] == "user.list"
+    assert detail["reason"] == "session_invalid"
+    current = auth.resolve_session(db, demoted.id, 1)
+    assert current == Actor(demoted.id, demoted.username, "reviewer", 1)
+    with pytest.raises(PermissionDenied):
+        auth.list_users(db, current)
+    actor_id, detail = _last_deny(db)
+    assert actor_id == demoted.id
+    assert detail["reason"] == "forbidden"
+
+    # 停用：旧 admin Actor 被拒绝；重新启用后旧版本仍无效，新版本有效。
+    disabled = make_actor("admin", username="disabled_admin")
+    auth.disable_user(db, admin_actor, disabled.id, clock=clock)
+    with pytest.raises(PermissionDenied):
+        auth.unlock_user(db, disabled, admin_actor.id, clock=clock)
+    actor_id, detail = _last_deny(db)
+    assert actor_id == disabled.id
+    assert detail["attempted_action"] == "user.unlock"
+    assert detail["reason"] == "session_invalid"
+    auth.enable_user(db, admin_actor, disabled.id, clock=clock)
+    with pytest.raises(PermissionDenied):
+        auth.list_users(db, disabled)
+    actor_id, detail = _last_deny(db)
+    assert actor_id == disabled.id
+    assert detail["reason"] == "session_invalid"
+    resolved = auth.resolve_session(db, disabled.id, 2)
+    assert resolved == Actor(disabled.id, disabled.username, "admin", 2)
+    assert any(u["id"] == disabled.id for u in auth.list_users(db, resolved))
     assert verify_chain(db)["ok"] is True

@@ -99,7 +99,12 @@ def admin_user(db, clock):
 def admin_actor(admin_user):
     from lab.permissions import Actor
 
-    return Actor(admin_user["id"], admin_user["username"], admin_user["role"])
+    return Actor(
+        admin_user["id"],
+        admin_user["username"],
+        admin_user["role"],
+        admin_user["session_version"],
+    )
 
 
 @pytest.fixture
@@ -113,6 +118,11 @@ def make_actor(db, admin_actor, clock):
         counter["n"] += 1
         name = username or f"{role}_{counter['n']}"
         user = create_user(db, admin_actor, name, password, role, clock=clock)
-        return Actor(user["id"], user["username"], user["role"])
+        return Actor(
+            user["id"],
+            user["username"],
+            user["role"],
+            user["session_version"],
+        )
 
     return factory
