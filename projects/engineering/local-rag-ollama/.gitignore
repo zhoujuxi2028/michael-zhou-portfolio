@@ -3,3 +3,6 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Enterprise AI Agent Lab 本地状态与导出
+.lab/
