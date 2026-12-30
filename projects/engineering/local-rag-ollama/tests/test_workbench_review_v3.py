@@ -17,27 +17,11 @@ PASSWORD = "Passw0rd!2026"
 
 
 def generator_content():
-    sections = {
-        "D1": "负责部门待指定",
-        "D2": "批次{{batch}}，离线{{offline_events}}条，去重{{unique_devices}}台，设备{{device_counts}}",
-        "D3": "隔离待复验批次",
-        "D4": "根因{{root_cause_status}}",
-        "D5": "根据复现结果制定措施",
-        "D6": "逐台回归",
-        "D7": "增加同类回归",
-        "D8": "等待人工签字",
-    }
     return json.dumps(
         {
-            "sections": sections,
-            "used_fact_keys": [
-                "batch",
-                "offline_events",
-                "unique_devices",
-                "device_counts",
-                "root_cause_status",
-            ],
-            "cautions": [],
+            "D3": "隔离待复验批次",
+            "D5": "根据复现结果制定措施",
+            "D7": "增加同类回归",
         },
         ensure_ascii=False,
     )

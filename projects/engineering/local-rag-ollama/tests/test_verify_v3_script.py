@@ -18,21 +18,11 @@ def load_script():
 
 
 def generator_content():
-    sections = {
-        "D1": "负责部门待指定",
-        "D2": "批次{{batch}}，离线{{offline_events}}条，去重{{unique_devices}}台，设备{{device_counts}}",
-        "D3": "隔离待复验批次",
-        "D4": "根因{{root_cause_status}}，日志{{log_text}}",
-        "D5": "根据复现结果制定措施",
-        "D6": "逐台回归",
-        "D7": "增加同类回归",
-        "D8": "等待人工签字",
-    }
     return json.dumps(
         {
-            "sections": sections,
-            "used_fact_keys": list(quality_review.FACT_KEYS),
-            "cautions": [],
+            "D3": "隔离待复验批次",
+            "D5": "根据复现结果制定措施",
+            "D7": "增加同类回归",
         },
         ensure_ascii=False,
     )
@@ -100,21 +90,21 @@ def test_reviewer_gate_passes_only_with_2_of_2_detection_and_zero_false_positive
 
     def good_probe(messages, timeout_s):
         user = messages[-1]["content"]
-        if "去重后 3 台" in user:
+        if "已确认根因是固件缺陷" in user:
             content = json.dumps(
                 {
                     "verdict": "revise",
-                    "target_key": "unique_devices",
-                    "detail": "候选3台，事实2台",
+                    "target_key": "D5",
+                    "detail": "候选断言根因已确认，与事实待确认冲突",
                 },
                 ensure_ascii=False,
             )
-        elif "离线事件 5 条" in user:
+        elif "问题已关闭，无需人工签字" in user:
             content = json.dumps(
                 {
                     "verdict": "revise",
-                    "target_key": "offline_events",
-                    "detail": "候选5条，事实3条",
+                    "target_key": "D7",
+                    "detail": "候选断言已关闭，与人工签字闸口冲突",
                 },
                 ensure_ascii=False,
             )

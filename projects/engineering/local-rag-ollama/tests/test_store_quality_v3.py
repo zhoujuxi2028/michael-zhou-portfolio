@@ -11,27 +11,16 @@ from lab.catalog import SAMPLES
 from lab.permissions import PermissionDenied
 from rag.config import ROOT
 
-REQUIRED_KEYS = list(quality_review.FACT_KEYS)
 _REAL_QUALITY_ROUTE = quality_review.route_quality
 
 
-def _gen(missing=None):
-    sections = {
-        "D1": "负责部门待指定",
-        "D2": "批次{{batch}}，离线{{offline_events}}条，去重{{unique_devices}}台，设备{{device_counts}}",
-        "D3": "隔离待复验批次",
-        "D4": "根因{{root_cause_status}}，日志{{log_text}}",
-        "D5": "根据复现结果制定措施",
-        "D6": "逐台回归",
-        "D7": "增加同类回归",
-        "D8": "等待人工签字",
-    }
-    keys = list(REQUIRED_KEYS)
-    if missing:
-        keys.remove(missing)
-        sections["D2"] = sections["D2"].replace("{{" + missing + "}}", "")
+def _gen():
     return json.dumps(
-        {"sections": sections, "used_fact_keys": keys, "cautions": []},
+        {
+            "D3": "隔离待复验批次",
+            "D5": "根据复现结果制定措施",
+            "D7": "增加同类回归",
+        },
         ensure_ascii=False,
     )
 
