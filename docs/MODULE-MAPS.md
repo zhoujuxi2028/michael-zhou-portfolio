@@ -15,7 +15,7 @@
 | edi-reporting-demo | [CLAUDE.md](../projects/data/edi-reporting-demo/CLAUDE.md) | `edi/cli.py`；标准库实现，样本匿名化 |
 | gjb-dev-standards-lab | [CLAUDE.md](../projects/engineering/gjb-dev-standards-lab/CLAUDE.md) | `lessons/` + `scripts/check_docs.py`；学习项目，不构成合规结论 |
 | ai-security-evaluation-demo | [README.md](../projects/engineering/ai-security-evaluation-demo/README.md#模块地图) | `src/server.js` 接收固定用例，调用本地 Ollama 并保存复测记录 |
-| local-rag-ollama | [CLAUDE.md](../projects/engineering/local-rag-ollama/CLAUDE.md) | `rag/` + `lab/` + `app.py`；九场景工作台、本地三角色权限/审计、Ollama + Chroma、V2 `expense` 工具路由、V3 8D 单角色/记忆、V4 离线回放与 CI 质量门禁；不接外部 API |
+| local-rag-ollama | [CLAUDE.md](../projects/engineering/local-rag-ollama/CLAUDE.md) | `rag/` + `lab/` + `app.py`；九场景工作台、本地三角色权限/审计、Ollama + Chroma、V2 `expense` 工具路由、V3 8D 单角色/记忆、V4 离线回放与 CI 质量门禁、V5 本机安全加固；不接外部 API |
 
 ## 更新约定
 

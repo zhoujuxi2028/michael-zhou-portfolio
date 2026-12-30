@@ -29,6 +29,8 @@
 
 **V4 实施结论（2026-12-30，Stage 4 完成）**：新增版本化数据集 `datasets/v4-replay-v1.json`（九类 normal+boundary 18 例）、离线回放/报告 `v4-replay-report-1`、基线趋势与质量门禁；CI `local-rag` job 在 demo 前执行 `v4_replay --gate`，失败/缺项/基线回归非零阻断。全量回归 274 passed、V1 契约 5 OK；两次回放报告归一化后一致，正常 18/18 通过，注入失败 17/18 非零退出并阻断 demo，基线回归识别 `expense_normal_1` 并拒绝。回放不调用模型/网络；本机模型基准继续独立非 CI。详见 [`v4-replay-verification.md`](v4-replay-verification.md)。
 
+**V5 实施结论（2026-12-30，Stage 4 完成）**：原部署身份/权限扩展方向暂缓/不适用（本机单进程 Demo 由 V1.1 覆盖）；重定义 V5 为当前版本安全加固 S1–S7：威胁模型、本机 Ollama/网络隔离、权限/IDOR 矩阵、提示注入/模型边界、记忆/审计完整性、文档/回放输入上限与错误脱敏。全量回归 **281 passed**、V1 契约 5 OK、V4 回放 18/18、demo 退出码 0；真实模型/浏览器/正式词表 CI 未在 V5 重跑，残余风险（无 TLS/SSO/多进程、OS 管理员可读本地文件、PDF/DOCX 未沙箱化）已记录。详见 [`v5-security-verification.md`](v5-security-verification.md)。
+
 ## 测量与设计评审
 
 - 每次报告给出提交版本、样例版本、模型及参数、环境、样本数和未完成数。固定流程与模型流程分开统计。成功率分母为计划执行的任务数，故障不得算作成功。
