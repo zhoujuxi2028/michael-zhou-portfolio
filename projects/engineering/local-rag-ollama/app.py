@@ -9,7 +9,7 @@ from uuid import uuid4
 
 import streamlit as st
 
-from lab import audit, auth
+from lab import audit, auth, quality_review
 from lab.audit import AuditEvent
 from lab.catalog import HINTS, SAMPLES, TITLES
 from lab.links import SOURCES, import_rows
@@ -447,6 +447,50 @@ def edit(db, actor, history):
             st.caption("仅本机只读工具，失败自动回退固定流程")
         else:
             st.caption("固定流程 · 本地计算与模板草稿")
+    elif kind == "quality":
+        previous_route = previous["config"].get("route") if previous else None
+        options = ["固定流程", "本地模型单角色", "本地模型生成 + 独立复核（可选）"]
+        index = (
+            2
+            if previous_route == quality_review.ROUTE_DUAL
+            else 1
+            if previous_route == quality_review.ROUTE_SINGLE
+            else 0
+        )
+        execute_mode = st.radio(
+            "执行方式", options, horizontal=True, index=index
+        )
+        if execute_mode == "本地模型单角色":
+            route = quality_review.ROUTE_SINGLE
+            model = st.text_input(
+                "对话模型",
+                previous["config"]["model"]
+                if previous and previous["config"].get("model")
+                else settings.chat_model,
+            )
+            if not model.strip():
+                st.warning("请输入模型名称")
+                return
+            st.caption(
+                "本地模型单角色 · 仅填写 D3/D5/D7 非事实措辞 · 失败回退固定流程"
+            )
+        elif execute_mode.startswith("本地模型生成 + 独立复核"):
+            route = quality_review.ROUTE_DUAL
+            model = st.text_input(
+                "对话模型",
+                previous["config"]["model"]
+                if previous and previous["config"].get("model")
+                else settings.chat_model,
+            )
+            if not model.strip():
+                st.warning("请输入模型名称")
+                return
+            st.caption(
+                "可选双角色 · 程序固定 8D + 非事实措辞生成/复核 · 最多 2 轮 · "
+                "失败回退单角色/固定流程"
+            )
+        else:
+            st.caption("固定流程 · 本地计算与模板草稿")
     else:
         st.caption("固定流程 · 本地计算与模板草稿")
     if kind in SOURCES and not previous:
@@ -502,6 +546,72 @@ def edit(db, actor, history):
             go("record", selected=run_id)
 
 
+def memory_panel(db, actor, row):
+    key = row["id"]
+    out = row["output"]
+    st.subheader("人工确认记忆")
+    if row["owner_id"] is None:
+        st.caption("legacy 记录不可确认或撤销记忆，仅管理员只读查看。")
+        return
+    snapshot = out.get("fact_snapshot") or quality_review.fact_snapshot(
+        row["input"], out
+    )
+    keys = list(quality_review.FACT_KEYS)
+    selected = st.selectbox(
+        "选择确认事实",
+        keys,
+        format_func=lambda k: f"{k} = {snapshot.get(k)}",
+        key=f"memory-fact-{key}",
+    )
+    expires = st.text_input(
+        "过期时间（可选 UTC，如 2027-01-01T00:00:00Z）",
+        value="",
+        key=f"memory-expires-{key}",
+    )
+    if st.button("确认保存为记忆", key=f"memory-confirm-{key}"):
+        try:
+            db.confirm_memory(
+                actor,
+                key,
+                selected,
+                snapshot[selected],
+                expires_at=(expires.strip() or None),
+            )
+        except Exception as exc:  # noqa: BLE001
+            st.error(str(exc))
+        else:
+            st.rerun()
+    try:
+        items = [
+            m
+            for m in db.memories(actor, include_inactive=True)
+            if m["run_id"] == key
+        ]
+    except LabError:
+        items = []
+    for item in items:
+        st.caption(
+            f"已保存记忆 · {item['fact_key']} = {item['fact_value']} · "
+            f"{item['effective_status']} · 确认人 {item['confirmed_by']}"
+        )
+        st.json(
+            {
+                "source_snapshot": item["source_snapshot"],
+                "source_digest": item["source_digest"],
+                "expires_at": item["expires_at"],
+                "revoked_at": item["revoked_at"],
+            }
+        )
+        if item["effective_status"] == "active" and item["valid"]:
+            if st.button("撤销记忆", key=f"memory-revoke-{item['id']}"):
+                try:
+                    db.revoke_memory(actor, item["id"])
+                except LabError as exc:
+                    st.error(str(exc))
+                else:
+                    st.rerun()
+
+
 def record(db, actor):
     selected = state.get("selected")
     if not selected:
@@ -511,6 +621,10 @@ def record(db, actor):
     key = row["id"]
     out = row["output"]
     is_tool_route = row["config"].get("route") == "tool_route"
+    is_quality_route = row["config"].get("route") in (
+        quality_review.ROUTE_SINGLE,
+        quality_review.ROUTE_DUAL,
+    )
     route_trace_step = next(
         (step for step in row["steps"] if step["tool"] == "route.trace"),
         None,
@@ -552,6 +666,15 @@ def record(db, actor):
             f"调用 模型 {route_payload.get('model_calls', 0)} / 工具 {route_tool_count} · "
             f"耗时 {route_payload.get('elapsed_ms', 0)} ms"
         )
+    if is_quality_route:
+        st.caption(
+            f"8D 模型路径（{row['config'].get('route')}）· "
+            f"请求 {route_payload.get('requested_mode')} · "
+            f"实际 {route_payload.get('review_mode')} · "
+            f"复核 {route_payload.get('review_rounds', 0)} 轮 · "
+            f"调用 {route_payload.get('model_calls', 0)} 次 · "
+            f"耗时 {route_payload.get('model_elapsed_ms', 0)} ms"
+        )
     if owner_id is None:
         st.info("legacy 记录：迁移前 V1 历史，仅管理员可见与操作。")
     if row["error"]:
@@ -559,6 +682,11 @@ def record(db, actor):
     if is_tool_route and route_payload.get("fallback_used"):
         st.warning(
             "工具路由失败，已回退固定流程 · "
+            f"原因：{route_payload.get('fallback_reason')}"
+        )
+    if is_quality_route and route_payload.get("fallback_used"):
+        st.warning(
+            "8D 模型路径失败，已回退固定流程 · "
             f"原因：{route_payload.get('fallback_reason')}"
         )
     if row["parent_id"] and st.button("查看上次执行"):
@@ -577,6 +705,9 @@ def record(db, actor):
         if is_tool_route:
             st.caption("程序事实（只读）")
             st.json(out["facts"])
+        if is_quality_route:
+            st.caption("程序事实（只读）")
+            st.json(out.get("fact_snapshot") or {})
         if "counts" in out["facts"]:
             counts = out["facts"]["counts"]
             for device, count in sorted(counts.items()):
@@ -607,6 +738,24 @@ def record(db, actor):
                     "trace": route_payload.get("trace", []),
                     "model_raw": route_payload.get("model_raw", []),
                     "elapsed_ms": route_payload.get("elapsed_ms", 0),
+                }
+            )
+    if is_quality_route:
+        with st.expander("复核轨迹"):
+            st.caption("模型原文仅留档，不参与事实")
+            st.json(
+                {
+                    "route": route_payload.get("route"),
+                    "route_version": route_payload.get("route_version"),
+                    "requested_mode": route_payload.get("requested_mode"),
+                    "review_mode": route_payload.get("review_mode"),
+                    "fallback_used": route_payload.get("fallback_used"),
+                    "fallback_reason": route_payload.get("fallback_reason"),
+                    "review_rounds": route_payload.get("review_rounds", 0),
+                    "model_calls": route_payload.get("model_calls", 0),
+                    "model_elapsed_ms": route_payload.get("model_elapsed_ms", 0),
+                    "trace": route_payload.get("trace", []),
+                    "model_raw": route_payload.get("model_raw", []),
                 }
             )
     with st.expander("执行步骤与参数"):
@@ -692,6 +841,13 @@ def record(db, actor):
                     "markdown",
                 ),
             )
+    if (
+        row["scenario"] == "quality"
+        and row["status"] == "review"
+        and actor.role != "reviewer"
+        and out is not None
+    ):
+        memory_panel(db, actor, row)
     if can_export_run(actor, row):
         st.download_button(
             "下载完整记录 JSON",
@@ -868,6 +1024,18 @@ def tasks_page(db, actor):
     if actor.role == "reviewer":
         st.info("复核员仅可只读查看全部非 legacy 任务清单。")
     st.dataframe(db.tasks(actor))
+    if actor.role != "reviewer":
+        st.subheader("我的记忆")
+        items = db.memories(actor, include_inactive=True)
+        if not items:
+            st.caption("暂无记忆")
+        for item in items:
+            st.write(
+                f"{item['fact_key']} = {item['fact_value']} · "
+                f"{item['effective_status']} · "
+                f"来源 {item['source_snapshot'].get('schema')} · "
+                f"确认于 {item['confirmed_at']}"
+            )
 
 
 def history_page(actor, history):

@@ -1,6 +1,7 @@
 """单进程工作台。每次写入单独提交，推理期间不持有数据库锁。"""
 
 import json
+import re
 import sqlite3
 import time
 from contextlib import closing, contextmanager
@@ -9,7 +10,7 @@ from uuid import uuid4
 from rag.config import ROOT, Settings
 from rag.qa import answer
 
-from . import audit, router
+from . import audit, quality_review, router
 from .audit import AuditEvent
 from .permissions import (
     NotFound,
@@ -30,7 +31,80 @@ from .scenarios import execute
 from .tools import MAX_RESPONSE_BYTES, MAX_STEPS, TOOL_TIMEOUT_MS
 
 V2_SQL = ROOT / "docs/v2-storage.sql"
+V3_SQL = ROOT / "docs/v3-storage.sql"
 INVALID_VERSION_MESSAGE = "无法识别任务数据库版本，停止写入"
+_V2_TO_V3_STATEMENTS = (
+    """CREATE TABLE memories (
+      id TEXT PRIMARY KEY NOT NULL,
+      owner_id TEXT NOT NULL REFERENCES users(id),
+      run_id TEXT NOT NULL REFERENCES runs(id),
+      fact_key TEXT NOT NULL CHECK(length(trim(fact_key)) BETWEEN 1 AND 64),
+      fact_value_json TEXT NOT NULL CHECK(json_valid(fact_value_json)),
+      source_snapshot_json TEXT NOT NULL CHECK(json_valid(source_snapshot_json)),
+      source_hash TEXT NOT NULL CHECK(length(source_hash)=64),
+      confirmed_by TEXT NOT NULL REFERENCES users(id),
+      confirmed_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'active'
+        CHECK(status IN ('active','revoked','expired')),
+      expires_at TEXT,
+      revoked_at TEXT,
+      revoked_by TEXT REFERENCES users(id),
+      CHECK((status='revoked')=(revoked_at IS NOT NULL)),
+      CHECK(status!='revoked' OR revoked_by IS NOT NULL),
+      CHECK(status='revoked' OR (revoked_at IS NULL AND revoked_by IS NULL)),
+      CHECK(status!='expired' OR expires_at IS NOT NULL)
+    )""",
+    """CREATE UNIQUE INDEX memory_active_identity
+      ON memories(owner_id,run_id,fact_key) WHERE status='active'""",
+    """CREATE INDEX memory_owner_status
+      ON memories(owner_id,status,confirmed_at DESC)""",
+    """CREATE TRIGGER memory_owner_guard BEFORE INSERT ON memories
+    WHEN NOT EXISTS (
+      SELECT 1 FROM runs WHERE id=NEW.run_id AND owner_id=NEW.owner_id
+        AND owner_id IS NOT NULL AND scenario='quality' AND status='review'
+    )
+    BEGIN
+      SELECT RAISE(ABORT,'memory owner mismatch');
+    END""",
+    """CREATE TRIGGER memory_update_guard BEFORE UPDATE ON memories
+    WHEN OLD.status!='active'
+      OR NEW.status NOT IN ('revoked','expired')
+      OR NEW.id!=OLD.id
+      OR NEW.owner_id IS NOT OLD.owner_id
+      OR NEW.run_id!=OLD.run_id
+      OR NEW.fact_key!=OLD.fact_key
+      OR NEW.fact_value_json!=OLD.fact_value_json
+      OR NEW.source_snapshot_json!=OLD.source_snapshot_json
+      OR NEW.source_hash!=OLD.source_hash
+      OR NEW.confirmed_by IS NOT OLD.confirmed_by
+      OR NEW.confirmed_at!=OLD.confirmed_at
+      OR (NEW.expires_at IS NOT OLD.expires_at AND NOT (
+           NEW.status='expired' AND OLD.expires_at IS NULL
+           AND NEW.expires_at IS NOT NULL))
+      OR (NEW.revoked_at IS NOT OLD.revoked_at AND NOT NEW.status='revoked')
+      OR (NEW.revoked_by IS NOT OLD.revoked_by AND NOT NEW.status='revoked')
+      OR (NEW.status='revoked' AND (NEW.revoked_at IS NULL OR NEW.revoked_by IS NULL))
+      OR (NEW.status='expired' AND NEW.expires_at IS NULL)
+      OR (NEW.status='expired' AND (
+           NEW.revoked_at IS NOT NULL OR NEW.revoked_by IS NOT NULL))
+    BEGIN
+      SELECT RAISE(ABORT,'invalid memory transition');
+    END""",
+    """CREATE TRIGGER memory_no_delete BEFORE DELETE ON memories
+    BEGIN
+      SELECT RAISE(ABORT,'memories are append/invalidate only');
+    END""",
+)
+_V3_REQUIRED_OBJECTS = {
+    "table": {"memories"},
+    "index": {"memory_active_identity", "memory_owner_status"},
+    "trigger": {
+        "memory_owner_guard",
+        "memory_update_guard",
+        "memory_no_delete",
+    },
+}
+_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 TRACE_EVENT_FIELDS = frozenset(
     {
         "event",
@@ -242,6 +316,84 @@ def _recover_running(db):
         raise
 
 
+def _v3_schema_valid(db) -> bool:
+    for kind, required in _V3_REQUIRED_OBJECTS.items():
+        names = {
+            row[0]
+            for row in db.execute(
+                "SELECT name FROM sqlite_master WHERE type=?", (kind,)
+            )
+        }
+        if not required <= names:
+            return False
+    return True
+
+
+def _ensure_v3_schema(db):
+    for statement in _V2_TO_V3_STATEMENTS:
+        db.execute(statement)
+
+
+def _backup_before_v3(path):
+    backup = f"{path}.pre-v3.bak"
+    src = sqlite3.connect(path, timeout=5)
+    try:
+        dst = sqlite3.connect(backup)
+        try:
+            src.backup(dst)
+        finally:
+            dst.close()
+    finally:
+        src.close()
+    return backup
+
+
+def _quality_baseline(payload):
+    return execute("quality", payload)
+
+
+def _memory_source_for(run_id, fact_key, payload, baseline):
+    snapshot = quality_review.source_snapshot(run_id, fact_key, payload, baseline)
+    return snapshot, quality_review.source_digest(snapshot)
+
+
+def _parse_memory_expiry(value):
+    if value is None:
+        return None
+    if not isinstance(value, str) or not _UTC_RE.fullmatch(value):
+        raise ValueError("过期时间需为 UTC Z 格式")
+    return audit.parse_utc(value)
+
+
+def _memory_effective(row, now, payload, baseline):
+    if row["status"] != "active":
+        return row["status"], False
+    try:
+        expires = (
+            audit.parse_utc(row["expires_at"])
+            if row["expires_at"] is not None
+            else None
+        )
+    except (TypeError, ValueError):
+        return "expired", False
+    if expires is not None and expires <= now:
+        return "expired", False
+    try:
+        stored = json.loads(row["source_snapshot_json"])
+        expected, digest = _memory_source_for(
+            row["run_id"], row["fact_key"], payload, baseline
+        )
+    except Exception:  # noqa: BLE001 — 来源异常视为失效
+        return "expired", False
+    if (
+        row["source_hash"] != digest
+        or quality_review.canonical_json(stored)
+        != quality_review.canonical_json(expected)
+    ):
+        return "expired", False
+    return "active", True
+
+
 def _truncate_text(value, limit):
     if value is None:
         return None
@@ -406,7 +558,12 @@ class Store:
                 db.executescript(V2_SQL.read_text(encoding="utf8"))
             elif version == 1:
                 _migrate_v1(db)
-            elif version != 2:
+            elif version == 2:
+                pass
+            elif version == 3:
+                if not _v3_schema_valid(db):
+                    raise ValueError(INVALID_VERSION_MESSAGE)
+            else:
                 raise ValueError(INVALID_VERSION_MESSAGE)
             _recover_running(db)
 
@@ -465,6 +622,379 @@ class Store:
             actor, attempted_action, resource_type, resource_id, reason
         )
         raise PermissionDenied()
+
+    def _record_memory_deny(
+        self,
+        actor,
+        attempted_action,
+        resource_type,
+        resource_id,
+        reason,
+        clock=None,
+    ):
+        with self.connection() as db:
+            return audit.record_independent(
+                db,
+                AuditEvent(
+                    action=audit.MEMORY_DENY,
+                    resource_type=resource_type,
+                    resource_id=None if resource_id is None else str(resource_id),
+                    outcome="deny",
+                    actor_id=_existing_actor_id(db, actor),
+                    actor_name=_actor_name(actor),
+                    detail={
+                        "attempted_action": attempted_action,
+                        "resource_type": resource_type,
+                        "resource_id": None
+                        if resource_id is None
+                        else str(resource_id),
+                        "reason": reason,
+                    },
+                ),
+                clock=clock,
+            )
+
+    @staticmethod
+    def _memory_permission_reason(actor, run):
+        role = getattr(actor, "role", None)
+        if role == "reviewer":
+            return "forbidden"
+        if role == "admin":
+            return None
+        if role == "operator":
+            if run is None or run.get("owner_id") != getattr(actor, "id", None):
+                return "not_found"
+            return None
+        return "not_found"
+
+    def confirm_memory(
+        self,
+        actor,
+        run_key,
+        fact_key,
+        expected_fact_value,
+        expires_at=None,
+        clock=None,
+    ):
+        if fact_key not in quality_review.FACT_KEYS:
+            raise ValueError("无效的事实键")
+        now = audit.clock_datetime(clock)
+        now_text = audit.format_utc(now)
+        expires_dt = _parse_memory_expiry(expires_at)
+        if expires_dt is not None and expires_dt <= now:
+            raise ValueError("过期时间需晚于当前时间")
+        expires_text = audit.format_utc(expires_dt) if expires_dt else None
+
+        with self.connection() as db:
+            self._validate_actor(db, actor, "memory.confirm", "run", run_key)
+            row = db.execute("SELECT * FROM runs WHERE id=?", (run_key,)).fetchone()
+            run = dict(row) if row is not None else None
+        reason = self._memory_permission_reason(actor, run)
+        if reason:
+            self._record_memory_deny(
+                actor, "memory.confirm", "run", run_key, reason
+            )
+            if reason == "not_found":
+                raise NotFound()
+            raise PermissionDenied()
+        if run.get("owner_id") is None:
+            self._record_memory_deny(
+                actor, "memory.confirm", "run", run_key, "legacy_forbidden"
+            )
+            raise PermissionDenied()
+        if run["scenario"] != "quality" or run["status"] != "review":
+            raise ValueError("仅可确认可复核的 8D 运行事实")
+        payload = json.loads(run["input_json"])
+        try:
+            baseline = _quality_baseline(payload)
+        except Exception as exc:  # noqa: BLE001
+            raise ValueError("来源运行无法重算确定性基准") from exc
+        snapshot = quality_review.fact_snapshot(payload, baseline)
+        actual_value = snapshot[fact_key]
+        if quality_review.canonical_json(
+            expected_fact_value
+        ) != quality_review.canonical_json(actual_value):
+            raise ValueError("确认值与当前确定性事实不一致")
+
+        with self.connection() as db:
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version not in (2, 3):
+            raise ValueError(INVALID_VERSION_MESSAGE)
+        if version == 2:
+            _backup_before_v3(self.path)
+
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                self._validate_actor(db, actor, "memory.confirm", "run", run_key)
+                row = db.execute(
+                    "SELECT * FROM runs WHERE id=?", (run_key,)
+                ).fetchone()
+                run = dict(row) if row is not None else None
+                reason = self._memory_permission_reason(actor, run)
+                if reason or run is None or run.get("owner_id") is None:
+                    raise PermissionDenied()
+                current_version = db.execute("PRAGMA user_version").fetchone()[0]
+                if current_version == 2:
+                    _ensure_v3_schema(db)
+                    audit.append(
+                        db,
+                        AuditEvent(
+                            action=audit.SYSTEM_MIGRATE,
+                            resource_type="database",
+                            outcome="allow",
+                            actor_id=None,
+                            actor_name="system",
+                            detail={"from": 2, "to": 3, "backup": True},
+                        ),
+                        clock=clock,
+                    )
+                    db.execute("PRAGMA user_version = 3")
+                elif current_version != 3:
+                    raise ValueError(INVALID_VERSION_MESSAGE)
+
+                existing = None
+                old_rows = db.execute(
+                    """SELECT * FROM memories
+                       WHERE owner_id=? AND run_id=? AND fact_key=?
+                         AND status='active'""",
+                    (run["owner_id"], run_key, fact_key),
+                ).fetchall()
+                for old in old_rows:
+                    effective, valid = _memory_effective(
+                        old, now, payload, baseline
+                    )
+                    if effective == "active" and valid:
+                        existing = old
+                        break
+                    db.execute(
+                        """UPDATE memories SET status='expired', expires_at=?
+                           WHERE id=?""",
+                        (old["expires_at"] or now_text, old["id"]),
+                    )
+                    audit.append(
+                        db,
+                        AuditEvent(
+                            action=audit.MEMORY_REVOKE,
+                            resource_type="memory",
+                            resource_id=old["id"],
+                            outcome="allow",
+                            actor_id=getattr(actor, "id", None),
+                            actor_name=_actor_name(actor),
+                            detail={
+                                "memory_id": old["id"],
+                                "fact_key": old["fact_key"],
+                                "owner_id": old["owner_id"],
+                                "reason": "expired",
+                            },
+                        ),
+                        clock=clock,
+                    )
+                if existing is not None:
+                    db.execute("COMMIT")
+                    return existing["id"]
+
+                source_snapshot, digest = _memory_source_for(
+                    run_key, fact_key, payload, baseline
+                )
+                memory_id = uuid4().hex
+                db.execute(
+                    """INSERT INTO memories
+                       (id,owner_id,run_id,fact_key,fact_value_json,
+                        source_snapshot_json,source_hash,confirmed_by,
+                        confirmed_at,status,expires_at)
+                       VALUES(?,?,?,?,?,?,?,?,?,'active',?)""",
+                    (
+                        memory_id,
+                        run["owner_id"],
+                        run_key,
+                        fact_key,
+                        encode(actual_value),
+                        encode(source_snapshot),
+                        digest,
+                        getattr(actor, "id", None),
+                        now_text,
+                        expires_text,
+                    ),
+                )
+                audit.append(
+                    db,
+                    AuditEvent(
+                        action=audit.MEMORY_CONFIRM,
+                        resource_type="memory",
+                        resource_id=memory_id,
+                        outcome="allow",
+                        actor_id=getattr(actor, "id", None),
+                        actor_name=_actor_name(actor),
+                        detail={
+                            "memory_id": memory_id,
+                            "run_id": run_key,
+                            "fact_key": fact_key,
+                            "source_digest": digest,
+                            "owner_id": run["owner_id"],
+                        },
+                    ),
+                    clock=clock,
+                )
+                db.execute("COMMIT")
+                return memory_id
+            except BaseException:
+                if db.in_transaction:
+                    db.execute("ROLLBACK")
+                raise
+
+    def revoke_memory(self, actor, memory_id, clock=None):
+        with self.connection() as db:
+            self._validate_actor(db, actor, "memory.revoke", "memory", memory_id)
+            row = db.execute(
+                "SELECT * FROM memories WHERE id=?", (memory_id,)
+            ).fetchone()
+        memory = dict(row) if row is not None else None
+        role = getattr(actor, "role", None)
+        if role == "reviewer":
+            self._record_memory_deny(
+                actor, "memory.revoke", "memory", memory_id, "forbidden"
+            )
+            raise PermissionDenied()
+        if memory is None:
+            self._record_memory_deny(
+                actor, "memory.revoke", "memory", memory_id, "not_found"
+            )
+            raise NotFound()
+        if role != "admin" and memory["owner_id"] != getattr(actor, "id", None):
+            self._record_memory_deny(
+                actor, "memory.revoke", "memory", memory_id, "not_found"
+            )
+            raise NotFound()
+        if memory["status"] != "active":
+            return None
+        now = audit.clock_datetime(clock)
+        now_text = audit.format_utc(now)
+        reason = "manual"
+        if memory["expires_at"] is not None:
+            try:
+                if audit.parse_utc(memory["expires_at"]) <= now:
+                    reason = "expired"
+            except (TypeError, ValueError):
+                reason = "expired"
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                current = db.execute(
+                    "SELECT status FROM memories WHERE id=?", (memory_id,)
+                ).fetchone()
+                if current is None:
+                    raise NotFound()
+                if current["status"] == "active":
+                    db.execute(
+                        """UPDATE memories
+                           SET status='revoked', revoked_at=?, revoked_by=?
+                           WHERE id=? AND status='active'""",
+                        (now_text, getattr(actor, "id", None), memory_id),
+                    )
+                    audit.append(
+                        db,
+                        AuditEvent(
+                            action=audit.MEMORY_REVOKE,
+                            resource_type="memory",
+                            resource_id=memory_id,
+                            outcome="allow",
+                            actor_id=getattr(actor, "id", None),
+                            actor_name=_actor_name(actor),
+                            detail={
+                                "memory_id": memory_id,
+                                "fact_key": memory["fact_key"],
+                                "owner_id": memory["owner_id"],
+                                "reason": reason,
+                            },
+                        ),
+                        clock=clock,
+                    )
+                db.execute("COMMIT")
+                return None
+            except BaseException:
+                if db.in_transaction:
+                    db.execute("ROLLBACK")
+                raise
+
+    def memories(self, actor, include_inactive=False, clock=None):
+        now = audit.clock_datetime(clock)
+        role = getattr(actor, "role", None)
+        denied = None
+        with self.connection() as db:
+            self._validate_actor(db, actor, "memory.list", "memory", None)
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if role == "reviewer":
+                denied = "forbidden"
+                rows = []
+            elif version != 3:
+                rows = []
+            elif role == "admin":
+                rows = db.execute(
+                    "SELECT * FROM memories ORDER BY confirmed_at DESC, id"
+                ).fetchall()
+            elif role == "operator":
+                rows = db.execute(
+                    """SELECT * FROM memories WHERE owner_id=?
+                       ORDER BY confirmed_at DESC, id""",
+                    (getattr(actor, "id", None),),
+                ).fetchall()
+            else:
+                rows = []
+        if denied:
+            self._record_memory_deny(
+                actor, "memory.list", "memory", None, denied
+            )
+            raise PermissionDenied()
+        by_run = {}
+        items = []
+        for row in rows:
+            record = dict(row)
+            run_id = record["run_id"]
+            if run_id not in by_run:
+                with self.connection() as db:
+                    run_row = db.execute(
+                        "SELECT input_json FROM runs WHERE id=?", (run_id,)
+                    ).fetchone()
+                try:
+                    payload = (
+                        json.loads(run_row["input_json"])
+                        if run_row is not None
+                        else None
+                    )
+                    baseline = _quality_baseline(payload) if payload else None
+                except Exception:  # noqa: BLE001
+                    payload, baseline = None, None
+                by_run[run_id] = (payload, baseline)
+            payload, baseline = by_run[run_id]
+            if baseline is None:
+                effective, valid = "expired", False
+            else:
+                effective, valid = _memory_effective(
+                    record, now, payload, baseline
+                )
+            if not include_inactive and not (effective == "active" and valid):
+                continue
+            items.append(
+                {
+                    "id": record["id"],
+                    "owner_id": record["owner_id"],
+                    "run_id": run_id,
+                    "fact_key": record["fact_key"],
+                    "fact_value": json.loads(record["fact_value_json"]),
+                    "source_snapshot": json.loads(record["source_snapshot_json"]),
+                    "source_digest": record["source_hash"],
+                    "confirmed_by": record["confirmed_by"],
+                    "confirmed_at": record["confirmed_at"],
+                    "status": record["status"],
+                    "effective_status": effective,
+                    "valid": valid,
+                    "expires_at": record["expires_at"],
+                    "revoked_at": record["revoked_at"],
+                    "revoked_by": record["revoked_by"],
+                }
+            )
+        return items
 
     def history(self, actor):
         clause, params = runs_visibility(actor)
@@ -615,8 +1145,16 @@ class Store:
         links=(),
         route="fixed",
     ):
-        if route not in ("fixed", "tool_route") or (
+        if route not in (
+            "fixed",
+            "tool_route",
+            quality_review.ROUTE_SINGLE,
+            quality_review.ROUTE_DUAL,
+        ) or (
             route == "tool_route" and scenario != "expense"
+        ) or (
+            route in (quality_review.ROUTE_SINGLE, quality_review.ROUTE_DUAL)
+            and scenario != "quality"
         ):
             raise ValueError("无效的工具路由参数")
         links = list(links or ())
@@ -643,6 +1181,38 @@ class Store:
                 "max_model_calls": 2,
                 "tool_timeout_ms": TOOL_TIMEOUT_MS,
                 "max_response_bytes": MAX_RESPONSE_BYTES,
+                "sources": links,
+            }
+        elif route in (quality_review.ROUTE_SINGLE, quality_review.ROUTE_DUAL):
+            model = (
+                model.strip()
+                if isinstance(model, str) and model.strip()
+                else settings.chat_model
+            )
+            dual = route == quality_review.ROUTE_DUAL
+            config = {
+                "version": "1.0",
+                "dataset": "sample-v1",
+                "route": route,
+                "route_version": quality_review.ROUTE_VERSION,
+                "model": model,
+                "top_k": top_k,
+                "threshold": settings.max_distance,
+                "embedding": settings.embed_model,
+                "temperature": quality_review.TEMPERATURE,
+                "format_json": True,
+                "max_review_rounds": (
+                    quality_review.MAX_REVIEW_ROUNDS if dual else 0
+                ),
+                "max_model_calls": (
+                    quality_review.MAX_MODEL_CALLS_DUAL
+                    if dual
+                    else quality_review.MAX_MODEL_CALLS_SINGLE
+                ),
+                "model_timeout_s": quality_review.MODEL_TIMEOUT_S,
+                "model_total_timeout_s": 300,
+                "max_response_bytes": quality_review.MAX_RESPONSE_BYTES,
+                "max_prompt_bytes": quality_review.MAX_PROMPT_BYTES,
                 "sources": links,
             }
         else:
@@ -748,7 +1318,12 @@ class Store:
                     else:
                         mode = (
                             "local_model"
-                            if route == "tool_route" or model
+                            if route in (
+                                "tool_route",
+                                quality_review.ROUTE_SINGLE,
+                                quality_review.ROUTE_DUAL,
+                            )
+                            or model
                             else "rules"
                         )
                         db.execute(
@@ -773,8 +1348,8 @@ class Store:
                             "parent_id": parent,
                             "mode": mode,
                         }
-                        if route == "tool_route":
-                            start_detail["route"] = "tool_route"
+                        if route != "fixed":
+                            start_detail["route"] = route
                         audit.append(
                             db,
                             AuditEvent(
@@ -976,6 +1551,139 @@ class Store:
                                 "tool_call_count": len(calls),
                                 "model_calls": int(
                                     result.get("model_calls") or 0
+                                ),
+                                "elapsed_ms": max(
+                                    0, int(result.get("elapsed_ms") or 0)
+                                ),
+                            },
+                        ),
+                    )
+                    db.execute("COMMIT")
+                except BaseException:
+                    if db.in_transaction:
+                        db.execute("ROLLBACK")
+                    raise
+            return key
+
+        if route in (quality_review.ROUTE_SINGLE, quality_review.ROUTE_DUAL):
+            result = quality_review.route_quality(
+                payload, settings, model, route=route
+            )
+            status = result.get("status")
+            error = result.get("error")
+            out = result.get("output")
+            summary = {
+                "route": route,
+                "route_version": quality_review.ROUTE_VERSION,
+                "requested_mode": result.get("requested_mode"),
+                "review_mode": result.get("review_mode"),
+                "status": status,
+                "fallback_used": bool(result.get("fallback_used")),
+                "fallback_reason": result.get("fallback_reason"),
+                "review_rounds": int(result.get("review_rounds") or 0),
+                "model_calls": int(result.get("model_calls") or 0),
+                "model_elapsed_ms": int(result.get("model_elapsed_ms") or 0),
+                "elapsed_ms": max(0, int(result.get("elapsed_ms") or 0)),
+                "error": error,
+            }
+            step_result = dict(summary)
+            if out is None:
+                step_result["trace"] = list(result.get("trace") or [])
+                step_result["model_raw"] = list(result.get("model_raw") or [])
+            with self.connection() as db:
+                db.execute("BEGIN IMMEDIATE")
+                try:
+                    db.execute(
+                        """INSERT INTO steps
+                           (run_id,seq,tool,args_json,result_json,elapsed_ms)
+                           VALUES(?,?,?,?,?,?)""",
+                        (
+                            key,
+                            1,
+                            "quality.model",
+                            encode(payload),
+                            encode(step_result),
+                            max(0, int(result.get("elapsed_ms") or 0)),
+                        ),
+                    )
+                    stored_out = None
+                    if out is not None:
+                        stored_out = dict(out)
+                        stored_out.update(
+                            {
+                                "route": route,
+                                "route_version": quality_review.ROUTE_VERSION,
+                                "requested_mode": result.get("requested_mode"),
+                                "review_mode": result.get("review_mode"),
+                                "fallback_used": bool(
+                                    result.get("fallback_used")
+                                ),
+                                "fallback_reason": result.get(
+                                    "fallback_reason"
+                                ),
+                                "review_rounds": int(
+                                    result.get("review_rounds") or 0
+                                ),
+                                "model_calls": int(
+                                    result.get("model_calls") or 0
+                                ),
+                                "model_elapsed_ms": int(
+                                    result.get("model_elapsed_ms") or 0
+                                ),
+                                "elapsed_ms": max(
+                                    0, int(result.get("elapsed_ms") or 0)
+                                ),
+                                "trace": list(result.get("trace") or []),
+                                "model_raw": list(
+                                    result.get("model_raw") or []
+                                ),
+                            }
+                        )
+                    db.execute(
+                        """UPDATE runs SET finished_at=CURRENT_TIMESTAMP,
+                           status=?,output_json=?,error=? WHERE id=?""",
+                        (
+                            status,
+                            encode(stored_out) if stored_out else None,
+                            error,
+                            key,
+                        ),
+                    )
+                    audit.append(
+                        db,
+                        AuditEvent(
+                            action=audit.RUN_FINISH,
+                            resource_type="run",
+                            resource_id=key,
+                            outcome="allow",
+                            actor_id=getattr(actor, "id", None),
+                            actor_name=_actor_name(actor),
+                            detail={
+                                "run_id": key,
+                                "status": status,
+                                "error": error,
+                                "citations": (
+                                    len(out.get("citations", [])) if out else 0
+                                ),
+                                "route": route,
+                                "requested_mode": result.get(
+                                    "requested_mode"
+                                ),
+                                "review_mode": result.get("review_mode"),
+                                "fallback_used": bool(
+                                    result.get("fallback_used")
+                                ),
+                                "fallback_reason": result.get(
+                                    "fallback_reason"
+                                ),
+                                "review_rounds": int(
+                                    result.get("review_rounds") or 0
+                                ),
+                                "model_calls": int(
+                                    result.get("model_calls") or 0
+                                ),
+                                "model_elapsed_ms": int(
+                                    result.get("model_elapsed_ms") or 0
                                 ),
                                 "elapsed_ms": max(
                                     0, int(result.get("elapsed_ms") or 0)
