@@ -160,12 +160,12 @@
 
 ## LRO — local-rag-ollama
 
-> 详见 `projects/engineering/local-rag-ollama/docs/v3-8d-review-scope.md`、`projects/engineering/local-rag-ollama/docs/v3-8d-review-design.md`、`projects/engineering/local-rag-ollama/docs/v3-8d-review-verification.md`、`projects/engineering/local-rag-ollama/docs/v4-replay-quality-gates-scope.md`、`projects/engineering/local-rag-ollama/docs/v4-replay-quality-gates-design.md`
+> 详见 `projects/engineering/local-rag-ollama/docs/v3-8d-review-scope.md`、`projects/engineering/local-rag-ollama/docs/v3-8d-review-design.md`、`projects/engineering/local-rag-ollama/docs/v3-8d-review-verification.md`、`projects/engineering/local-rag-ollama/docs/v4-replay-quality-gates-scope.md`、`projects/engineering/local-rag-ollama/docs/v4-replay-quality-gates-design.md`、`projects/engineering/local-rag-ollama/docs/v4-replay-verification.md`
 
 | 编号 | 描述 | 状态 |
 |------|------|------|
 | `REQ-LRO-01` | V3：8D 程序固定 + 单角色模型非事实措辞（保留）；双角色 reviewer 门禁未通过不推广；人工确认事实记忆与配对评估（Stage 4 完成） | ✅ Stage 5 已合并 PR #208 |
-| `REQ-LRO-02` | V4：版本化数据集批量回放、报告趋势/追踪、质量门禁与 CI 阻断；本机模型基准独立 | 🟡 Stage 2 |
+| `REQ-LRO-02` | V4：版本化数据集批量回放、报告趋势/追踪、质量门禁与 CI 阻断；本机模型基准独立（Stage 4 完成） | 🟡 Stage 4 |
 
 ---
 
