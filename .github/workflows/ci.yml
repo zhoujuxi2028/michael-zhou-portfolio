@@ -294,4 +294,5 @@ jobs:
       # Tests run offline against a local SQLite/Chroma fixture; no Ollama or browser is required.
       - run: python -m pytest tests -q
       - run: python -m unittest discover -s docs -p 'check_v1_*.py' -v
+      - run: python scripts/v4_replay.py --dataset datasets/v4-replay-v1.json --gate
       - run: python scripts/demo.py > /dev/null
