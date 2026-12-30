@@ -4,7 +4,7 @@
 >
 > 完整台账（优先级 / 类型 / 状态）见 [requirements/req-register.md](./requirements/req-register.md)。
 >
-> 状态：🟡 进行中 | 最后更新：2026-12-28
+> 状态：🟡 进行中 | 最后更新：2026-12-30
 
 ---
 
@@ -23,8 +23,9 @@
 | `GJB` | gjb-dev-standards-lab | 3 |
 | `AIES` | ai-security-evaluation-demo | 1 |
 | `DAR` | dual-agent-dev-review-demo | 1 |
+| `LRO` | local-rag-ollama | 1 |
 | `REPO` | 仓库级 | 4 |
-| **合计** | | **49** |
+| **合计** | | **50** |
 
 ---
 
@@ -154,6 +155,16 @@
 | 编号 | 描述 | 状态 |
 |------|------|------|
 | `REQ-DAR-001` | Writer / Reviewer 双 Agent 开发-审查闭环演示：冻结 spec、预跑双报告、Qoder Writer/Reviewer agent 与 Skill（#1070） | ✅ |
+
+---
+
+## LRO — local-rag-ollama
+
+> 详见 `projects/engineering/local-rag-ollama/docs/v3-8d-review-scope.md`、`projects/engineering/local-rag-ollama/docs/v3-8d-review-design.md`
+
+| 编号 | 描述 | 状态 |
+|------|------|------|
+| `REQ-LRO-01` | V3：8D 可选本地模型生成 + 独立复核双角色、人工确认事实记忆与同输入配对评估（Stage 2 设计待确认） | 🟡 Stage 2 |
 
 ---
 
