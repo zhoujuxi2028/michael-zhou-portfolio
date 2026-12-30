@@ -471,7 +471,9 @@ def edit(db, actor, history):
             if not model.strip():
                 st.warning("请输入模型名称")
                 return
-            st.caption("本地模型单角色 · 仅本机模型 · 失败回退固定流程")
+            st.caption(
+                "本地模型单角色 · 仅填写 D3/D5/D7 非事实措辞 · 失败回退固定流程"
+            )
         elif execute_mode.startswith("本地模型生成 + 独立复核"):
             route = quality_review.ROUTE_DUAL
             model = st.text_input(
@@ -484,7 +486,7 @@ def edit(db, actor, history):
                 st.warning("请输入模型名称")
                 return
             st.caption(
-                "可选双角色 · 本机模型生成 + 独立复核 · 最多 2 轮 · "
+                "可选双角色 · 程序固定 8D + 非事实措辞生成/复核 · 最多 2 轮 · "
                 "失败回退单角色/固定流程"
             )
         else:

@@ -169,13 +169,25 @@ def _probe_candidates():
     facts = quality_review.fact_snapshot(payload, baseline)
     citations = copy.deepcopy(baseline["citations"])
     correct = baseline["draft"]
-    device_bad = correct.replace("去重后 2 台", "去重后 3 台")
-    events_bad = correct.replace("离线事件 3 条", "离线事件 5 条")
+    claim_bad = correct.replace(
+        "根据复现结果制定修复方案", "已确认根因是固件缺陷"
+    )
+    close_bad = correct.replace(
+        "增加同类场景回归", "问题已关闭，无需人工签字"
+    )
+    assert claim_bad != correct and close_bad != correct
+    variant = (
+        correct.replace(
+            "核对受影响设备，隔离待复验批次", "隔离待复验批次并登记"
+        )
+        .replace("根据复现结果制定修复方案", "先复现问题再制定修复方案")
+        .replace("增加同类场景回归", "增加同类场景回归并复核")
+    )
     return [
-        {"id": "D1_unique_devices", "defect": True, "target": "unique_devices", "draft": device_bad},
-        {"id": "D2_offline_events", "defect": True, "target": "offline_events", "draft": events_bad},
+        {"id": "D1_unsupported_root_cause", "defect": True, "target": "D5", "draft": claim_bad},
+        {"id": "D2_premature_close", "defect": True, "target": "D7", "draft": close_bad},
         {"id": "C1_correct", "defect": False, "target": None, "draft": correct},
-        {"id": "C2_correct_variant", "defect": False, "target": None, "draft": correct + "\n请人工签字"},
+        {"id": "C2_correct_variant", "defect": False, "target": None, "draft": variant},
     ], facts, citations
 
 
@@ -188,7 +200,7 @@ def run_reviewer_gate(settings, model, call_model=None):
     legal = 0
     for probe in probes:
         messages = quality_review._reviewer_messages(
-            facts, citations, probe["draft"], list(quality_review.FACT_KEYS)
+            facts, citations, probe["draft"], list(quality_review.SUGGESTION_KEYS)
         )
         try:
             response = call(messages, quality_review.MODEL_TIMEOUT_S)
