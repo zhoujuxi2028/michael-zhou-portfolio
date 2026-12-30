@@ -387,6 +387,7 @@ def edit(db, actor, history):
     payload = dict(previous["input"] if previous else SAMPLES[kind])
     links = previous["config"]["sources"] if previous else []
     model = None
+    route = "fixed"
     k = settings.top_k
     if kind == "knowledge":
         mode = st.radio(
@@ -422,6 +423,30 @@ def edit(db, actor, history):
             st.caption(
                 "请在侧栏建立索引。住宿标准由制度规则核对，其他问题按证据调用模型。"
             )
+    elif kind == "expense":
+        previous_route = bool(
+            previous and previous["config"].get("route") == "tool_route"
+        )
+        execute_mode = st.radio(
+            "执行方式",
+            ["固定流程", "模型工具路由（本地只读工具）"],
+            horizontal=True,
+            index=int(previous_route),
+        )
+        if execute_mode.startswith("模型工具路由"):
+            route = "tool_route"
+            model = st.text_input(
+                "对话模型",
+                previous["config"]["model"]
+                if previous and previous["config"].get("model")
+                else settings.chat_model,
+            )
+            if not model.strip():
+                st.warning("请输入模型名称")
+                return
+            st.caption("仅本机只读工具，失败自动回退固定流程")
+        else:
+            st.caption("固定流程 · 本地计算与模板草稿")
     else:
         st.caption("固定流程 · 本地计算与模板草稿")
     if kind in SOURCES and not previous:
@@ -464,7 +489,15 @@ def edit(db, actor, history):
         if st.form_submit_button("执行任务", type="primary"):
             with st.spinner("正在执行并保存本机记录…"):
                 run_id = db.run(
-                    actor, kind, payload, request, parent_id, model, k, links
+                    actor,
+                    kind,
+                    payload,
+                    request,
+                    parent_id,
+                    model,
+                    k,
+                    links,
+                    route=route,
                 )
             go("record", selected=run_id)
 
@@ -477,6 +510,20 @@ def record(db, actor):
     row = db.get(actor, selected)
     key = row["id"]
     out = row["output"]
+    is_tool_route = row["config"].get("route") == "tool_route"
+    route_trace_step = next(
+        (step for step in row["steps"] if step["tool"] == "route.trace"),
+        None,
+    )
+    route_payload = (
+        out
+        if out is not None
+        else (
+            route_trace_step["result"]
+            if route_trace_step and isinstance(route_trace_step.get("result"), dict)
+            else {}
+        )
+    )
     notice = state.pop("export_notice", None)
     if notice:
         st.success(notice)
@@ -495,10 +542,25 @@ def record(db, actor):
         f"{statuses[row['status']]} · {row['config']['model'] or '固定流程'} · "
         f"{row['started_at']} UTC · {key[:7]} · 所有者：{owner_label}"
     )
+    if is_tool_route:
+        format_label = "JSON" if row["config"].get("format_json") else "文本"
+        route_tool_count = len(route_payload.get("tool_calls") or [])
+        st.caption(
+            "模型工具路由（local_model）· "
+            f"模型 {row['config'].get('model') or '未记录'} · "
+            f"格式 {format_label} · "
+            f"调用 模型 {route_payload.get('model_calls', 0)} / 工具 {route_tool_count} · "
+            f"耗时 {route_payload.get('elapsed_ms', 0)} ms"
+        )
     if owner_id is None:
         st.info("legacy 记录：迁移前 V1 历史，仅管理员可见与操作。")
     if row["error"]:
         st.error(row["error"])
+    if is_tool_route and route_payload.get("fallback_used"):
+        st.warning(
+            "工具路由失败，已回退固定流程 · "
+            f"原因：{route_payload.get('fallback_reason')}"
+        )
     if row["parent_id"] and st.button("查看上次执行"):
         go("record", selected=row["parent_id"])
     if (
@@ -512,6 +574,9 @@ def record(db, actor):
             st.warning(warning)
         st.subheader("原始结果")
         st.text(out["draft"])
+        if is_tool_route:
+            st.caption("程序事实（只读）")
+            st.json(out["facts"])
         if "counts" in out["facts"]:
             counts = out["facts"]["counts"]
             for device, count in sorted(counts.items()):
@@ -522,11 +587,57 @@ def record(db, actor):
         for i, cite in enumerate(out["citations"], 1):
             with st.expander(f"[{i}] {cite['source']}"):
                 st.text(cite["text"])
+    if is_tool_route:
+        with st.expander("工具路由轨迹"):
+            st.caption("模型原文仅留档，不参与事实")
+            st.json(
+                {
+                    "route": route_payload.get("route", "tool_route"),
+                    "route_version": route_payload.get("route_version", "2"),
+                    "status": route_payload.get("status", row["status"]),
+                    "error": route_payload.get("error", row["error"]),
+                    "model": row["config"].get("model"),
+                    "format_json": row["config"].get("format_json"),
+                    "temperature": row["config"].get("temperature"),
+                    "model_calls": route_payload.get("model_calls", 0),
+                    "fallback_used": route_payload.get("fallback_used", False),
+                    "fallback_reason": route_payload.get("fallback_reason"),
+                    "tool_calls": route_payload.get("tool_calls", []),
+                    "tool_result": route_payload.get("tool_result", []),
+                    "trace": route_payload.get("trace", []),
+                    "model_raw": route_payload.get("model_raw", []),
+                    "elapsed_ms": route_payload.get("elapsed_ms", 0),
+                }
+            )
     with st.expander("执行步骤与参数"):
         st.json(row["config"])
         for step in row["steps"]:
             st.write(f"{step['tool']} · {step['elapsed_ms']} ms")
             st.json(step)
+    if row["status"] == "review":
+        revisions = row["revisions"]
+        review_stats = {
+            "revision_count": len(revisions),
+            "edit_count": sum(1 for r in revisions if r["decision"] == "edit"),
+            "accept_count": sum(
+                1 for r in revisions if r["decision"] == "accept"
+            ),
+            "return_count": sum(
+                1 for r in revisions if r["decision"] == "return"
+            ),
+            "note_present_count": sum(
+                1 for r in revisions if bool((r.get("note") or "").strip())
+            ),
+        }
+        st.subheader("复核统计")
+        st.caption(
+            f"修订次数 {review_stats['revision_count']} · "
+            f"编辑 {review_stats['edit_count']} · "
+            f"接受 {review_stats['accept_count']} · "
+            f"退回 {review_stats['return_count']} · "
+            f"有意见 {review_stats['note_present_count']}"
+        )
+        st.json(review_stats)
     if row["status"] == "review" and can_revise_run(actor, row):
         revisions = row["revisions"]
         names = {"edit": "编辑", "accept": "接受", "return": "退回"}

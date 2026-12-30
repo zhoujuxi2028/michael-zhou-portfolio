@@ -1,20 +1,38 @@
 # Enterprise AI Agent Lab · 企业智能体应用实践平台
 
-V1.1 开发版沿用 local-rag-ollama 目录，在 V1.0 九类固定流程之上加入本地账号、三角色权限与只追加审计哈希链。在项目目录安装 requirements.txt 后，运行以下命令即可在本机体验，无需下载模型。
+V2 开发版沿用 local-rag-ollama 目录，在 V1.1 本地账号、三角色权限与只追加审计哈希链之上，为差旅核算增加可选的本地模型工具路由：模型仅输出受限 JSON 工具计划，程序严格校验后执行白名单只读工具，结果与固定流程逐字段一致，任何失败自动回退固定流程；固定流程仍为默认路径。在项目目录安装 requirements.txt 后，运行以下命令即可在本机体验，无需下载模型。
 
 ```bash
 .venv/bin/python -m streamlit run app.py
 ```
 
 1. 首次打开且无用户时，在页面创建首个管理员；之后由管理员在“用户管理”创建操作员（operator）、复核员（reviewer）或管理员（admin）。连续 5 次登录失败锁定 15 分钟，管理员可解锁或重置密码。
-2. 选择知识问答、研发测试、销售、客服、会议、数据分析、差旅核算、质量或待办，修改虚构样例后执行。知识问答默认摘录样例原文，可单独选择 Ollama 检索模式。操作员仅能管理自己的记录与任务；复核员可查看、复核并导出全部非 legacy 记录但不能执行或重试。
+2. 选择知识问答、研发测试、销售、客服、会议、数据分析、差旅核算、质量或待办，修改虚构样例后执行。知识问答默认摘录样例原文，可单独选择 Ollama 检索模式。差旅核算页可选“模型工具路由（本地只读工具）”，默认仍为固定流程；需先启动本机 Ollama 并准备对话模型（默认 `qwen2.5:3b`）。操作员仅能管理自己的记录与任务；复核员可查看、复核并导出全部非 legacy 记录但不能执行或重试。
 3. 依次运行客服、研发测试、数据分析，再进入质量与售后关联三条 B17 记录。删除日志重试，检查 D4 证据缺口。会议输入采用“待办：内容｜负责人｜日期”格式，其他文本不自动提取。
-4. 在结果页展开证据与执行参数，编辑、接受或退回草稿。可对比修订、导出选定版本 Markdown 及完整 JSON。关联任务复用原始结构化输入和输出，人工编辑只改变草稿；导出、复核、执行、越权与用户管理均写入只追加审计，管理员可查看哈希链校验并导出审计 JSON，其他角色仅查看本人审计。
+4. 在结果页展开证据与执行参数，编辑、接受或退回草稿。可对比修订、导出选定版本 Markdown 及完整 JSON。关联任务复用原始结构化输入和输出，人工编辑只改变草稿；工具路由记录另显示程序事实与工具路由轨迹，回退时给出警告并保留固定流程结果；导出、复核、执行、越权与用户管理均写入只追加审计，管理员可查看哈希链校验并导出审计 JSON，其他角色仅查看本人审计。
 5. 仅运行一个工作台进程。SQLite 默认写入 .lab/runs.sqlite3，设置 LAB_HOME 可隔离测试数据。V1.0 单用户库首次打开会自动迁移到 V2，原历史标为 legacy 仅管理员可见。启动时未完成任务标为中断，重试会新建记录。保留数据库文件以保留历史。
 
 业务步骤使用规则、精确匹配和模板，示例数据仅用于演示。证据过滤依赖文本重合度，可能漏掉同义表达。销售匹配需要人工核对，报销仅核算登记城市的普通住宿情形。未接入真实业务系统。开发检查使用 `.venv/bin/python -m pytest -q`，离线演示（不调用模型、使用临时数据库）运行 `.venv/bin/python scripts/demo.py`。
 
-[九类场景](docs/business-agent-scope.md) · [详细架构](docs/v1-architecture.md) · [版本路线](docs/roadmap.md) · [V1 验证记录](docs/v1-verification.md) · [多用户权限与审计需求](docs/multiuser-audit-scope.md) · [多用户设计](docs/multiuser-audit-design.md) · [多用户验证记录](docs/multiuser-audit-verification.md)
+[九类场景](docs/business-agent-scope.md) · [详细架构](docs/v1-architecture.md) · [版本路线](docs/roadmap.md) · [V1 验证记录](docs/v1-verification.md) · [多用户权限与审计需求](docs/multiuser-audit-scope.md) · [多用户设计](docs/multiuser-audit-design.md) · [多用户验证记录](docs/multiuser-audit-verification.md) · [V2 工具路由需求](docs/v2-tool-routing-scope.md) · [V2 工具路由设计](docs/v2-tool-routing-design.md) · [V2 工具路由验证](docs/v2-tool-routing-verification.md)
+
+## 可选的模型工具路由（V2）
+
+仅支持 `expense` 差旅核算，且固定流程保持默认与回退路径。选择“模型工具路由（本地只读工具）”后：
+
+- 先按固定流程同口径预校验输入并计算事实基准，非法输入不调用模型并返回 `needs_input`。
+- 本地对话模型只输出受限 JSON 计划；唯一暴露的只读工具为 `calculate_reimbursement`，程序严格校验工具名、参数 schema、步数、循环与响应大小。
+- 金额、限额与事实由程序计算并与固定流程基准逐字段比对；模型文本不进入事实、草稿或引用。校验失败、工具失败、超时、循环、响应过大或事实不一致时自动回退固定流程，不编造金额。
+- 仅访问本机 Ollama，禁用代理与重定向；工具路由记录的“工具路由轨迹”展示调用参数、trace 与截断后的 `model_raw`（仅留档，不参与事实）。
+- 复用 V1.1 权限与审计：新增 `tool.select`/`tool.result`/`tool.deny` 事件，`runs.mode` 仍为 `local_model` 并在 `runs.config_json.route="tool_route"` 区分；不新增表/列、不做数据库迁移、不引入新依赖。MCP、写工具、跨场景自动路由与多轮工具结果回填不在本轮范围。
+
+真实模型验证（非 CI；仅本机 Ollama，结果写入 gitignored `temp/`）：
+
+```bash
+.venv/bin/python scripts/verify_tool_route.py --model qwen2.5:3b --format-json both --out temp/v2-tool-route-verification.json
+```
+
+2026-12-30 验证记录见 [V2 工具路由验证](docs/v2-tool-routing-verification.md)：`qwen2.5:3b` 两臂 6 任务各完成，正常 4/4 一致、边界 2/2 安全；为小样本验证，不代表生产指标。
 
 ## 可选的本地知识库
 
@@ -127,7 +145,7 @@ ollama pull bge-m3
 
 ## 测试
 
-离线测试不需要 Ollama（覆盖九类固定流程、边界与跨场景关联、重启恢复、复核修订、导出内容、索引重建、规则矩阵、工作台页面、V2 迁移、三角色权限、登录锁定、审计哈希链与用户/审计页）：
+离线测试不需要 Ollama（覆盖九类固定流程、边界与跨场景关联、重启恢复、复核修订、导出内容、索引重建、规则矩阵、工作台页面、V2 迁移、三角色权限、登录锁定、审计哈希链与用户/审计页，以及 V2 工具路由的 schema/计划校验、超时与精度、路由重试/回退、Ollama 硬隔离、Store/审计事务与工作台 UI）：
 
 ```bash
 .venv/bin/python -m pytest tests -q
@@ -142,8 +160,10 @@ projects/engineering/local-rag-ollama/
 ├── lab/
 │   ├── auth.py            # bcrypt 账号、登录锁定、用户管理与会话校验
 │   ├── permissions.py     # 三角色权限矩阵、Actor 与异常
-│   ├── audit.py           # 只追加审计日志与哈希链校验
-│   ├── store.py           # SQLite v2 存储、V1→V2 迁移与 actor 强制鉴权
+│   ├── audit.py           # 只追加审计日志与哈希链校验（含 tool.* 事件）
+│   ├── store.py           # SQLite v2 存储、V1→V2 迁移与 actor 强制鉴权、工具路由落库
+│   ├── tools.py           # 差旅报销只读工具注册表、schema/计划校验与事实渲染
+│   ├── router.py          # 本地模型工具路由：预校验、Ollama 隔离调用、重试与回退
 │   ├── catalog.py / scenarios.py / links.py  # 场景注册、确定性步骤与跨场景关联
 ├── rag/
 │   ├── config.py          # 环境变量配置
@@ -158,7 +178,8 @@ projects/engineering/local-rag-ollama/
 ├── sample_docs/           # 虚构示例文档
 ├── scripts/setup.sh       # 一键安装/拉模型/建索引
 ├── scripts/demo.py        # 离线九场景与 B17 演示
-├── tests/                 # 离线测试与 Streamlit 工作台测试
+├── scripts/verify_tool_route.py  # 真实本机模型 6×2 A/B 验证（非 CI）
+├── tests/                 # 离线测试与 Streamlit 工作台测试（含工具路由）
 ├── requirements.txt
 └── .chroma/               # 本地向量库（gitignore）
 ```
@@ -171,4 +192,6 @@ projects/engineering/local-rag-ollama/
 - PDF 扫描件需要 OCR（当前仅提取文本层 PDF）。
 - 本地 CPU 推理速度有限：3B 适合演示，7B 会明显变慢；可换更小 Embedding / 更小量化模型。
 - 回答依赖检索结果，`RAG_MAX_DISTANCE` 需要结合 Embedding 模型和文档集调参。
+- V2 工具路由仅覆盖 `expense` 与单一只读工具 `calculate_reimbursement`，固定流程仍是默认；不支持写工具、跨场景自动路由、多轮工具结果回填、MCP 服务或 V3 记忆。工具超时使用非阻塞 future，后台线程无法强杀（仅注册纯内存有界工具）；`model_raw` 仅保留在截断轨迹中，写作“仅留档”，审计 detail 不保存模型原文、完整草稿或完整复核意见。
+- Stage 4 真实模型验证仅执行 `qwen2.5:3b` 的 6×2 小样本，未执行 `qwen2.5:7b`、真实用户人工复核会话或真实模型浏览器交互；不得据此推算生产成功率或延迟。
 - 真实落地需补充：增量入库、文档更新/删除、评测集、引用页码统一定位、敏感信息脱敏和人工复核流程。
