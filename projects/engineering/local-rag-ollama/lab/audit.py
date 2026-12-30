@@ -43,6 +43,9 @@ RUN_FINISH = "run.finish"
 TOOL_SELECT = "tool.select"
 TOOL_RESULT = "tool.result"
 TOOL_DENY = "tool.deny"
+MEMORY_CONFIRM = "memory.confirm"
+MEMORY_REVOKE = "memory.revoke"
+MEMORY_DENY = "memory.deny"
 REVIEW_REVISE = "review.revise"
 EXPORT_RUN = "export.run"
 EXPORT_AUDIT = "export.audit"
@@ -69,6 +72,9 @@ ACTIONS = frozenset(
         TOOL_SELECT,
         TOOL_RESULT,
         TOOL_DENY,
+        MEMORY_CONFIRM,
+        MEMORY_REVOKE,
+        MEMORY_DENY,
         REVIEW_REVISE,
         EXPORT_RUN,
         EXPORT_AUDIT,

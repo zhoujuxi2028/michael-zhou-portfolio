@@ -248,6 +248,7 @@ def test_memory_triggers_and_audit_tamper(tmp_path, make_actor, clock):
             db.execute("UPDATE memories SET fact_value_json='9' WHERE id=?", (memory_id,))
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("DELETE FROM memories WHERE id=?", (memory_id,))
+        db.execute("DROP TRIGGER audit_no_update")
         db.execute("UPDATE audit_log SET action='tampered' WHERE id=1")
     assert audit.verify_chain(path)["ok"] is False
 
