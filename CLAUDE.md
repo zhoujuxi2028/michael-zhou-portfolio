@@ -78,6 +78,7 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 | 仓库根 | `stage-design-review` | Stage 1 需求分析/可行性与 Stage 2 方案对比/设计/测试与任务拆分/只读独立复核流程 |
 | 仓库根 | `stage-tdd-implement` | Stage 3 按设计分批先失败测试再实现、回归与批次报告、冻结契约保护 |
 | 仓库根 | `stage-verify` | Stage 4 验证矩阵、实际命令证据、通过/失败/未执行项与残余风险记录 |
+| 仓库根 | `stage-close` | Stage 5 文档同步、明确路径提交、PR/CI/合并、分支清理与需求状态收口 |
 | `dual-agent-dev-review-demo` | `dual-agent-write` / `dual-agent-review` | Writer 按冻结 spec 实现与修复；Reviewer 独立评审并产出 `review-report.*` |
 | `adas-log-toolchain-lab` | `adas-verify` / `adas-demo-run` | 本地 lint / typecheck / 单测与 CI 排障；gen -> replay 本地演示与统计产物 |
 | `devops-platform-demo` | `dvp-verify` / `dvp-local-stack` | 契约测试分类验证与 PR Gate 排障；LocalStack / k3d 演示栈启停与清理 |
