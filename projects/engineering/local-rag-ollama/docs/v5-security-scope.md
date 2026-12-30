@@ -48,6 +48,20 @@
 | 输入/资源上限 | V3 模型调用上限已有；V4 回放校验 schema 但无专门文件系统/路径/大小攻击测试 | 核查文档导入路径/符号链接/大小/类型与 V4 报告/数据集上限；设计安全边界 |
 | 敏感信息 | 既有 `scripts/check_sensitive.py`、audit `_forbidden_key`、raw 仅 temp | 补日志/导出/错误页/报告路径扫描与秘密清单；确认无硬编码秘密 |
 
+### 5.1 代码核查后的可行性结论（Stage 1 补充）
+
+| 项 | 实际核查发现 | 可行性结论 | 是否需要生产代码改动 |
+|---|---|---|---|
+| S1 威胁模型 | 无威胁模型文档；V1–V4 控制散落在设计/验证文档与测试 | **可行**：Stage 2/3 补资产/信任边界/攻击面对照表，不需代码 | 否（文档为主） |
+| S2 模型/网络隔离 | V2 `lab/router.py` 已有本机 host 校验 + `Session(trust_env=False)` + 空代理 + 禁重定向；V3 复用该调用；Streamlit `.streamlit/config.toml` 已是 `127.0.0.1` 且 `gatherUsageStats=false`。**`rag/ollama_client.py` 直接 `requests.post/get`，按 `OLLAMA_HOST` 拼接，未做本机 host 校验/禁代理/禁重定向；`check_ollama` 也直接请求** | **可行但需最小改动**：统一本机 URL 校验与禁代理/禁重定向；不得影响合法本机 RAG/入库/CLI；现有 `test_rag.py` 主要 monkeypatch `embed_texts`，回归风险可控但必须跑全量 | 是（`rag/ollama_client.py` 及必要的共享校验；属 V1 文件，需确认允许） |
+| S3 权限/IDOR | `permissions.py` 已有三角色矩阵；`store.py` 已用 owner/`can_view_run`/`can_execute`/`can_revise_run` 与 `_record_deny`；`memories` 有 owner/admin/reviewer 规则；`tests/test_store_security.py`/`test_memory_v3.py` 已覆盖部分 | **可行**：以参数化负向矩阵补齐 run/revision/tasks/export/audit/memory/legacy 的跨 owner 与角色拒绝；预期以测试补证为主，发现缺口再做局部修复 | 预计否/局部小改 |
+| S4 提示注入与模型边界 | V2 有严格 JSON/schema/工具白名单/事实比对；V3 有非事实措辞守卫/越界断言拒绝/程序固定事实；RAG 直接拼接文档与用户问题，需补对抗性验证 | **可行**：全部用 fake 模型/确定性解析测试，不依赖真实模型；需补 RAG 注入/资料注入/报告注入用例与统一“模型不可写事实/引用/确认/记忆”断言 | 预计否/局部小改 |
+| S5 记忆/审计完整性 | V3 已实现懒迁移/来源快照/撤销/过期/审计事件/触发器；`audit._forbidden_key` 剥离 `*_hash`，现有 `source_digest`；V2 旧库兼容测试已有 | **可行**：补篡改/回滚/跨 owner/过期/重新确认/脱敏全覆盖与失败边界；不需要数据库结构变更 | 预计否/局部小改 |
+| S6 输入/资源上限 | `rag/documents.py::build_chunks` 使用 `rglob("*")` + `is_file()`，无大小/文件数/总时长限制，未拒绝或校验指向目录外/符号链接；`rag/ingest.py` 无大小上限；`lab/replay.py` 读取数据集/报告无文件大小/用例数/JSON 深度上限；模型调用上限已有 | **可行但需改动**：为文档/数据集/报告加入 Size/数量/深度/符号链接/路径边界校验，失败 fail-closed；需选定上限并确保 `sample_docs`、18 例数据集、274 测试不误伤；不新增依赖 | 是（`rag/documents.py`、`rag/ingest.py`、`lab/replay.py` 等，需确认可改 V1 文件） |
+| S7 敏感信息/秘密 | `scripts/check_sensitive.py` 存在，但无词表时跳过；`audit` 脱敏已有；`rag/ingest.py` 直接打印 `exc`（含路径），`app.py` 多处 `st.error(str(exc))`，`lab/quality_review.py`/`router.py`/`scripts` 多处 `str(exc)` | **可行但需改动**：错误输出统一为有界、无内部绝对路径/堆栈的消息；补日志/导出/报告/错误页扫描与秘密清单；不改变成功路径与既有错误语义中必要信息；无硬编码密钥核查 | 是（错误消息处理/检查配置，需确认范围） |
+
+**总体可行性结论**：S1–S7 在本机单进程 Demo、不扩 SSO/TLS/多进程、不增依赖的边界内**整体可行**；其中 S1/S3/S4/S5 以补威胁模型与安全测试为主，S2/S6/S7 需要少量生产代码改动（主要集中在 RAG 客户端本机校验、文档/回放输入上限与错误消息脱敏）。风险集中在触碰 V1 `rag/*` 与 `app.py` 错误输出，须在 Stage 2 明确允许改动文件、上限数值与回归范围；若不允许改 V1 文件，则 S2/S6 收缩为文档化现有残余风险并只做测试，不能宣称完整闭环。
+
 ## 6. 候选决策（Stage 2 确认）
 
 | 项 | 候选 | 说明 |
