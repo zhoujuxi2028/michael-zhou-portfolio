@@ -9,7 +9,7 @@ from uuid import uuid4
 from rag.config import ROOT, Settings
 from rag.qa import answer
 
-from . import audit
+from . import audit, router
 from .audit import AuditEvent
 from .permissions import (
     NotFound,
@@ -27,9 +27,42 @@ from .permissions import (
     tasks_visibility,
 )
 from .scenarios import execute
+from .tools import MAX_RESPONSE_BYTES, MAX_STEPS, TOOL_TIMEOUT_MS
 
 V2_SQL = ROOT / "docs/v2-storage.sql"
 INVALID_VERSION_MESSAGE = "无法识别任务数据库版本，停止写入"
+TRACE_EVENT_FIELDS = frozenset(
+    {
+        "event",
+        "scenario",
+        "model",
+        "format_json",
+        "max_steps",
+        "attempt",
+        "elapsed_ms",
+        "eval_count",
+        "done_reason",
+        "truncated",
+        "response_model",
+        "code",
+        "error_code",
+        "message",
+        "path",
+        "reason_code",
+        "reason",
+        "to",
+        "step",
+        "name",
+        "arguments",
+        "result",
+        "tool_calls",
+        "status",
+        "fallback_used",
+        "fallback_reason",
+        "model_calls",
+        "tool_call_count",
+    }
+)
 
 
 def encode(data):
@@ -207,6 +240,154 @@ def _recover_running(db):
         if db.in_transaction:
             db.execute("ROLLBACK")
         raise
+
+
+def _truncate_text(value, limit):
+    if value is None:
+        return None
+    text = str(value)
+    return text if len(text) <= limit else text[:limit]
+
+
+def _route_warnings(result):
+    output = result.get("output")
+    if output is not None:
+        return list(output.get("warnings", []))
+    for event in reversed(result.get("trace") or []):
+        if event.get("event") == "route.fallback":
+            code = event.get("reason_code") or result.get("fallback_reason") or "route_error"
+            reason = event.get("reason") or ""
+            return [f"动态路由失败（{code}）：{reason}；已回退固定流程"]
+    return []
+
+
+def _bounded_warnings(result):
+    return [_truncate_text(item, 500) for item in _route_warnings(result)[:5]]
+
+
+def _validation_error(result):
+    for event in result.get("trace") or []:
+        if event.get("event") == "tool.deny":
+            return {
+                "code": event.get("error_code") or "",
+                "message": _truncate_text(event.get("message") or "", 300),
+                "path": _truncate_text(event.get("path") or "$", 128),
+            }
+    return None
+
+
+def _bounded_trace_event(event):
+    item = {}
+    for key, value in event.items():
+        if key not in TRACE_EVENT_FIELDS:
+            continue
+        if key in ("message", "reason"):
+            value = _truncate_text(value, 300)
+        elif key in ("path", "code", "error_code", "reason_code", "to"):
+            value = _truncate_text(value, 128)
+        elif isinstance(value, str):
+            value = _truncate_text(value, 500)
+        item[key] = value
+    return item
+
+
+def _bounded_trace(events, finish_event):
+    items = list(events or [])
+    if finish_event is not None:
+        items = items[:19] + [finish_event]
+    else:
+        items = items[:20]
+    return [_bounded_trace_event(item) for item in items]
+
+
+def _route_trace_payload(result, finish_event):
+    return {
+        "route": "tool_route",
+        "route_version": router.ROUTE_VERSION,
+        "status": result.get("status"),
+        "error": _truncate_text(result.get("error"), 300)
+        if result.get("error") is not None
+        else None,
+        "fallback_used": bool(result.get("fallback_used")),
+        "fallback_reason": result.get("fallback_reason"),
+        "warnings": _bounded_warnings(result),
+        "validation_error": _validation_error(result),
+        "model_calls": int(result.get("model_calls") or 0),
+        "tool_calls": list(result.get("tool_calls") or [])[:3],
+        "tool_result": list(result.get("tool_result") or [])[:3],
+        "trace": _bounded_trace(result.get("trace") or [], finish_event),
+        "model_raw": list(result.get("model_raw") or [])[:2],
+        "elapsed_ms": max(0, int(result.get("elapsed_ms") or 0)),
+    }
+
+
+def _route_steps(result, payload, finish_event):
+    steps = []
+    calls = list(result.get("tool_calls") or [])
+    results = iter(list(result.get("tool_result") or []))
+    trace = result.get("trace") or []
+    for call in calls:
+        step_no = call.get("step") or (len(steps) + 1)
+        name = call.get("name") or ""
+        arguments = call.get("arguments") or {}
+        if call.get("status") == "ok":
+            executed = next(results, {})
+            result_json = executed.get("result", {}) if isinstance(executed, dict) else {}
+        else:
+            error_code = call.get("error_code") or "tool_error"
+            message = next(
+                (
+                    event.get("message")
+                    for event in trace
+                    if event.get("event") == "tool.error" and event.get("step") == step_no
+                ),
+                error_code,
+            )
+            result_json = {
+                "error_code": error_code,
+                "message": _truncate_text(message or error_code, 300),
+            }
+        elapsed = max(0, int(call.get("elapsed_ms") or 0))
+        steps.append(
+            (len(steps) + 1, f"tool.{name}", arguments, result_json, elapsed)
+        )
+    if result.get("output") is None:
+        route_payload = _route_trace_payload(result, finish_event)
+        steps.append(
+            (
+                len(steps) + 1,
+                "route.trace",
+                payload,
+                route_payload,
+                max(0, int(result.get("elapsed_ms") or 0)),
+            )
+        )
+    elif not calls:
+        plan_payload = {
+            "validation_error": _validation_error(result),
+            "fallback_reason": result.get("fallback_reason"),
+            "warnings": _bounded_warnings(result),
+        }
+        steps.append(
+            (
+                1,
+                "route.plan",
+                payload,
+                plan_payload,
+                max(0, int(result.get("elapsed_ms") or 0)),
+            )
+        )
+    return steps
+
+
+def _tool_facts_summary(result_json):
+    if not isinstance(result_json, dict):
+        return {}
+    return {
+        key: result_json.get(key)
+        for key in ("cap", "approved", "excess")
+        if key in result_json
+    }
 
 
 class Store:
@@ -432,19 +613,48 @@ class Store:
         model=None,
         top_k=4,
         links=(),
+        route="fixed",
     ):
+        if route not in ("fixed", "tool_route") or (
+            route == "tool_route" and scenario != "expense"
+        ):
+            raise ValueError("无效的工具路由参数")
         links = list(links or ())
         key = uuid4().hex
         settings = Settings()
-        config = {
-            "model": model,
-            "top_k": top_k,
-            "threshold": settings.max_distance,
-            "embedding": settings.embed_model,
-            "version": "1.0",
-            "dataset": "sample-v1",
-            "sources": links,
-        }
+        if route == "tool_route":
+            model = (
+                model.strip()
+                if isinstance(model, str) and model.strip()
+                else settings.chat_model
+            )
+            config = {
+                "version": "1.0",
+                "dataset": "sample-v1",
+                "route": "tool_route",
+                "route_version": router.ROUTE_VERSION,
+                "model": model,
+                "top_k": top_k,
+                "threshold": settings.max_distance,
+                "embedding": settings.embed_model,
+                "temperature": router.TEMPERATURE,
+                "format_json": True,
+                "max_steps": MAX_STEPS,
+                "max_model_calls": 2,
+                "tool_timeout_ms": TOOL_TIMEOUT_MS,
+                "max_response_bytes": MAX_RESPONSE_BYTES,
+                "sources": links,
+            }
+        else:
+            config = {
+                "model": model,
+                "top_k": top_k,
+                "threshold": settings.max_distance,
+                "embedding": settings.embed_model,
+                "version": "1.0",
+                "dataset": "sample-v1",
+                "sources": links,
+            }
         failure = None
         prior_id = None
         with self.connection() as db:
@@ -536,7 +746,11 @@ class Store:
                                 "request_key_conflict",
                             )
                     else:
-                        mode = "local_model" if model else "rules"
+                        mode = (
+                            "local_model"
+                            if route == "tool_route" or model
+                            else "rules"
+                        )
                         db.execute(
                             """INSERT INTO runs
                                (id,request_key,parent_id,scenario,mode,input_json,
@@ -553,6 +767,14 @@ class Store:
                                 getattr(actor, "id", None),
                             ),
                         )
+                        start_detail = {
+                            "run_id": key,
+                            "scenario": scenario,
+                            "parent_id": parent,
+                            "mode": mode,
+                        }
+                        if route == "tool_route":
+                            start_detail["route"] = "tool_route"
                         audit.append(
                             db,
                             AuditEvent(
@@ -562,12 +784,7 @@ class Store:
                                 outcome="allow",
                                 actor_id=getattr(actor, "id", None),
                                 actor_name=_actor_name(actor),
-                                detail={
-                                    "run_id": key,
-                                    "scenario": scenario,
-                                    "parent_id": parent,
-                                    "mode": mode,
-                                },
+                                detail=start_detail,
                             ),
                         )
                 if failure is not None or prior_id is not None:
@@ -584,6 +801,194 @@ class Store:
             raise exc
         if prior_id is not None:
             return prior_id
+
+        if route == "tool_route":
+            result = router.route_expense(payload, settings, model)
+            deny_info = result.get("deny_info")
+            if deny_info:
+                path_text = _truncate_text(deny_info.get("path") or "$", 128)
+                with self.connection() as db:
+                    audit.record_independent(
+                        db,
+                        AuditEvent(
+                            action=audit.TOOL_DENY,
+                            resource_type="run",
+                            resource_id=key,
+                            outcome="deny",
+                            actor_id=getattr(actor, "id", None),
+                            actor_name=_actor_name(actor),
+                            detail={
+                                "run_id": key,
+                                "error_code": deny_info.get("error_code"),
+                                "path": path_text,
+                                "call_count": len(result.get("tool_calls") or []),
+                                "model_calls": int(result.get("model_calls") or 0),
+                                "fallback_reason": deny_info.get(
+                                    "fallback_reason"
+                                )
+                                or deny_info.get("error_code"),
+                            },
+                        ),
+                    )
+            status = result.get("status")
+            error = result.get("error")
+            out = result.get("output")
+            calls = list(result.get("tool_calls") or [])
+            finish_event = {
+                "event": "run.finish",
+                "status": status,
+                "fallback_used": bool(result.get("fallback_used")),
+                "fallback_reason": result.get("fallback_reason"),
+                "model_calls": int(result.get("model_calls") or 0),
+                "tool_call_count": len(calls),
+            }
+            steps = _route_steps(result, payload, finish_event)
+            with self.connection() as db:
+                db.execute("BEGIN IMMEDIATE")
+                try:
+                    for seq, tool_name, args, result_json, step_elapsed in steps:
+                        db.execute(
+                            """INSERT INTO steps
+                               (run_id,seq,tool,args_json,result_json,elapsed_ms)
+                               VALUES(?,?,?,?,?,?)""",
+                            (
+                                key,
+                                seq,
+                                tool_name,
+                                encode(args),
+                                encode(result_json),
+                                step_elapsed,
+                            ),
+                        )
+                    stored_out = None
+                    if out is not None:
+                        stored_out = dict(out)
+                        stored_out.update(
+                            {
+                                "route": "tool_route",
+                                "route_version": router.ROUTE_VERSION,
+                                "fallback_used": bool(result.get("fallback_used")),
+                                "fallback_reason": result.get("fallback_reason"),
+                                "model_calls": int(result.get("model_calls") or 0),
+                                "tool_calls": calls,
+                                "tool_result": list(
+                                    result.get("tool_result") or []
+                                ),
+                                "trace": list(result.get("trace") or [])
+                                + [finish_event],
+                                "model_raw": list(
+                                    result.get("model_raw") or []
+                                ),
+                                "elapsed_ms": max(
+                                    0, int(result.get("elapsed_ms") or 0)
+                                ),
+                            }
+                        )
+                    db.execute(
+                        """UPDATE runs SET finished_at=CURRENT_TIMESTAMP,
+                           status=?,output_json=?,error=? WHERE id=?""",
+                        (
+                            status,
+                            encode(stored_out) if stored_out else None,
+                            error,
+                            key,
+                        ),
+                    )
+                    tool_results = iter(list(result.get("tool_result") or []))
+                    for index, call in enumerate(calls, start=1):
+                        if call.get("status") != "ok":
+                            continue
+                        executed = next(tool_results, {})
+                        step_no = call.get("step") or index
+                        name = call.get("name") or ""
+                        audit.append(
+                            db,
+                            AuditEvent(
+                                action=audit.TOOL_SELECT,
+                                resource_type="run",
+                                resource_id=key,
+                                outcome="allow",
+                                actor_id=getattr(actor, "id", None),
+                                actor_name=_actor_name(actor),
+                                detail={
+                                    "run_id": key,
+                                    "step": step_no,
+                                    "name": name,
+                                    "arguments": call.get("arguments") or {},
+                                    "call_count": step_no,
+                                    "model_calls": int(
+                                        result.get("model_calls") or 0
+                                    ),
+                                },
+                            ),
+                        )
+                        result_json = (
+                            executed.get("result", {})
+                            if isinstance(executed, dict)
+                            else {}
+                        )
+                        audit.append(
+                            db,
+                            AuditEvent(
+                                action=audit.TOOL_RESULT,
+                                resource_type="run",
+                                resource_id=key,
+                                outcome="allow",
+                                actor_id=getattr(actor, "id", None),
+                                actor_name=_actor_name(actor),
+                                detail={
+                                    "run_id": key,
+                                    "step": step_no,
+                                    "name": name,
+                                    "ok": True,
+                                    "elapsed_ms": max(
+                                        0, int(call.get("elapsed_ms") or 0)
+                                    ),
+                                    "facts_summary": _tool_facts_summary(
+                                        result_json
+                                    ),
+                                },
+                            ),
+                        )
+                    audit.append(
+                        db,
+                        AuditEvent(
+                            action=audit.RUN_FINISH,
+                            resource_type="run",
+                            resource_id=key,
+                            outcome="allow",
+                            actor_id=getattr(actor, "id", None),
+                            actor_name=_actor_name(actor),
+                            detail={
+                                "run_id": key,
+                                "status": status,
+                                "error": error,
+                                "citations": (
+                                    len(out.get("citations", [])) if out else 0
+                                ),
+                                "route": "tool_route",
+                                "fallback_used": bool(
+                                    result.get("fallback_used")
+                                ),
+                                "fallback_reason": result.get(
+                                    "fallback_reason"
+                                ),
+                                "tool_call_count": len(calls),
+                                "model_calls": int(
+                                    result.get("model_calls") or 0
+                                ),
+                                "elapsed_ms": max(
+                                    0, int(result.get("elapsed_ms") or 0)
+                                ),
+                            },
+                        ),
+                    )
+                    db.execute("COMMIT")
+                except BaseException:
+                    if db.in_transaction:
+                        db.execute("ROLLBACK")
+                    raise
+            return key
 
         start = time.monotonic()
         status = "review"

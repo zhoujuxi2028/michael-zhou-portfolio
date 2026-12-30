@@ -40,6 +40,9 @@ AUTH_LOCK = "auth.lock"
 AUTH_LOGOUT = "auth.logout"
 RUN_START = "run.start"
 RUN_FINISH = "run.finish"
+TOOL_SELECT = "tool.select"
+TOOL_RESULT = "tool.result"
+TOOL_DENY = "tool.deny"
 REVIEW_REVISE = "review.revise"
 EXPORT_RUN = "export.run"
 EXPORT_AUDIT = "export.audit"
@@ -63,6 +66,9 @@ ACTIONS = frozenset(
         AUTH_LOGOUT,
         RUN_START,
         RUN_FINISH,
+        TOOL_SELECT,
+        TOOL_RESULT,
+        TOOL_DENY,
         REVIEW_REVISE,
         EXPORT_RUN,
         EXPORT_AUDIT,
