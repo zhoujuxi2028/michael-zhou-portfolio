@@ -7,6 +7,7 @@ from pathlib import Path
 from .config import ROOT, Settings
 from .index import ingest_documents
 from .ollama_client import OllamaError
+from .safe_errors import public_error
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -18,10 +19,16 @@ def main(argv: list[str] | None = None) -> int:
     try:
         count = ingest_documents(args.docs, settings, reset=args.reset)
     except OllamaError as exc:
-        print(f"Embedding 失败：{exc}", file=sys.stderr)
+        print(
+            f"Embedding 失败：{public_error(exc, '本机 Ollama 调用失败，请核对服务与模型状态')}",
+            file=sys.stderr,
+        )
         return 1
     except Exception as exc:
-        print(f"入库失败：{exc}", file=sys.stderr)
+        print(
+            f"入库失败：{public_error(exc, '入库失败，请核对文档目录、格式或本机状态')}",
+            file=sys.stderr,
+        )
         return 1
     print(f"索引完成：{count} 个片段 -> {settings.vector_dir}（collection={settings.collection}）")
     return 0

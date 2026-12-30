@@ -59,7 +59,7 @@ def get_collection(settings: Settings):
 
 def ingest_documents(docs_dir: Path, settings: Settings, reset: bool = False) -> int:
     if not docs_dir.is_dir():
-        raise FileNotFoundError(f"文档目录不存在：{docs_dir}")
+        raise FileNotFoundError("文档目录不存在")
     chunks = build_chunks(
         docs_dir.resolve(), settings.chunk_size, settings.chunk_overlap
     )

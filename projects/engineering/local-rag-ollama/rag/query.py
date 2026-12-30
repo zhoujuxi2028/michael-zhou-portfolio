@@ -7,6 +7,7 @@ from .config import Settings
 from .index import search
 from .ollama_client import OllamaError, chat_stream
 from .qa import build_messages, resolve
+from .safe_errors import public_error
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -45,7 +46,10 @@ def main(argv: list[str] | None = None) -> int:
         ):
             print(chunk, end="", flush=True)
     except OllamaError as exc:
-        print(f"\n{exc}", file=sys.stderr)
+        print(
+            f"\n{public_error(exc, '本机 Ollama 调用失败，请核对服务与模型状态')}",
+            file=sys.stderr,
+        )
         return 1
     print("\n\n参考来源：")
     for index, hit in enumerate(hits, start=1):
