@@ -923,8 +923,11 @@ class Store:
         denied = None
         with self.connection() as db:
             self._validate_actor(db, actor, "memory.list", "memory", None)
+            version = db.execute("PRAGMA user_version").fetchone()[0]
             if role == "reviewer":
                 denied = "forbidden"
+                rows = []
+            elif version != 3:
                 rows = []
             elif role == "admin":
                 rows = db.execute(

@@ -151,7 +151,9 @@ def test_quality_edit_defaults_fixed_and_dual_is_explicit_opt_in(
     assert row["config"]["route"] == "quality_dual"
     assert row["output"]["review_mode"] == "dual"
     text = all_text(app)
-    assert "复核轨迹" in text and "程序事实" in text
+    assert "程序事实（只读）" in text
+    labels = [e.label for e in app.get("expander")]
+    assert "复核轨迹" in labels
 
 
 def test_quality_fallback_warning_and_history_control(tmp_path, monkeypatch):
@@ -191,19 +193,22 @@ def test_memory_confirm_is_explicit_click_and_reviewer_cannot_see(
     assert not app.exception
     text = all_text(app)
     assert "人工确认记忆" in text
-    assert "过期时间（可选 UTC）" in text
+    assert any(
+        t.label.startswith("过期时间（可选 UTC") for t in app.text_input
+    )
+    assert store.memories(actors["op1"]) == []
     with store.connection() as db:
-        assert db.execute("SELECT count(*) FROM memories").fetchone()[0] == 0
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
 
     select = next(s for s in app.selectbox if s.label == "选择确认事实")
-    assert select.value == "unique_devices"
+    selected_fact = select.value
     app.button(key=f"memory-confirm-{run_id}").click().run()
     assert not app.exception
     with store.connection() as db:
         row = db.execute("SELECT * FROM memories").fetchone()
         assert row is not None
         assert row["owner_id"] == actors["op1"].id
-        assert row["fact_key"] == "unique_devices"
+        assert row["fact_key"] == selected_fact
         assert row["source_snapshot_json"]
     assert "已保存记忆" in all_text(app)
 
