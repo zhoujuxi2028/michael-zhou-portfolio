@@ -1142,8 +1142,16 @@ class Store:
         links=(),
         route="fixed",
     ):
-        if route not in ("fixed", "tool_route") or (
+        if route not in (
+            "fixed",
+            "tool_route",
+            quality_review.ROUTE_SINGLE,
+            quality_review.ROUTE_DUAL,
+        ) or (
             route == "tool_route" and scenario != "expense"
+        ) or (
+            route in (quality_review.ROUTE_SINGLE, quality_review.ROUTE_DUAL)
+            and scenario != "quality"
         ):
             raise ValueError("无效的工具路由参数")
         links = list(links or ())
@@ -1170,6 +1178,38 @@ class Store:
                 "max_model_calls": 2,
                 "tool_timeout_ms": TOOL_TIMEOUT_MS,
                 "max_response_bytes": MAX_RESPONSE_BYTES,
+                "sources": links,
+            }
+        elif route in (quality_review.ROUTE_SINGLE, quality_review.ROUTE_DUAL):
+            model = (
+                model.strip()
+                if isinstance(model, str) and model.strip()
+                else settings.chat_model
+            )
+            dual = route == quality_review.ROUTE_DUAL
+            config = {
+                "version": "1.0",
+                "dataset": "sample-v1",
+                "route": route,
+                "route_version": quality_review.ROUTE_VERSION,
+                "model": model,
+                "top_k": top_k,
+                "threshold": settings.max_distance,
+                "embedding": settings.embed_model,
+                "temperature": quality_review.TEMPERATURE,
+                "format_json": True,
+                "max_review_rounds": (
+                    quality_review.MAX_REVIEW_ROUNDS if dual else 0
+                ),
+                "max_model_calls": (
+                    quality_review.MAX_MODEL_CALLS_DUAL
+                    if dual
+                    else quality_review.MAX_MODEL_CALLS_SINGLE
+                ),
+                "model_timeout_s": quality_review.MODEL_TIMEOUT_S,
+                "model_total_timeout_s": 300,
+                "max_response_bytes": quality_review.MAX_RESPONSE_BYTES,
+                "max_prompt_bytes": quality_review.MAX_PROMPT_BYTES,
                 "sources": links,
             }
         else:
@@ -1275,7 +1315,12 @@ class Store:
                     else:
                         mode = (
                             "local_model"
-                            if route == "tool_route" or model
+                            if route in (
+                                "tool_route",
+                                quality_review.ROUTE_SINGLE,
+                                quality_review.ROUTE_DUAL,
+                            )
+                            or model
                             else "rules"
                         )
                         db.execute(
@@ -1300,8 +1345,8 @@ class Store:
                             "parent_id": parent,
                             "mode": mode,
                         }
-                        if route == "tool_route":
-                            start_detail["route"] = "tool_route"
+                        if route != "fixed":
+                            start_detail["route"] = route
                         audit.append(
                             db,
                             AuditEvent(
@@ -1503,6 +1548,139 @@ class Store:
                                 "tool_call_count": len(calls),
                                 "model_calls": int(
                                     result.get("model_calls") or 0
+                                ),
+                                "elapsed_ms": max(
+                                    0, int(result.get("elapsed_ms") or 0)
+                                ),
+                            },
+                        ),
+                    )
+                    db.execute("COMMIT")
+                except BaseException:
+                    if db.in_transaction:
+                        db.execute("ROLLBACK")
+                    raise
+            return key
+
+        if route in (quality_review.ROUTE_SINGLE, quality_review.ROUTE_DUAL):
+            result = quality_review.route_quality(
+                payload, settings, model, route=route
+            )
+            status = result.get("status")
+            error = result.get("error")
+            out = result.get("output")
+            summary = {
+                "route": route,
+                "route_version": quality_review.ROUTE_VERSION,
+                "requested_mode": result.get("requested_mode"),
+                "review_mode": result.get("review_mode"),
+                "status": status,
+                "fallback_used": bool(result.get("fallback_used")),
+                "fallback_reason": result.get("fallback_reason"),
+                "review_rounds": int(result.get("review_rounds") or 0),
+                "model_calls": int(result.get("model_calls") or 0),
+                "model_elapsed_ms": int(result.get("model_elapsed_ms") or 0),
+                "elapsed_ms": max(0, int(result.get("elapsed_ms") or 0)),
+                "error": error,
+            }
+            step_result = dict(summary)
+            if out is None:
+                step_result["trace"] = list(result.get("trace") or [])
+                step_result["model_raw"] = list(result.get("model_raw") or [])
+            with self.connection() as db:
+                db.execute("BEGIN IMMEDIATE")
+                try:
+                    db.execute(
+                        """INSERT INTO steps
+                           (run_id,seq,tool,args_json,result_json,elapsed_ms)
+                           VALUES(?,?,?,?,?,?)""",
+                        (
+                            key,
+                            1,
+                            "quality.model",
+                            encode(payload),
+                            encode(step_result),
+                            max(0, int(result.get("elapsed_ms") or 0)),
+                        ),
+                    )
+                    stored_out = None
+                    if out is not None:
+                        stored_out = dict(out)
+                        stored_out.update(
+                            {
+                                "route": route,
+                                "route_version": quality_review.ROUTE_VERSION,
+                                "requested_mode": result.get("requested_mode"),
+                                "review_mode": result.get("review_mode"),
+                                "fallback_used": bool(
+                                    result.get("fallback_used")
+                                ),
+                                "fallback_reason": result.get(
+                                    "fallback_reason"
+                                ),
+                                "review_rounds": int(
+                                    result.get("review_rounds") or 0
+                                ),
+                                "model_calls": int(
+                                    result.get("model_calls") or 0
+                                ),
+                                "model_elapsed_ms": int(
+                                    result.get("model_elapsed_ms") or 0
+                                ),
+                                "elapsed_ms": max(
+                                    0, int(result.get("elapsed_ms") or 0)
+                                ),
+                                "trace": list(result.get("trace") or []),
+                                "model_raw": list(
+                                    result.get("model_raw") or []
+                                ),
+                            }
+                        )
+                    db.execute(
+                        """UPDATE runs SET finished_at=CURRENT_TIMESTAMP,
+                           status=?,output_json=?,error=? WHERE id=?""",
+                        (
+                            status,
+                            encode(stored_out) if stored_out else None,
+                            error,
+                            key,
+                        ),
+                    )
+                    audit.append(
+                        db,
+                        AuditEvent(
+                            action=audit.RUN_FINISH,
+                            resource_type="run",
+                            resource_id=key,
+                            outcome="allow",
+                            actor_id=getattr(actor, "id", None),
+                            actor_name=_actor_name(actor),
+                            detail={
+                                "run_id": key,
+                                "status": status,
+                                "error": error,
+                                "citations": (
+                                    len(out.get("citations", [])) if out else 0
+                                ),
+                                "route": route,
+                                "requested_mode": result.get(
+                                    "requested_mode"
+                                ),
+                                "review_mode": result.get("review_mode"),
+                                "fallback_used": bool(
+                                    result.get("fallback_used")
+                                ),
+                                "fallback_reason": result.get(
+                                    "fallback_reason"
+                                ),
+                                "review_rounds": int(
+                                    result.get("review_rounds") or 0
+                                ),
+                                "model_calls": int(
+                                    result.get("model_calls") or 0
+                                ),
+                                "model_elapsed_ms": int(
+                                    result.get("model_elapsed_ms") or 0
                                 ),
                                 "elapsed_ms": max(
                                     0, int(result.get("elapsed_ms") or 0)
