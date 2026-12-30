@@ -1,6 +1,6 @@
 # local-rag-ollama
 
-本机离线知识库与 Enterprise AI Agent Lab：Ollama 3B/7B 量化模型 + 本地 Embedding（bge-m3）+ Chroma 向量库，并提供九类业务工作台、本地三角色权限与只追加审计；V2 为 `expense` 差旅核算提供可选的本地模型工具路由（只读工具 + 固定流程回退）。
+本机离线知识库与 Enterprise AI Agent Lab：Ollama 3B/7B 量化模型 + 本地 Embedding（bge-m3）+ Chroma 向量库，并提供九类业务工作台、本地三角色权限与只追加审计；V2 为 `expense` 差旅核算提供可选的本地模型工具路由（只读工具 + 固定流程回退）；V3 为 `quality` 8D 提供程序固定事实/引用 + 模型仅填 D3/D5/D7 非事实措辞的单角色路径（保留），以及人工确认事实记忆（双角色不推广）。
 
 ## 运行命令
 
@@ -24,21 +24,25 @@ ollama serve                                  # 单独终端启动服务
 | `rag/ingest.py` | 建库 CLI |
 | `rag/qa.py` | Prompt 组装、检索距离门限、调用本地模型、返回引用 |
 | `rag/query.py` | 查询 CLI |
-| `app.py` | Streamlit 多用户九场景工作台（登录/用户管理/审计；`expense` 可选模型工具路由与工具轨迹展示） |
+| `app.py` | Streamlit 多用户九场景工作台（登录/用户管理/审计；`expense` 工具路由；`quality` 可选单/双角色、轨迹与人工确认记忆） |
 | `lab/catalog.py` | 场景标题、可编辑样例与字段提示 |
 | `lab/scenarios.py` | 九类确定性业务步骤 |
-| `lab/store.py` | SQLite v2 存储、V1→V2 迁移、actor 强制鉴权、运行历史/步骤/修订/任务；工具路由落库与审计事务 |
+| `lab/store.py` | SQLite v2/v3 懒迁移、actor 强制鉴权、运行历史/步骤/修订/任务；工具路由与 V3 记忆确认/撤销/过期、来源校验、审计事务 |
 | `lab/auth.py` | bcrypt 密码、首启管理员、登录锁定、用户管理与会话校验 |
 | `lab/permissions.py` | 三角色权限矩阵、Actor、权限异常与可见性 SQL |
-| `lab/audit.py` | 只追加审计日志、规范化 JSON 与 SHA-256 哈希链校验；`tool.select/tool.result/tool.deny` 白名单 |
+| `lab/audit.py` | 只追加审计日志、规范化 JSON 与 SHA-256 哈希链校验；`tool.*` 与 `memory.confirm/revoke/deny` 白名单 |
 | `lab/links.py` | 跨场景字段映射与来源快照 |
 | `lab/tools.py` | 差旅报销只读工具注册表、严格 schema/计划校验、超时执行与程序事实渲染 |
 | `lab/router.py` | 输入预校验、固定流程基准、本机 Ollama 硬隔离调用、格式重试、一致性比对与回退 |
+| `lab/quality_review.py` | V3 8D 事实派生/来源快照、非事实措辞守卫、单/双角色有界状态机与回退 |
 | `docs/v2-storage.sql` | V2 数据库契约（users/audit_log/owner/actor/tasks） |
+| `docs/v3-storage.sql` | V3 记忆表加法 DDL（纯 DDL，由 Store 懒迁移事务逐条执行） |
 | `docs/multiuser-audit-scope.md` / `multiuser-audit-design.md` / `multiuser-audit-verification.md` | 多用户权限与审计需求、设计与验证记录 |
 | `docs/v2-tool-routing-scope.md` / `v2-tool-routing-design.md` / `v2-tool-routing-verification.md` | V2 工具路由需求、设计与 Stage 4 验证记录 |
+| `docs/v3-8d-review-scope.md` / `v3-8d-review-design.md` / `v3-8d-review-verification.md` | V3 8D 收缩范围/设计/Stage 4 验证（双角色不推广） |
 | `scripts/demo.py` | 离线九场景与 B17 演示 |
 | `scripts/verify_tool_route.py` | 真实本机模型 6×2 配对 A/B 验证脚本（非 CI） |
+| `scripts/verify_v3_quality_review.py` | V3 8D 固定/单/双角色配对与 reviewer 门禁验证脚本（非 CI） |
 | `docs/v1-verification.md` | V1 批次 E 验证与未执行项记录 |
 | `sample_docs/` | 虚构示例文档（非敏感） |
 | `tests/test_rag.py` | 分块、Prompt、Chroma 往返、无依据拒答测试 |
@@ -49,12 +53,15 @@ ollama serve                                  # 单独终端启动服务
 | `tests/test_auth.py` / `test_permissions.py` / `test_audit.py` | 认证锁定、权限矩阵、审计哈希链测试 |
 | `tests/test_storage_v2.py` / `test_store_security.py` | V2 迁移、跨用户隔离与 Store 鉴权测试 |
 | `tests/test_workbench.py` / `test_workbench_v2.py` / `test_workbench_routing.py` | Streamlit 基础流程、多用户/审计与工具路由 UI 测试 |
+| `tests/test_quality_review.py` / `test_store_quality_v3.py` / `test_memory_v3.py` | V3 8D 状态机/守卫、Store/审计集成、V3 记忆契约测试 |
+| `tests/test_workbench_review_v3.py` / `test_verify_v3_script.py` | V3 工作台 UI 与真实模型验证脚本离线契约测试 |
 
 ## 边界
 
 - 仅使用本机 Ollama 推理与 Embedding，不调用外部 API；Chroma 关闭匿名遥测，Streamlit 关闭使用统计并只监听 `127.0.0.1`。
 - 示例文档为虚构内容，不要放入未经批准的真实敏感文档。
 - 当前是本机单进程 Demo：已实现本地账号三角色 RBAC、归属隔离与只追加审计哈希链；无 SSO/LDAP、自助注册、多进程部署或 TLS；`rag.query`/`rag.ingest` CLI 不经工作台认证。PDF 仅文本层，扫描件需 OCR。
-- V2 工具路由仅支持 `expense`，固定流程仍为默认；仅暴露一个只读工具 `calculate_reimbursement`，模型只输出受限 JSON 计划，程序校验、计算、渲染并与固定基准逐字段比对；任何非法输入/校验失败/超时/不一致回退固定流程。不实现写工具、跨场景自动路由、多轮工具结果回填、MCP 服务或 V3 记忆。
-- 模型调用硬限制为仅本机 Ollama（`127.0.0.1`/`localhost`/`::1`），禁用代理与重定向；审计不写完整草稿/完整意见/模型原文，`model_raw` 仅留在有界输出轨迹中。
-- 默认模型 `qwen2.5:3b`，可通过 `--model qwen2.5:7b` 或 `OLLAMA_CHAT_MODEL` 切换；Stage 4 真实模型验证仅执行 `qwen2.5:3b` 6×2 小样本，未验证 `qwen2.5:7b`。
+- V2 工具路由仅支持 `expense`，固定流程仍为默认；仅暴露一个只读工具 `calculate_reimbursement`，模型只输出受限 JSON 计划，程序校验、计算、渲染并与固定基准逐字段比对；任何非法输入/校验失败/超时/不一致回退固定流程。不实现写工具、跨场景自动路由、多轮工具结果回填或 MCP 服务。
+- V3 仅支持 `quality` 8D：程序固定 8D 事实/引用与结构，模型仅填 D3/D5/D7 非事实措辞（禁止数字/编号/引用/越界断言）；单角色保留，固定流程默认与最终回退；双角色生成+复核因 reviewer 门禁未通过而**不推广/不默认启用**。记忆懒迁移为 V3 加法表，仅人工确认可写，owner/admin 可读/撤销，reviewer 与 legacy 不可写；首期只读回/展示、不自动注入提示词；不改 V2 表/历史/审计链。
+- 模型调用硬限制为仅本机 Ollama（`127.0.0.1`/`localhost`/`::1`），禁用代理与重定向；审计不写完整草稿/完整意见/模型原文/完整来源文本，`model_raw` 仅留在有界输出轨迹中；记忆审计 detail 用 `source_digest`。
+- 默认模型 `qwen2.5:3b`，可通过 `--model qwen2.5:7b` 或 `OLLAMA_CHAT_MODEL` 切换；Stage 4 真实验证仅执行 `qwen2.5:3b` 小样本（V2 6×2、V3 6 任务配对 + 门禁），未验证 `qwen2.5:7b`、真实人工修改量或真实浏览器点击。

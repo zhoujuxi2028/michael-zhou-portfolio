@@ -160,11 +160,11 @@
 
 ## LRO — local-rag-ollama
 
-> 详见 `projects/engineering/local-rag-ollama/docs/v3-8d-review-scope.md`、`projects/engineering/local-rag-ollama/docs/v3-8d-review-design.md`
+> 详见 `projects/engineering/local-rag-ollama/docs/v3-8d-review-scope.md`、`projects/engineering/local-rag-ollama/docs/v3-8d-review-design.md`、`projects/engineering/local-rag-ollama/docs/v3-8d-review-verification.md`
 
 | 编号 | 描述 | 状态 |
 |------|------|------|
-| `REQ-LRO-01` | V3：8D 可选本地模型生成 + 独立复核双角色、人工确认事实记忆与同输入配对评估（Stage 4 验证未通过双角色推广门禁；保留单角色） | 🟡 Stage 4 |
+| `REQ-LRO-01` | V3：8D 程序固定 + 单角色模型非事实措辞（保留）；双角色 reviewer 门禁未通过不推广；人工确认事实记忆与配对评估（Stage 4 完成） | 🟡 Stage 5 PR |
 
 ---
 
