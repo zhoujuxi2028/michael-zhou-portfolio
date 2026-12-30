@@ -1,6 +1,6 @@
 # Enterprise AI Agent Lab · 企业智能体应用实践平台
 
-V3 开发版沿用 local-rag-ollama 目录，在 V1.1 本地账号、三角色权限与只追加审计哈希链、V2 差旅工具路由之上，为质量 8D 场景增加可选本地模型路径：程序固定 8D 事实、引用与结构，模型仅填写 D3/D5/D7 非事实措辞（单角色保留）；独立复核双角色因真实模型门禁未通过而不推广；人工确认的确定性事实可按归属写入 V3 记忆表并撤销/过期。固定流程仍为全局默认路径，任何模型失败回退单角色/固定流程。在项目目录安装 requirements.txt 后，运行以下命令即可在本机体验，无需下载模型。
+V4 开发版沿用 local-rag-ollama 目录，在 V1.1 本地账号、三角色权限与只追加审计哈希链、V2 差旅工具路由、V3 8D 单角色/记忆之上，新增离线批量回放与质量门禁：版本化数据集覆盖九类正常+边界样例，纯确定性回放生成 `v4-replay-report-1` 报告，支持基线趋势与失败/回归阻断 CI/demo；不调用模型/网络。V3 的 8D 单角色路径保留（程序固定 8D 事实/引用，模型仅填 D3/D5/D7 非事实措辞），双角色不推广。固定流程仍为全局默认路径，任何模型失败回退单角色/固定流程。在项目目录安装 requirements.txt 后，运行以下命令即可在本机体验，无需下载模型。
 
 ```bash
 .venv/bin/python -m streamlit run app.py
@@ -14,7 +14,7 @@ V3 开发版沿用 local-rag-ollama 目录，在 V1.1 本地账号、三角色�
 
 业务步骤使用规则、精确匹配和模板，示例数据仅用于演示。证据过滤依赖文本重合度，可能漏掉同义表达。销售匹配需要人工核对，报销仅核算登记城市的普通住宿情形。未接入真实业务系统。开发检查使用 `.venv/bin/python -m pytest -q`，离线演示（不调用模型、使用临时数据库）运行 `.venv/bin/python scripts/demo.py`。
 
-[九类场景](docs/business-agent-scope.md) · [详细架构](docs/v1-architecture.md) · [版本路线](docs/roadmap.md) · [V1 验证记录](docs/v1-verification.md) · [多用户权限与审计需求](docs/multiuser-audit-scope.md) · [多用户设计](docs/multiuser-audit-design.md) · [多用户验证记录](docs/multiuser-audit-verification.md) · [V2 工具路由需求](docs/v2-tool-routing-scope.md) · [V2 工具路由设计](docs/v2-tool-routing-design.md) · [V2 工具路由验证](docs/v2-tool-routing-verification.md) · [V3 8D 复核范围](docs/v3-8d-review-scope.md) · [V3 8D 复核设计](docs/v3-8d-review-design.md) · [V3 8D 复核验证](docs/v3-8d-review-verification.md)
+[九类场景](docs/business-agent-scope.md) · [详细架构](docs/v1-architecture.md) · [版本路线](docs/roadmap.md) · [V1 验证记录](docs/v1-verification.md) · [多用户权限与审计需求](docs/multiuser-audit-scope.md) · [多用户设计](docs/multiuser-audit-design.md) · [多用户验证记录](docs/multiuser-audit-verification.md) · [V2 工具路由需求](docs/v2-tool-routing-scope.md) · [V2 工具路由设计](docs/v2-tool-routing-design.md) · [V2 工具路由验证](docs/v2-tool-routing-verification.md) · [V3 8D 复核范围](docs/v3-8d-review-scope.md) · [V3 8D 复核设计](docs/v3-8d-review-design.md) · [V3 8D 复核验证](docs/v3-8d-review-verification.md) · [V4 回放门禁范围](docs/v4-replay-quality-gates-scope.md) · [V4 回放门禁设计](docs/v4-replay-quality-gates-design.md) · [V4 回放门禁验证](docs/v4-replay-verification.md)
 
 ## 可选的模型工具路由（V2）
 
@@ -54,6 +54,25 @@ V3 开发版沿用 local-rag-ollama 目录，在 V1.1 本地账号、三角色�
 ```
 
 2026-12-30 验证记录见 [V3 8D 复核验证](docs/v3-8d-review-verification.md)：离线 266 passed，真实单角色正常 4/4 成功、边界 2/2 安全，双角色门禁未通过并明确不推广；小样本不代表生产指标。
+
+## 离线批量回放与质量门禁（V4）
+
+仅使用确定性固定流程，离线、零模型调用、零网络：
+
+```bash
+.venv/bin/python scripts/v4_replay.py \
+  --dataset datasets/v4-replay-v1.json \
+  --out temp/v4-reports/replay.json \
+  --gate --json
+```
+
+- 版本化数据集 `datasets/v4-replay-v1.json`：九类业务场景 normal + boundary 共 18 例，期望业务事实/引用/提示/状态。
+- 报告 schema `v4-replay-report-1`：记录 commit、dataset version/digest、配置、计数、逐例 trace/失败原因与有界 actual；默认报告写入 ignored `temp/v4-reports/`。
+- 趋势：传入 `--baseline <旧报告.json>` 计算 fixed/regressed/new/removed；基线回归会被门禁拒绝。
+- 门禁：`--gate` 在任一失败、缺项、非法报告或基线回归时退出码 1（报告仍写出）；CI `local-rag` job 在 demo 前执行该门禁，失败阻断 demo。
+- 本机模型基准仍由 V2/V3 验证脚本单独非 CI 运行，不混入离线回放门禁。
+
+2026-12-30 验证记录见 [V4 回放门禁验证](docs/v4-replay-verification.md)：全量 274 passed，回放 18/18 通过且两次报告一致，失败注入与基线回归均非零退出并阻断 demo。
 
 ## 可选的本地知识库
 
@@ -166,7 +185,7 @@ ollama pull bge-m3
 
 ## 测试
 
-离线测试不需要 Ollama（覆盖九类固定流程、边界与跨场景关联、重启恢复、复核修订、导出内容、索引重建、规则矩阵、工作台页面、V2 迁移、三角色权限、登录锁定、审计哈希链与用户/审计页，V2 工具路由的 schema/计划校验、超时与精度、路由重试/回退、Ollama 硬隔离、Store/审计事务与工作台 UI，以及 V3 8D 单/双角色契约、非事实措辞守卫、V3 记忆懒迁移/来源/撤销与工作台内存面板）：
+离线测试不需要 Ollama（覆盖九类固定流程、边界与跨场景关联、重启恢复、复核修订、导出内容、索引重建、规则矩阵、工作台页面、V2 迁移、三角色权限、登录锁定、审计哈希链与用户/审计页，V2 工具路由的 schema/计划校验、超时与精度、路由重试/回退、Ollama 硬隔离、Store/审计事务与工作台 UI，V3 8D 单/双角色契约、非事实措辞守卫、V3 记忆懒迁移/来源/撤销与工作台内存面板，以及 V4 数据集校验、离线回放、报告/趋势、质量门禁与 CLI 退出码）：
 
 ```bash
 .venv/bin/python -m pytest tests -q
@@ -186,6 +205,7 @@ projects/engineering/local-rag-ollama/
 │   ├── tools.py           # 差旅报销只读工具注册表、schema/计划校验与事实渲染
 │   ├── router.py          # 本地模型工具路由：预校验、Ollama 隔离调用、重试与回退
 │   ├── quality_review.py  # V3 8D 事实/来源快照、非事实措辞单/双角色状态机与回退
+│   ├── replay.py          # V4 数据集校验、离线回放、报告、趋势与质量门禁
 │   ├── catalog.py / scenarios.py / links.py  # 场景注册、确定性步骤与跨场景关联
 ├── rag/
 │   ├── config.py          # 环境变量配置
@@ -202,7 +222,9 @@ projects/engineering/local-rag-ollama/
 ├── scripts/demo.py        # 离线九场景与 B17 演示
 ├── scripts/verify_tool_route.py  # 真实本机模型 6×2 A/B 验证（非 CI）
 ├── scripts/verify_v3_quality_review.py  # V3 8D 配对 A/B 与 reviewer 门禁（非 CI）
-├── tests/                 # 离线测试与 Streamlit 工作台测试（含工具路由与 V3 8D）
+├── scripts/v4_replay.py   # V4 离线批量回放与质量门禁 CLI
+├── datasets/              # v4-replay-v1.json 版本化离线回放样例
+├── tests/                 # 离线测试与 Streamlit 工作台测试（含工具路由、V3 8D 与 V4 回放）
 ├── requirements.txt
 └── .chroma/               # 本地向量库（gitignore）
 ```
@@ -218,4 +240,5 @@ projects/engineering/local-rag-ollama/
 - V2 工具路由仅覆盖 `expense` 与单一只读工具 `calculate_reimbursement`，固定流程仍是默认；不支持写工具、跨场景自动路由、多轮工具结果回填或 MCP 服务。工具超时使用非阻塞 future，后台线程无法强杀（仅注册纯内存有界工具）；`model_raw` 仅保留在截断轨迹中，写作“仅留档”，审计 detail 不保存模型原文、完整草稿或完整复核意见。
 - V3 仅覆盖 `quality` 8D：程序固定事实/引用，模型仅填 D3/D5/D7 非事实措辞；单角色保留，双角色因 reviewer 门禁未通过而**不推广**（V3 记忆首期只人工读回/展示，不自动注入提示词；懒迁移仅新增 V3 记忆表，不改 V2 表/历史；撤销/过期保留行并过滤）。
 - Stage 4 真实模型验证仅执行 `qwen2.5:3b` 的 6 任务配对小样本，未执行 `qwen2.5:7b`、真实用户人工复核会话或真实浏览器点击；不得据此推算生产成功率或延迟。
+- V4 回放门禁仅覆盖九类固定流程的 18 个虚构样例，不调用模型/网络；模型输出随机性与本机模型基准不在 CI 内；报告原始文件只写 ignored `temp/v4-reports/`，不提交原始大报告。
 - 真实落地需补充：增量入库、文档更新/删除、评测集、引用页码统一定位、敏感信息脱敏和人工复核流程。
