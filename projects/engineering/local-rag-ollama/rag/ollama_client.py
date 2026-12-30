@@ -7,6 +7,7 @@ from typing import Any
 import requests
 
 from .config import Settings
+from .net_guard import local_session, validate_local_ollama_base
 
 
 class OllamaError(RuntimeError):
@@ -17,19 +18,43 @@ def _url(settings: Settings, path: str) -> str:
     host = settings.ollama_host.strip()
     if not host.startswith(("http://", "https://")):
         host = f"http://{host}"
-    return host.rstrip("/") + path
+    try:
+        base = validate_local_ollama_base(host)
+    except ValueError as exc:
+        raise OllamaError("仅允许访问本机 Ollama") from exc
+    return base + path
 
 
 def _post(settings: Settings, path: str, payload: dict[str, Any], timeout: int) -> dict[str, Any]:
     url = _url(settings, path)
+    session = local_session()
+    response = None
     try:
-        response = requests.post(url, json=payload, timeout=timeout)
-        response.raise_for_status()
-    except requests.RequestException as exc:
-        raise OllamaError(
-            f"无法连接本机 Ollama（{url}）。请先运行 `ollama serve`，并确认已执行模型拉取。"
-        ) from exc
-    return response.json()
+        try:
+            response = session.post(
+                url, json=payload, timeout=timeout, allow_redirects=False
+            )
+        except requests.RequestException as exc:
+            raise OllamaError("无法连接本机 Ollama，请确认服务已启动并已拉取模型。") from exc
+        status_code = getattr(response, "status_code", 200)
+        if 300 <= status_code < 400:
+            raise OllamaError("本机 Ollama 不允许重定向")
+        if not (200 <= status_code < 300):
+            raise OllamaError(f"本机 Ollama 返回 HTTP {status_code}")
+        try:
+            data = response.json()
+        except (TypeError, ValueError) as exc:
+            raise OllamaError("本机 Ollama 响应不是合法 JSON") from exc
+        if not isinstance(data, dict):
+            raise OllamaError("本机 Ollama 响应格式非法")
+        return data
+    finally:
+        if response is not None and hasattr(response, "close"):
+            try:
+                response.close()
+            except Exception:  # noqa: BLE001 — 关闭响应失败不影响主流程
+                pass
+        session.close()
 
 
 def embed_texts(texts: list[str], settings: Settings) -> list[list[float]]:
@@ -41,9 +66,9 @@ def embed_texts(texts: list[str], settings: Settings) -> list[list[float]]:
         embeddings = data.get("embeddings")
         if embeddings and len(embeddings) == len(texts):
             return embeddings
-    except OllamaError:
-        # 兼容旧版 Ollama 的单个输入接口
-        pass
+    except OllamaError as exc:
+        if str(exc) == "仅允许访问本机 Ollama":
+            raise
     vectors: list[list[float]] = []
     for text in texts:
         data = _post(settings, "/api/embeddings", {"model": settings.embed_model, "prompt": text}, 120)
@@ -83,31 +108,50 @@ def chat_stream(
         "stream": True,
         "options": {"temperature": 0.2},
     }
+    session = local_session()
     try:
-        with requests.post(url, json=payload, timeout=(10, 300), stream=True) as response:
-            response.raise_for_status()
-            for line in response.iter_lines(decode_unicode=True):
-                if not line:
-                    continue
-                try:
-                    data = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                content = (data.get("message") or {}).get("content", "")
-                if content:
-                    yield content
-                if data.get("done"):
-                    break
-    except requests.RequestException as exc:
-        raise OllamaError(
-            f"无法连接本机 Ollama（{url}）。请先运行 `ollama serve`，并确认已执行模型拉取。"
-        ) from exc
+        try:
+            with session.post(
+                url,
+                json=payload,
+                timeout=(10, 300),
+                stream=True,
+                allow_redirects=False,
+            ) as response:
+                status_code = getattr(response, "status_code", 200)
+                if 300 <= status_code < 400:
+                    raise OllamaError("本机 Ollama 不允许重定向")
+                if not (200 <= status_code < 300):
+                    raise OllamaError(f"本机 Ollama 返回 HTTP {status_code}")
+                for line in response.iter_lines(decode_unicode=True):
+                    if not line:
+                        continue
+                    try:
+                        data = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    content = (data.get("message") or {}).get("content", "")
+                    if content:
+                        yield content
+                    if data.get("done"):
+                        break
+        except requests.RequestException as exc:
+            raise OllamaError("无法连接本机 Ollama，请确认服务已启动并已拉取模型。") from exc
+    finally:
+        session.close()
 
 
 def check_ollama(settings: Settings) -> bool:
     try:
-        response = requests.get(_url(settings, "/api/tags"), timeout=5)
-        response.raise_for_status()
-        return True
-    except requests.RequestException:
+        url = _url(settings, "/api/tags")
+        session = local_session()
+        try:
+            response = session.get(url, timeout=5, allow_redirects=False)
+            status_code = getattr(response, "status_code", 200)
+            if 300 <= status_code < 400:
+                return False
+            return 200 <= status_code < 300
+        finally:
+            session.close()
+    except (requests.RequestException, OllamaError, ValueError):
         return False

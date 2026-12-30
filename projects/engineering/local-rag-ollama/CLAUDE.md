@@ -1,6 +1,6 @@
 # local-rag-ollama
 
-本机离线知识库与 Enterprise AI Agent Lab：Ollama 3B/7B 量化模型 + 本地 Embedding（bge-m3）+ Chroma 向量库，并提供九类业务工作台、本地三角色权限与只追加审计；V2 为 `expense` 差旅核算提供可选的本地模型工具路由（只读工具 + 固定流程回退）；V3 为 `quality` 8D 提供程序固定事实/引用 + 模型仅填 D3/D5/D7 非事实措辞的单角色路径（保留），以及人工确认事实记忆（双角色不推广）；V4 提供版本化数据集离线批量回放、报告趋势与 CI 质量门禁（不调用模型/网络）。
+本机离线知识库与 Enterprise AI Agent Lab：Ollama 3B/7B 量化模型 + 本地 Embedding（bge-m3）+ Chroma 向量库，并提供九类业务工作台、本地三角色权限与只追加审计；V2 为 `expense` 差旅核算提供可选的本地模型工具路由（只读工具 + 固定流程回退）；V3 为 `quality` 8D 提供程序固定事实/引用 + 模型仅填 D3/D5/D7 非事实措辞的单角色路径（保留），以及人工确认事实记忆（双角色不推广）；V4 提供版本化数据集离线批量回放、报告趋势与 CI 质量门禁（不调用模型/网络）；V5 对当前本机版本做安全加固（威胁模型、模型/网络隔离、权限/IDOR、提示注入/模型边界、记忆/审计完整性、输入上限与错误脱敏，不扩 SSO/TLS/多进程）。
 
 ## 运行命令
 
@@ -18,8 +18,10 @@ ollama serve                                  # 单独终端启动服务
 | 文件 | 职责 |
 |------|------|
 | `rag/config.py` | 环境变量配置（Ollama 地址、模型、分块、Top-K、距离阈值） |
-| `rag/documents.py` | Markdown/TXT/PDF/DOCX 解析，按段落切分并保留 source/page/chunk 元数据 |
-| `rag/ollama_client.py` | 本机 Ollama `/api/embed`、`/api/chat` 封装 |
+| `rag/documents.py` | Markdown/TXT/PDF/DOCX 解析、切分与 V5 大小/数量/文本上限、符号链接/路径边界 |
+| `rag/ollama_client.py` | 本机 Ollama `/api/embed`、`/api/chat` 封装（V5 本机校验、禁代理/重定向、通用错误） |
+| `rag/net_guard.py` | V5 本机 Ollama URL 校验与无代理 Session |
+| `rag/safe_errors.py` | V5 错误消息脱敏（不泄露绝对路径/堆栈） |
 | `rag/index.py` | Chroma PersistentClient 建库、upsert、检索；关闭 telemetry |
 | `rag/ingest.py` | 建库 CLI |
 | `rag/qa.py` | Prompt 组装、检索距离门限、调用本地模型、返回引用 |
@@ -42,6 +44,7 @@ ollama serve                                  # 单独终端启动服务
 | `docs/v2-tool-routing-scope.md` / `v2-tool-routing-design.md` / `v2-tool-routing-verification.md` | V2 工具路由需求、设计与 Stage 4 验证记录 |
 | `docs/v3-8d-review-scope.md` / `v3-8d-review-design.md` / `v3-8d-review-verification.md` | V3 8D 收缩范围/设计/Stage 4 验证（双角色不推广） |
 | `docs/v4-replay-quality-gates-scope.md` / `v4-replay-quality-gates-design.md` / `v4-replay-verification.md` | V4 回放范围/设计/Stage 4 验证 |
+| `docs/v5-security-scope.md` / `v5-security-threat-model.md` / `v5-security-design.md` / `v5-security-verification.md` | V5 当前版本安全范围/威胁模型/设计/Stage 4 验证 |
 | `datasets/v4-replay-v1.json` | V4 版本化离线回放数据集（九类 normal+boundary 18 例） |
 | `scripts/demo.py` | 离线九场景与 B17 演示 |
 | `scripts/verify_tool_route.py` | 真实本机模型 6×2 配对 A/B 验证脚本（非 CI） |
@@ -60,6 +63,7 @@ ollama serve                                  # 单独终端启动服务
 | `tests/test_quality_review.py` / `test_store_quality_v3.py` / `test_memory_v3.py` | V3 8D 状态机/守卫、Store/审计集成、V3 记忆契约测试 |
 | `tests/test_workbench_review_v3.py` / `test_verify_v3_script.py` | V3 工作台 UI 与真实模型验证脚本离线契约测试 |
 | `tests/test_replay.py` | V4 数据集/回放/报告/趋势/门禁/CLI/CI 顺序离线测试 |
+| `tests/test_security_v5.py` | V5 S2–S7 安全回归（网络隔离/权限/注入/记忆审计/输入上限/脱敏） |
 
 ## 边界
 
@@ -71,3 +75,4 @@ ollama serve                                  # 单独终端启动服务
 - 模型调用硬限制为仅本机 Ollama（`127.0.0.1`/`localhost`/`::1`），禁用代理与重定向；审计不写完整草稿/完整意见/模型原文/完整来源文本，`model_raw` 仅留在有界输出轨迹中；记忆审计 detail 用 `source_digest`。
 - 默认模型 `qwen2.5:3b`，可通过 `--model qwen2.5:7b` 或 `OLLAMA_CHAT_MODEL` 切换；Stage 4 真实验证仅执行 `qwen2.5:3b` 小样本（V2 6×2、V3 6 任务配对 + 门禁），未验证 `qwen2.5:7b`、真实人工修改量或真实浏览器点击。
 - V4 回放门禁完全离线（`mode=fixed`、`model_calls=0`），CI 在 `local-rag` job 的 demo 前执行；失败/缺项/基线回归非零阻断。报告原始文件只写 ignored `temp/v4-reports/`；本机模型基准保持独立非 CI；不改 V1–V3 契约与既有测试语义。
+- V5 安全边界：仅当前本机单进程 Demo，不扩 SSO/LDAP/TLS/多进程/共享数据/外部写操作；所有模型入口强制本机 Ollama/禁代理/禁重定向；文档导入与 V4 数据集/报告有大小/数量/文本/JSON 深度上限并拒绝符号链接/目录外路径；错误输出脱敏不泄露绝对路径/堆栈；无 TLS/容器隔离、OS 管理员可读本地文件，PDF/DOCX 未沙箱化，无正式敏感词表时检查跳过；不改 V1–V4 冻结语义与既有 274 项测试。

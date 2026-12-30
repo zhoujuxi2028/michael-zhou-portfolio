@@ -1,6 +1,6 @@
 # Enterprise AI Agent Lab · 企业智能体应用实践平台
 
-V4 开发版沿用 local-rag-ollama 目录，在 V1.1 本地账号、三角色权限与只追加审计哈希链、V2 差旅工具路由、V3 8D 单角色/记忆之上，新增离线批量回放与质量门禁：版本化数据集覆盖九类正常+边界样例，纯确定性回放生成 `v4-replay-report-1` 报告，支持基线趋势与失败/回归阻断 CI/demo；不调用模型/网络。V3 的 8D 单角色路径保留（程序固定 8D 事实/引用，模型仅填 D3/D5/D7 非事实措辞），双角色不推广。固定流程仍为全局默认路径，任何模型失败回退单角色/固定流程。在项目目录安装 requirements.txt 后，运行以下命令即可在本机体验，无需下载模型。
+V5 开发版沿用 local-rag-ollama 目录，在 V1.1 本地账号、三角色权限与只追加审计哈希链、V2 差旅工具路由、V3 8D 单角色/记忆、V4 离线回放与质量门禁之上，完成当前本机版本的安全加固（S1–S7）：威胁模型、所有模型/Embedding 入口本机 Ollama 隔离与禁代理/重定向、权限/IDOR 负向矩阵、提示注入/模型边界、记忆/审计完整性、文档/回放输入上限与错误消息脱敏；不扩 SSO/TLS/多进程、不新增依赖。V3 的 8D 单角色路径保留（双角色不推广），固定流程仍为全局默认路径，任何模型失败回退单角色/固定流程。在项目目录安装 requirements.txt 后，运行以下命令即可在本机体验，无需下载模型。
 
 ```bash
 .venv/bin/python -m streamlit run app.py
@@ -14,7 +14,7 @@ V4 开发版沿用 local-rag-ollama 目录，在 V1.1 本地账号、三角色�
 
 业务步骤使用规则、精确匹配和模板，示例数据仅用于演示。证据过滤依赖文本重合度，可能漏掉同义表达。销售匹配需要人工核对，报销仅核算登记城市的普通住宿情形。未接入真实业务系统。开发检查使用 `.venv/bin/python -m pytest -q`，离线演示（不调用模型、使用临时数据库）运行 `.venv/bin/python scripts/demo.py`。
 
-[九类场景](docs/business-agent-scope.md) · [详细架构](docs/v1-architecture.md) · [版本路线](docs/roadmap.md) · [V1 验证记录](docs/v1-verification.md) · [多用户权限与审计需求](docs/multiuser-audit-scope.md) · [多用户设计](docs/multiuser-audit-design.md) · [多用户验证记录](docs/multiuser-audit-verification.md) · [V2 工具路由需求](docs/v2-tool-routing-scope.md) · [V2 工具路由设计](docs/v2-tool-routing-design.md) · [V2 工具路由验证](docs/v2-tool-routing-verification.md) · [V3 8D 复核范围](docs/v3-8d-review-scope.md) · [V3 8D 复核设计](docs/v3-8d-review-design.md) · [V3 8D 复核验证](docs/v3-8d-review-verification.md) · [V4 回放门禁范围](docs/v4-replay-quality-gates-scope.md) · [V4 回放门禁设计](docs/v4-replay-quality-gates-design.md) · [V4 回放门禁验证](docs/v4-replay-verification.md)
+[九类场景](docs/business-agent-scope.md) · [详细架构](docs/v1-architecture.md) · [版本路线](docs/roadmap.md) · [V1 验证记录](docs/v1-verification.md) · [多用户权限与审计需求](docs/multiuser-audit-scope.md) · [多用户设计](docs/multiuser-audit-design.md) · [多用户验证记录](docs/multiuser-audit-verification.md) · [V2 工具路由需求](docs/v2-tool-routing-scope.md) · [V2 工具路由设计](docs/v2-tool-routing-design.md) · [V2 工具路由验证](docs/v2-tool-routing-verification.md) · [V3 8D 复核范围](docs/v3-8d-review-scope.md) · [V3 8D 复核设计](docs/v3-8d-review-design.md) · [V3 8D 复核验证](docs/v3-8d-review-verification.md) · [V4 回放门禁范围](docs/v4-replay-quality-gates-scope.md) · [V4 回放门禁设计](docs/v4-replay-quality-gates-design.md) · [V4 回放门禁验证](docs/v4-replay-verification.md) · [V5 安全范围](docs/v5-security-scope.md) · [V5 威胁模型](docs/v5-security-threat-model.md) · [V5 安全设计](docs/v5-security-design.md) · [V5 安全验证](docs/v5-security-verification.md)
 
 ## 可选的模型工具路由（V2）
 
@@ -73,6 +73,19 @@ V4 开发版沿用 local-rag-ollama 目录，在 V1.1 本地账号、三角色�
 - 本机模型基准仍由 V2/V3 验证脚本单独非 CI 运行，不混入离线回放门禁。
 
 2026-12-30 验证记录见 [V4 回放门禁验证](docs/v4-replay-verification.md)：全量 274 passed，回放 18/18 通过且两次报告一致，失败注入与基线回归均非零退出并阻断 demo。
+
+## 安全加固（V5）
+
+当前本机单进程 Demo 的安全基线（不扩 SSO/LDAP/TLS/多进程/共享数据/外部写操作）：
+
+- S1 威胁模型：资产/信任边界/STRIDE/滥用案例/残余风险见 [V5 威胁模型](docs/v5-security-threat-model.md)。
+- S2 模型/网络隔离：`rag/net_guard.py` 统一校验本机 Ollama（`127.0.0.1`/`localhost`/`::1`），禁用环境代理/重定向；RAG 客户端、V2/V3 路由与 Streamlit `127.0.0.1` 一致。
+- S3/S5 权限与完整性：operator/reviewer/admin/跨 owner/legacy 拒绝矩阵、记忆来源/撤销/过期、只追加审计哈希链与 detail 脱敏（`source_digest`，不存草稿/模型原文）。
+- S4 提示注入/模型边界：资料/问题/日志/报告文本仅作数据；模型不能改写事实/引用/确认/记忆、不能调用白名单外工具，失败回退/门禁拒绝。
+- S6 输入上限：文档单文件 5MiB/最多 200 个/总计 50MiB/文本 100 万字符，拒绝符号链接/目录外路径；V4 数据集 1MiB/500 例、报告 5MiB、JSON 深度 20。
+- S7 敏感信息：错误消息脱敏（不泄露绝对路径/堆栈），敏感检查支持词表；raw 报告仅 ignored `temp/`；无硬编码密钥、无新依赖。
+
+验证记录见 [V5 安全验证](docs/v5-security-verification.md)：全量 **281 passed**、安全测试 7 passed、V1 契约 5 OK、V4 回放 18/18、demo 退出码 0；真实模型/浏览器/正式词表 CI 未在 V5 重跑，残余风险已在威胁模型与验证文档记录。
 
 ## 可选的本地知识库
 
@@ -185,7 +198,7 @@ ollama pull bge-m3
 
 ## 测试
 
-离线测试不需要 Ollama（覆盖九类固定流程、边界与跨场景关联、重启恢复、复核修订、导出内容、索引重建、规则矩阵、工作台页面、V2 迁移、三角色权限、登录锁定、审计哈希链与用户/审计页，V2 工具路由的 schema/计划校验、超时与精度、路由重试/回退、Ollama 硬隔离、Store/审计事务与工作台 UI，V3 8D 单/双角色契约、非事实措辞守卫、V3 记忆懒迁移/来源/撤销与工作台内存面板，以及 V4 数据集校验、离线回放、报告/趋势、质量门禁与 CLI 退出码）：
+离线测试不需要 Ollama（覆盖九类固定流程、边界与跨场景关联、重启恢复、复核修订、导出内容、索引重建、规则矩阵、工作台页面、V2 迁移、三角色权限、登录锁定、审计哈希链与用户/审计页，V2 工具路由的 schema/计划校验、超时与精度、路由重试/回退、Ollama 硬隔离、Store/审计事务与工作台 UI，V3 8D 单/双角色契约、非事实措辞守卫、V3 记忆懒迁移/来源/撤销与工作台内存面板，V4 数据集校验、离线回放、报告/趋势、质量门禁与 CLI 退出码，以及 V5 模型/网络隔离、权限/IDOR、提示注入、记忆/审计完整性、输入上限与错误脱敏安全测试）：
 
 ```bash
 .venv/bin/python -m pytest tests -q
@@ -210,7 +223,9 @@ projects/engineering/local-rag-ollama/
 ├── rag/
 │   ├── config.py          # 环境变量配置
 │   ├── documents.py       # 文档解析、分块
-│   ├── ollama_client.py   # Ollama Chat/Embedding 封装
+│   ├── ollama_client.py   # Ollama Chat/Embedding 封装（本机校验/禁代理/禁重定向）
+│   ├── net_guard.py       # 本机 Ollama URL 守卫与无代理 Session
+│   ├── safe_errors.py     # 错误消息脱敏公共函数
 │   ├── index.py           # Chroma 候选索引切换与检索
 │   ├── ingest.py          # 入库 CLI
 │   ├── policy.py          # 差旅制度规则
@@ -224,7 +239,7 @@ projects/engineering/local-rag-ollama/
 ├── scripts/verify_v3_quality_review.py  # V3 8D 配对 A/B 与 reviewer 门禁（非 CI）
 ├── scripts/v4_replay.py   # V4 离线批量回放与质量门禁 CLI
 ├── datasets/              # v4-replay-v1.json 版本化离线回放样例
-├── tests/                 # 离线测试与 Streamlit 工作台测试（含工具路由、V3 8D 与 V4 回放）
+├── tests/                 # 离线测试与 Streamlit 工作台测试（含工具路由、V3 8D、V4 回放与 V5 安全回归）
 ├── requirements.txt
 └── .chroma/               # 本地向量库（gitignore）
 ```
@@ -241,4 +256,5 @@ projects/engineering/local-rag-ollama/
 - V3 仅覆盖 `quality` 8D：程序固定事实/引用，模型仅填 D3/D5/D7 非事实措辞；单角色保留，双角色因 reviewer 门禁未通过而**不推广**（V3 记忆首期只人工读回/展示，不自动注入提示词；懒迁移仅新增 V3 记忆表，不改 V2 表/历史；撤销/过期保留行并过滤）。
 - Stage 4 真实模型验证仅执行 `qwen2.5:3b` 的 6 任务配对小样本，未执行 `qwen2.5:7b`、真实用户人工复核会话或真实浏览器点击；不得据此推算生产成功率或延迟。
 - V4 回放门禁仅覆盖九类固定流程的 18 个虚构样例，不调用模型/网络；模型输出随机性与本机模型基准不在 CI 内；报告原始文件只写 ignored `temp/v4-reports/`，不提交原始大报告。
+- V5 安全加固边界：无 TLS/SSO/MFA/多进程/容器隔离，本机 OS 管理员可读本地 SQLite/Chroma/temp；PDF/DOCX 解析器未沙箱化，仅通过大小/类型/路径/文本上限降低攻击面；无正式敏感词表时 `check_sensitive.py` 跳过扫描（CI 需配置 Secret）。
 - 真实落地需补充：增量入库、文档更新/删除、评测集、引用页码统一定位、敏感信息脱敏和人工复核流程。

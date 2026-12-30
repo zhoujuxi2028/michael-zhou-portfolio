@@ -15,6 +15,10 @@ from .scenarios import execute
 
 DATASET_VERSION = "v4-replay-v1"
 REPORT_SCHEMA = "v4-replay-report-1"
+MAX_DATASET_BYTES = 1 * 1024 * 1024
+MAX_REPORT_BYTES = 5 * 1024 * 1024
+MAX_CASES = 500
+MAX_JSON_DEPTH = 20
 _ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 _TOP_KEYS = {"dataset_version", "description", "cases"}
 _CASE_KEYS = {"id", "scenario", "kind", "input", "expect"}
@@ -36,6 +40,19 @@ def digest_text(text: str) -> str:
 
 def dataset_digest(dataset: dict) -> str:
     return digest_json(dataset)
+
+
+def _json_depth(value) -> int:
+    if isinstance(value, dict):
+        return 1 + max((_json_depth(v) for v in value.values()), default=0)
+    if isinstance(value, list):
+        return 1 + max((_json_depth(v) for v in value), default=0)
+    return 0
+
+
+def _check_json_depth(value, label: str) -> None:
+    if _json_depth(value) > MAX_JSON_DEPTH:
+        raise ValueError(f"{label} JSON 嵌套超过上限")
 
 
 def _nonempty_str_list(value, name):
@@ -60,6 +77,8 @@ def _validate_dataset(dataset):
     cases = dataset["cases"]
     if not isinstance(cases, list) or not cases:
         raise ValueError("数据集 cases 必须为非空列表")
+    if len(cases) > MAX_CASES:
+        raise ValueError("数据集用例数超过上限")
     seen = set()
     for case in cases:
         if not isinstance(case, dict) or set(case) != _CASE_KEYS:
@@ -114,19 +133,50 @@ def _validate_dataset(dataset):
             _nonempty_str_list(expect["error_contains"], "error_contains")
 
 
+def _read_json_file(source, max_bytes: int, label: str):
+    path = Path(source)
+    try:
+        if path.stat().st_size > max_bytes:
+            raise ValueError(f"{label}文件超过大小上限")
+        return json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        raise
+    except (OSError, TypeError) as exc:
+        raise ValueError(f"{label}无法读取或不是合法 JSON") from exc
+
+
 def load_dataset(source) -> dict:
     if isinstance(source, (str, Path)):
         try:
-            raw = Path(source).read_text(encoding="utf-8")
-            dataset = json.loads(raw)
-        except (OSError, ValueError, TypeError) as exc:
+            dataset = _read_json_file(source, MAX_DATASET_BYTES, "数据集")
+        except ValueError as exc:
+            if "超过大小上限" in str(exc):
+                raise
             raise ValueError("数据集无法读取或不是合法 JSON") from exc
     elif isinstance(source, dict):
         dataset = copy.deepcopy(source)
     else:
         raise ValueError("数据集来源非法")
+    _check_json_depth(dataset, "数据集")
     _validate_dataset(dataset)
     return dataset
+
+
+def load_report(source) -> dict:
+    if isinstance(source, (str, Path)):
+        try:
+            report = _read_json_file(source, MAX_REPORT_BYTES, "报告")
+        except ValueError as exc:
+            if "超过大小上限" in str(exc):
+                raise
+            raise ValueError("报告无法读取或不是合法 JSON") from exc
+    elif isinstance(source, dict):
+        report = copy.deepcopy(source)
+    else:
+        raise ValueError("报告来源非法")
+    _check_json_depth(report, "报告")
+    _validate_report(report)
+    return report
 
 
 def _iso_now(now):
@@ -401,7 +451,10 @@ def evaluate_gate(report, baseline_report=None) -> dict:
 
 
 def write_report(path, report) -> Path:
+    data = json.dumps(report, ensure_ascii=False, indent=2)
+    if len(data.encode("utf-8")) > MAX_REPORT_BYTES:
+        raise ValueError("报告超过大小上限")
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    target.write_text(data, encoding="utf-8")
     return target

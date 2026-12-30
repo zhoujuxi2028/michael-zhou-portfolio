@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from lab import replay  # noqa: E402
+from rag.safe_errors import public_error  # noqa: E402
 
 DEFAULT_DATASET = ROOT / "datasets" / "v4-replay-v1.json"
 DEFAULT_DIR = ROOT / "temp" / "v4-reports"
@@ -35,7 +36,7 @@ def _default_out():
 
 def _load_baseline(path):
     try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
+        return replay.load_report(path)
     except (OSError, ValueError, TypeError) as exc:
         raise ValueError("基线报告无法读取或不是合法 JSON") from exc
 
@@ -57,8 +58,11 @@ def main(argv=None):
             report["gate"] = replay.evaluate_gate(report, baseline)
         out_path = Path(args.out) if args.out else _default_out()
         replay.write_report(out_path, report)
-    except ValueError as exc:
-        print(f"v4_replay failed: {exc}", file=sys.stderr)
+    except (ValueError, OSError) as exc:
+        print(
+            f"v4_replay failed: {public_error(exc, '请核对参数与本地文件')}",
+            file=sys.stderr,
+        )
         return 2
     gate = report["gate"]
     summary = {

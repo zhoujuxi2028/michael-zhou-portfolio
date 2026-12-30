@@ -30,6 +30,7 @@ from lab.permissions import (
 from lab.store import Store
 from rag.config import ROOT, Settings
 from rag.index import collection_stats, ingest_documents, rollback
+from rag.safe_errors import public_error
 
 st.set_page_config(page_title="Enterprise AI Agent Lab", layout="wide")
 state = st.session_state
@@ -157,7 +158,7 @@ def log_export_click(db_path, user_id, session_version, key, format):
         store.log_export(actor, key, format)
         st.session_state["export_notice"] = "已记录导出审计"
     except LabError as exc:
-        st.session_state["export_error"] = str(exc)
+        st.session_state["export_error"] = public_error(exc)
     except (ValueError, sqlite3.Error, OSError):
         st.session_state["export_error"] = "导出记录未完成，请稍后重试"
 
@@ -226,7 +227,7 @@ def log_audit_export_click(
         )
         st.session_state["audit_export_notice"] = "已记录审计导出"
     except LabError as exc:
-        st.session_state["audit_export_error"] = str(exc)
+        st.session_state["audit_export_error"] = public_error(exc)
     except (ValueError, sqlite3.Error, OSError):
         st.session_state["audit_export_error"] = "导出记录未完成，请稍后重试"
 
@@ -250,7 +251,7 @@ def bootstrap_page(db):
                 try:
                     auth.bootstrap_admin(db.path, username, password)
                 except ValueError as exc:
-                    st.error(str(exc))
+                    st.error(public_error(exc))
                 else:
                     clear_session()
                     state["flash"] = "首个管理员已创建，请登录"
@@ -330,8 +331,9 @@ def index_panel(db, actor):
                 with st.spinner("使用本地嵌入模型构建候选索引…"):
                     ingest_documents(Path(directory), settings, reset=True)
             except Exception as exc:  # noqa: BLE001 — 记录索引/模型失败
-                db.record_index(actor, "rebuild", False, error=str(exc))
-                st.error(str(exc))
+                message = public_error(exc)
+                db.record_index(actor, "rebuild", False, error=message)
+                st.error(message)
             else:
                 try:
                     count = collection_stats(settings)["count"]
@@ -345,8 +347,9 @@ def index_panel(db, actor):
             try:
                 rollback(settings)
             except Exception as exc:  # noqa: BLE001 — 记录索引失败
-                db.record_index(actor, "rollback", False, error=str(exc))
-                st.error(str(exc))
+                message = public_error(exc)
+                db.record_index(actor, "rollback", False, error=message)
+                st.error(message)
             else:
                 try:
                     count = collection_stats(settings)["count"]
@@ -360,7 +363,7 @@ def index_panel(db, actor):
         stats = collection_stats(settings)
         st.caption(f"活动索引 · {stats['count']} 个片段")
     except Exception as exc:  # noqa: BLE001 — 展示本地索引错误
-        st.error(str(exc))
+        st.error(public_error(exc))
 
 
 def edit(db, actor, history):
@@ -578,7 +581,7 @@ def memory_panel(db, actor, row):
                 expires_at=(expires.strip() or None),
             )
         except Exception as exc:  # noqa: BLE001
-            st.error(str(exc))
+            st.error(public_error(exc))
         else:
             st.rerun()
     try:
@@ -607,7 +610,7 @@ def memory_panel(db, actor, row):
                 try:
                     db.revoke_memory(actor, item["id"])
                 except LabError as exc:
-                    st.error(str(exc))
+                    st.error(public_error(exc))
                 else:
                     st.rerun()
 
@@ -678,7 +681,7 @@ def record(db, actor):
     if owner_id is None:
         st.info("legacy 记录：迁移前 V1 历史，仅管理员可见与操作。")
     if row["error"]:
-        st.error(row["error"])
+        st.error(public_error(row["error"]))
     if is_tool_route and route_payload.get("fallback_used"):
         st.warning(
             "工具路由失败，已回退固定流程 · "
@@ -889,7 +892,7 @@ def users_page(db, actor):
             try:
                 auth.create_user(db.path, actor, username, password, role)
             except (ValueError, PermissionDenied, NotFound, LabError) as exc:
-                st.error(str(exc))
+                st.error(public_error(exc))
             else:
                 st.rerun()
 
@@ -913,7 +916,7 @@ def users_page(db, actor):
                     else:
                         auth.enable_user(db.path, actor, uid)
                 except (ValueError, PermissionDenied, NotFound, LabError) as exc:
-                    st.error(str(exc))
+                    st.error(public_error(exc))
                 else:
                     st.rerun()
             new_role = st.selectbox(
@@ -927,7 +930,7 @@ def users_page(db, actor):
                 try:
                     auth.change_user_role(db.path, actor, uid, new_role)
                 except (ValueError, PermissionDenied, NotFound, LabError) as exc:
-                    st.error(str(exc))
+                    st.error(public_error(exc))
                 else:
                     st.rerun()
             new_password = st.text_input(
@@ -937,14 +940,14 @@ def users_page(db, actor):
                 try:
                     auth.reset_password(db.path, actor, uid, new_password)
                 except (ValueError, PermissionDenied, NotFound, LabError) as exc:
-                    st.error(str(exc))
+                    st.error(public_error(exc))
                 else:
                     st.rerun()
             if st.button("解锁", key=f"unlock-{uid}"):
                 try:
                     auth.unlock_user(db.path, actor, uid)
                 except (ValueError, PermissionDenied, NotFound, LabError) as exc:
-                    st.error(str(exc))
+                    st.error(public_error(exc))
                 else:
                     st.rerun()
 
@@ -1127,8 +1130,8 @@ except PermissionDenied:
 except NotFound:
     st.error(NOT_FOUND_MESSAGE)
 except ValueError as exc:
-    st.error(str(exc))
+    st.error(public_error(exc))
 except LabError as exc:
-    st.error(str(exc))
+    st.error(public_error(exc))
 except (sqlite3.Error, OSError):
     st.error("操作未完成，请核对输入、数据库版本或磁盘状态。")
