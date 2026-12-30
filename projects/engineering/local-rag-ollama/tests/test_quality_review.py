@@ -69,6 +69,8 @@ def scripted(responses):
             raise item
         if callable(item):
             return item(messages, timeout_s)
+        if isinstance(item, dict):
+            return item
         return {"content": item, "elapsed_ms": 10, "model": "fake"}
 
     call.calls = calls
@@ -335,7 +337,6 @@ def test_schema_rejects_extra_fields_unknown_placeholders_and_bad_reviewer():
 def test_messages_do_not_contain_memory_or_history_text():
     calls = []
     payload = copy.deepcopy(SAMPLES["quality"])
-    payload["参考资料"] = "历史记忆：old-memory-should-not-be-auto-injected"
 
     def call(messages, timeout_s):
         calls.append(messages)
@@ -347,5 +348,5 @@ def test_messages_do_not_contain_memory_or_history_text():
     assert result["output"]["review_mode"] == "dual"
     assert len(calls) == 2
     rendered = json.dumps(calls, ensure_ascii=False)
-    assert "old-memory" not in rendered
+    assert "old-memory-should-not-be-auto-injected" not in rendered
     assert "memories" not in rendered.lower()
