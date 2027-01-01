@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>项目进展看板 · Michael Zhou Portfolio</title>
+  <meta name="description" content="基于仓库现有文档生成的可筛选项目进展看板：52 条需求记录、子项目边界、版本路线与学习进度，逐条标注来源并说明口径差异。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e5a4a'/%3E%3Cpath d='M9 10h14M9 15h14M9 20h9' stroke='%23fffdf7' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='23' cy='21' r='2.5' fill='%23f0b54a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#requirements">跳到需求明细</a>
+
+  <div class="page">
+    <header class="masthead">
+      <div class="mast-main">
+        <p class="eyebrow">Portfolio Progress Ledger · 静态快照</p>
+        <h1>项目进展看板</h1>
+        <p class="lede">把仓库现有文档整理成可筛选的台账视图：状态、日期与结论逐条照录原文；未登记字段保持 “—”，源文档之间的口径差异单独标注，不做推断或补写。</p>
+      </div>
+      <dl class="mast-meta" aria-label="快照信息">
+        <div>
+          <dt>生成日期</dt>
+          <dd id="metaGenerated">—</dd>
+        </div>
+        <div>
+          <dt>需求条目</dt>
+          <dd id="metaTotal">—</dd>
+        </div>
+        <div>
+          <dt>源文档</dt>
+          <dd id="metaSources">—</dd>
+        </div>
+      </dl>
+    </header>
+
+    <nav class="source-strip" id="sourceStrip" aria-label="数据来源快捷入口"></nav>
+
+    <main>
+      <section class="kpi-grid" id="kpiGrid" aria-label="需求概览"></section>
+      <p class="flag-line" id="flagLine" hidden></p>
+
+      <section class="section panel" id="requirements" aria-labelledby="reqHeading">
+        <div class="section-head">
+          <div>
+            <p class="section-index">01 / 需求明细</p>
+            <h2 id="reqHeading">需求台账</h2>
+          </div>
+          <p class="section-note">筛选仅作用于下方需求表。「状态」取自全局需求索引原文；标题、类型、优先级、关闭日期与关联 PR 取自需求台账。</p>
+        </div>
+
+        <form class="filters" id="filterForm" autocomplete="off">
+          <div class="field field-search">
+            <label for="fKeyword">关键词</label>
+            <input type="search" id="fKeyword" name="keyword" placeholder="搜索编号、标题或关联 PR" inputmode="search">
+          </div>
+          <div class="field">
+            <label for="fProject">项目</label>
+            <select id="fProject" name="project"></select>
+          </div>
+          <div class="field">
+            <label for="fStatus">状态</label>
+            <select id="fStatus" name="status"></select>
+          </div>
+          <div class="field">
+            <label for="fType">类型</label>
+            <select id="fType" name="type"></select>
+          </div>
+          <div class="field">
+            <label for="fPriority">优先级</label>
+            <select id="fPriority" name="priority"></select>
+          </div>
+          <div class="field">
+            <label for="fFrom">关闭日期 · 从</label>
+            <input type="date" id="fFrom" name="from">
+          </div>
+          <div class="field">
+            <label for="fTo">关闭日期 · 至</label>
+            <input type="date" id="fTo" name="to">
+          </div>
+          <div class="field field-actions">
+            <span class="field-label" aria-hidden="true">操作</span>
+            <button type="button" class="btn ghost" id="resetFilters">重置筛选</button>
+          </div>
+        </form>
+
+        <div class="result-bar">
+          <p class="result-count" id="resultCount" role="status" aria-live="polite">—</p>
+          <p class="result-hint" id="dateHint"></p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="req-table" id="reqTable">
+            <caption class="sr-only">项目需求明细，可按上方条件筛选</caption>
+            <colgroup>
+              <col class="col-id">
+              <col class="col-title">
+              <col class="col-project">
+              <col class="col-type">
+              <col class="col-priority">
+              <col class="col-status">
+              <col class="col-date">
+              <col class="col-pr">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">编号</th>
+                <th scope="col">标题摘要</th>
+                <th scope="col">项目</th>
+                <th scope="col">类型</th>
+                <th scope="col">优先级</th>
+                <th scope="col">状态</th>
+                <th scope="col">关闭日期</th>
+                <th scope="col">关联 PR / Commit</th>
+              </tr>
+            </thead>
+            <tbody id="reqBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="emptyState" hidden>
+          <p>没有符合当前筛选条件的需求条目。</p>
+          <button type="button" class="btn" id="emptyReset">清空全部筛选</button>
+        </div>
+      </section>
+
+      <section class="section" id="projects" aria-labelledby="projectsHeading">
+        <div class="section-head">
+          <div>
+            <p class="section-index">02 / 项目清单与边界</p>
+            <h2 id="projectsHeading">子项目概览</h2>
+          </div>
+          <p class="section-note">项目清单与边界取自 docs/MODULE-MAPS.md；需求数为按需求前缀从合并后的数据实时统计。</p>
+        </div>
+        <div class="project-grid" id="projectGrid"></div>
+        <p class="footnote" id="projectFootnote"></p>
+      </section>
+
+      <section class="section" id="progress" aria-labelledby="progressHeading">
+        <div class="section-head">
+          <div>
+            <p class="section-index">03 / 版本与学习进展</p>
+            <h2 id="progressHeading">版本路线与学习记录</h2>
+          </div>
+          <p class="section-note">原文照录；版本结论与学习记录只引用源文档已写明的文字，未写明的状态不补。</p>
+        </div>
+        <div class="progress-stack">
+          <article class="panel roadmap-panel" id="roadmap" aria-label="local-rag-ollama 版本路线"></article>
+          <div class="learning-grid">
+            <article class="panel" id="cisp" aria-label="CISP 第一周学习记录"></article>
+            <article class="panel" id="copilot" aria-label="Copilot CLI 学习进度"></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="notes" aria-labelledby="notesHeading">
+        <div class="section-head">
+          <div>
+            <p class="section-index">04 / 数据口径</p>
+            <h2 id="notesHeading">口径差异与来源说明</h2>
+          </div>
+          <p class="section-note">以下差异由生成脚本按源文档原文核对得出；看板不做取舍、修订或状态推断。</p>
+        </div>
+        <div class="notes-grid" id="notesGrid"></div>
+      </section>
+
+      <section class="section panel" id="sources" aria-labelledby="sourcesHeading">
+        <div class="section-head">
+          <div>
+            <p class="section-index">05 / 来源文档</p>
+            <h2 id="sourcesHeading">数据来源</h2>
+          </div>
+          <p class="section-note" id="generatedNote"></p>
+        </div>
+        <ol class="source-list" id="sourceList"></ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>所有数据来自上方源文档；看板仅做解析、合并与呈现，未推断或补写项目状态。</p>
+      <p class="mono">progress-dashboard / static snapshot</p>
+    </footer>
+  </div>
+
+  <noscript>
+    <p class="noscript">此看板需要启用 JavaScript 才能读取快照数据并筛选需求条目。</p>
+  </noscript>
+  <div class="fatal" id="fatalError" hidden></div>
+</body>
+</html>
