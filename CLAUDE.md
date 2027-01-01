@@ -18,6 +18,7 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 - **projects/engineering/gjb-dev-standards-lab/** - GJB 军用软件开发标准学习（笔记 + 文档模板 + 规范级自查 + C 编码门禁示例）
 - **projects/engineering/ai-security-evaluation-demo/** - 知识库助手安全评估（Node.js + Ollama），模块地图见项目 README
 - **projects/engineering/local-rag-ollama/** - Enterprise AI Agent Lab：九场景工作台 + 本地三角色权限/审计 + 离线 RAG（Ollama + Chroma）
+- **progress-dashboard/** - 根级静态进展看板（需求台账 / 全局索引 / 模块地图 / 版本路线与学习进度快照；由 `progress-dashboard/scripts/generate_data.py` 生成，见 [README](./progress-dashboard/README.md)）
 
 ## Local Ports
 
@@ -25,6 +26,7 @@ This is a multi-project portfolio repository. Each subdirectory is an independen
 |------|------|------|
 | 3036 | `ai-security-evaluation-demo/` | `OLLAMA_MODEL=qwen2.5:3b npm start`，仅监听 127.0.0.1 |
 | 3035 | `projects/engineering/dual-agent-dev-review-demo/` | `npm start`（`PORT` 可覆盖）；本地演示应用，删除 `data/` 复位 |
+| 4173 | `progress-dashboard/` | `python3 -m http.server 4173 --bind 127.0.0.1 --directory progress-dashboard`，仅监听 127.0.0.1 |
 
 ## Local Environment Notes
 

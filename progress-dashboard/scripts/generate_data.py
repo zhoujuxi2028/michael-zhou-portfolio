@@ -5,14 +5,20 @@ Every displayed status, date and conclusion is copied from a source file.
 Nothing is inferred; missing values stay as "—".
 """
 
+import argparse
 import json
 import re
+import sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parents[1] / "data.js"
+HEADER = (
+    "// 由 progress-dashboard/scripts/generate_data.py 从仓库文档生成；请勿手工编辑。\n"
+    "window.__PROGRESS_DATA__ = "
+)
 
 
 def read(rel: str) -> str:
@@ -567,7 +573,7 @@ def build_discrepancies(register, index, merged, index_only, register_only, proj
     return items
 
 
-def main():
+def collect_data():
     register = parse_register()
     index = parse_index()
     merged, index_only, register_only = build_requirements(register, index)
@@ -654,26 +660,86 @@ def main():
         "discrepancies": discrepancies,
     }
 
-    OUT.write_text(
-        "// 由 progress-dashboard/scripts/generate_data.py 从仓库文档生成；请勿手工编辑。\n"
-        "window.__PROGRESS_DATA__ = "
-        + json.dumps(data, ensure_ascii=False, indent=2)
-        + ";\n",
-        encoding="utf-8",
-    )
+    return data
 
+
+def render_data(data):
+    return HEADER + json.dumps(data, ensure_ascii=False, indent=2) + ";\n"
+
+
+def check_drift(data, existing_path=OUT):
+    try:
+        existing_text = existing_path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return False, f"{existing_path} 不存在"
+    if not existing_text.startswith(HEADER):
+        return False, "data.js 头部格式不符"
+    payload = existing_text[len(HEADER):].rstrip()
+    if not payload.endswith(";"):
+        return False, "data.js 结尾格式不符"
+    try:
+        current = json.loads(payload[:-1])
+    except json.JSONDecodeError as exc:
+        return False, f"data.js JSON 无法解析：{exc}"
+    expected = dict(data)
+    current = dict(current)
+    expected.pop("generatedAt", None)
+    current.pop("generatedAt", None)
+    if expected != current:
+        keys = sorted(
+            key
+            for key in set(expected) | set(current)
+            if expected.get(key) != current.get(key)
+        )
+        return False, "不一致字段：" + "、".join(keys)
+    return True, "OK"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="只校验已提交的 data.js 是否与当前源文档一致，不写入文件（忽略 generatedAt）",
+    )
+    args = parser.parse_args(argv)
+
+    data = collect_data()
+    if args.check:
+        ok, detail = check_drift(data)
+        if not ok:
+            print(
+                "FAIL: progress-dashboard/data.js 与源文档不一致（"
+                + detail
+                + "）。请运行：python3 progress-dashboard/scripts/generate_data.py",
+                file=sys.stderr,
+            )
+            return 1
+        print("OK: progress-dashboard/data.js 与源文档一致（校验忽略 generatedAt）")
+        return 0
+
+    OUT.write_text(render_data(data), encoding="utf-8")
+    totals = data["totals"]
+    requirements = data["requirements"]
     print(f"wrote {OUT.relative_to(ROOT)}")
     print(
-        f"requirements={len(merged)} registerClosed={len(register['closed'])} "
-        f"indexOnly={len(index_only)} registerOnly={len(register_only)}"
+        f"requirements={totals['requirements']} registerClosed={totals['registerClosed']} "
+        f"indexOnly={totals['indexOnly']} "
+        f"registerOnly={sum(1 for it in requirements if it['inRegister'] and not it['inIndex'])}"
     )
-    print(f"missingDate={len(missing_date)} missingPriority={len(missing_pri)}")
-    print("by prefix:", dict(Counter(it["prefix"] for it in merged)))
-    print("statuses:", dict(status_counts))
-    print("types:", dict(type_counts))
-    print("priorities:", dict(priority_counts))
-    print(f"projects={len(projects)} conclusions={len(roadmap['conclusions'])} discrepancies={len(discrepancies)}")
+    print(
+        f"missingDate={totals['missingDate']} missingPriority={totals['missingPriority']}"
+    )
+    print("by prefix:", dict(Counter(it["prefix"] for it in requirements)))
+    print("statuses:", totals["statusCounts"])
+    print("types:", totals["typeCounts"])
+    print("priorities:", totals["priorityCounts"])
+    print(
+        f"projects={totals['subprojects']} conclusions={len(data['roadmap']['conclusions'])} "
+        f"discrepancies={len(data['discrepancies'])}"
+    )
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -7,14 +7,14 @@ window.__PROGRESS_DATA__ = {
       "name": "需求台账",
       "path": "docs/requirements/req-register.md",
       "asOf": "源文档未标注更新日期",
-      "note": "已关闭需求 49 条；活跃 0、延期 0、废弃 0"
+      "note": "已关闭需求 50 条；活跃 0、延期 0、废弃 0"
     },
     {
       "id": "index",
       "name": "全局需求索引",
       "path": "docs/REQUIREMENTS-INDEX.md",
-      "asOf": "最后更新 2026-12-30",
-      "note": "逐条索引 52 行，含 LRO 3 行；统计表写合计 50"
+      "asOf": "最后更新 2027-01-01",
+      "note": "逐条索引 53 行，含 LRO 3 行；统计表写合计 51"
     },
     {
       "id": "module-maps",
@@ -39,22 +39,22 @@ window.__PROGRESS_DATA__ = {
     }
   ],
   "totals": {
-    "requirements": 52,
-    "registerClosed": 49,
-    "indexRows": 52,
+    "requirements": 53,
+    "registerClosed": 50,
+    "indexRows": 53,
     "indexOnly": 3,
-    "indexStatsTotal": "50",
+    "indexStatsTotal": "51",
     "indexStatsLro": "1",
     "active": 0,
     "deferred": 0,
     "dropped": 0,
-    "dated": 34,
+    "dated": 35,
     "missingDate": 15,
     "missingPriority": 2,
     "subprojects": 10,
     "prefixCount": 12,
     "statusCounts": {
-      "✅": 48,
+      "✅": 49,
       "✅ Verified": 1,
       "✅ Stage 5 已合并 PR #208": 1,
       "✅ Stage 5 已合并 PR #210": 1,
@@ -62,7 +62,7 @@ window.__PROGRESS_DATA__ = {
     },
     "typeCounts": {
       "FR": 9,
-      "DEMO": 23,
+      "DEMO": 24,
       "NFR": 7,
       "DOC": 6,
       "BUG": 4,
@@ -70,7 +70,7 @@ window.__PROGRESS_DATA__ = {
     },
     "priorityCounts": {
       "P1": 11,
-      "P2": 28,
+      "P2": 29,
       "P3": 8,
       "—": 5
     }
@@ -1106,6 +1106,27 @@ window.__PROGRESS_DATA__ = {
       ]
     },
     {
+      "id": "REQ-REPO-05",
+      "title": "项目进展看板：可筛选静态快照（需求台账 / 全局索引 / 模块地图 / 版本路线与学习进度）+ 生成脚本与 Qoder Sites 私有发布",
+      "scope": "仓库级",
+      "type": "DEMO",
+      "priority": "P2",
+      "closeDateRaw": "2027-01-01",
+      "closeDate": "2027-01-01",
+      "pr": "#217",
+      "order": 49,
+      "prefix": "REPO",
+      "inRegister": true,
+      "inIndex": true,
+      "indexDescription": "项目进展看板：可筛选静态快照（需求台账 / 全局索引 / 模块地图 / 版本路线与学习进度）+ 生成脚本与 Qoder Sites 私有发布",
+      "oldId": null,
+      "status": "✅",
+      "sources": [
+        "req-register.md",
+        "REQUIREMENTS-INDEX.md"
+      ]
+    },
+    {
       "id": "REQ-LRO-01",
       "prefix": "LRO",
       "title": "V3：8D 程序固定 + 单角色模型非事实措辞（保留）；双角色 reviewer 门禁未通过不推广；人工确认事实记忆与配对评估（Stage 4 完成）",
@@ -1181,7 +1202,7 @@ window.__PROGRESS_DATA__ = {
       {
         "prefix": "REPO",
         "label": "仓库级",
-        "count": 4
+        "count": 5
       },
       {
         "prefix": "GJB",
@@ -1232,7 +1253,7 @@ window.__PROGRESS_DATA__ = {
     "statuses": [
       {
         "value": "✅",
-        "count": 48
+        "count": 49
       },
       {
         "value": "✅ Verified",
@@ -1254,7 +1275,7 @@ window.__PROGRESS_DATA__ = {
     "types": [
       {
         "value": "DEMO",
-        "count": 23
+        "count": 24
       },
       {
         "value": "FR",
@@ -1284,7 +1305,7 @@ window.__PROGRESS_DATA__ = {
       },
       {
         "value": "P2",
-        "count": 28
+        "count": 29
       },
       {
         "value": "P3",
@@ -1585,7 +1606,7 @@ window.__PROGRESS_DATA__ = {
     {
       "tag": "数量口径",
       "title": "需求总行数在源文档中不一致",
-      "detail": "合并去重后看板共展示 52 条需求：需求台账「已关闭需求历史」49 条，全局需求索引 52 行；但索引顶部「统计」表写合计 50（其中 LRO 记为 1），而索引实际有 3 行 LRO 条目。差异来源是 3 条仅见于索引的条目（REQ-LRO-01、REQ-LRO-02、REQ-LRO-03）。看板按实际去重条目数展示，并在每条编号下标注来源。",
+      "detail": "合并去重后看板共展示 53 条需求：需求台账「已关闭需求历史」50 条，全局需求索引 53 行；但索引顶部「统计」表写合计 51（其中 LRO 记为 1），而索引实际有 3 行 LRO 条目。差异来源是 3 条仅见于索引的条目（REQ-LRO-01、REQ-LRO-02、REQ-LRO-03）。看板按实际去重条目数展示，并在每条编号下标注来源。",
       "sources": [
         "docs/requirements/req-register.md",
         "docs/REQUIREMENTS-INDEX.md"
@@ -1603,7 +1624,7 @@ window.__PROGRESS_DATA__ = {
     {
       "tag": "字段缺失",
       "title": "台账 15 条无关闭日期、2 条无优先级",
-      "detail": "关闭日期为 “—” 的 15 条：REQ-CMP-001、REQ-CC-M5-01、REQ-CC-M8-01、REQ-CC-M9-01、REQ-CC-M0-02、REQ-CC-M10-01、REQ-CC-M11-01、REQ-CC-M12-01、REQ-CC-M0-03、REQ-CC-M13-01、REQ-CC-M14-01、REQ-CC-M15-01、REQ-CC-M0-04、REQ-CC-M0-01、REQ-DVP-001；优先级为 “—” 的 2 条：REQ-ANDT-001、REQ-ANDT-002。看板保留 “—” 不补齐；日期范围筛选仅对有日期的 34 条生效。",
+      "detail": "关闭日期为 “—” 的 15 条：REQ-CMP-001、REQ-CC-M5-01、REQ-CC-M8-01、REQ-CC-M9-01、REQ-CC-M0-02、REQ-CC-M10-01、REQ-CC-M11-01、REQ-CC-M12-01、REQ-CC-M0-03、REQ-CC-M13-01、REQ-CC-M14-01、REQ-CC-M15-01、REQ-CC-M0-04、REQ-CC-M0-01、REQ-DVP-001；优先级为 “—” 的 2 条：REQ-ANDT-001、REQ-ANDT-002。看板保留 “—” 不补齐；日期范围筛选仅对有日期的 35 条生效。",
       "sources": [
         "docs/requirements/req-register.md"
       ]
@@ -1620,7 +1641,7 @@ window.__PROGRESS_DATA__ = {
     {
       "tag": "学习进度",
       "title": "Copilot CLI 学习进度两处记录不一致",
-      "detail": "docs/README.md（最后更新 2026-04-15）的当前进度表显示：M6 为「⏳ 筹划中」、Phase 3-5（M7-M15）为「📋 待开始」；REQUIREMENTS-INDEX.md（最后更新 2026-12-30）中 REQ-CC-M8-01、REQ-CC-M9-01、REQ-CC-M10-01、REQ-CC-M11-01、REQ-CC-M12-01、REQ-CC-M13-01、REQ-CC-M14-01、REQ-CC-M15-01 均为 ✅。两处原文并列展示，未判断哪份为准。",
+      "detail": "docs/README.md（最后更新 2026-04-15）的当前进度表显示：M6 为「⏳ 筹划中」、Phase 3-5（M7-M15）为「📋 待开始」；REQUIREMENTS-INDEX.md（最后更新 2027-01-01）中 REQ-CC-M8-01、REQ-CC-M9-01、REQ-CC-M10-01、REQ-CC-M11-01、REQ-CC-M12-01、REQ-CC-M13-01、REQ-CC-M14-01、REQ-CC-M15-01 均为 ✅。两处原文并列展示，未判断哪份为准。",
       "sources": [
         "docs/README.md",
         "docs/REQUIREMENTS-INDEX.md"
@@ -1629,7 +1650,7 @@ window.__PROGRESS_DATA__ = {
     {
       "tag": "状态口径",
       "title": "「状态」列取自全局需求索引原文",
-      "detail": "需求台账只按章节表示关闭（「已关闭需求历史」49 条；活跃 0、延期 0、废弃 0），没有逐条状态；全局需求索引逐条给出状态（✅ ×48、✅ Verified ×1、✅ Stage 5 已合并 PR #208 ×1、✅ Stage 5 已合并 PR #210 ×1、✅ Stage 5 已合并 PR #215 ×1）。看板「状态」列照录索引原文；仅索引条目的类型、优先级、关闭日期与关联 PR 显示为 “—”。",
+      "detail": "需求台账只按章节表示关闭（「已关闭需求历史」50 条；活跃 0、延期 0、废弃 0），没有逐条状态；全局需求索引逐条给出状态（✅ ×49、✅ Verified ×1、✅ Stage 5 已合并 PR #208 ×1、✅ Stage 5 已合并 PR #210 ×1、✅ Stage 5 已合并 PR #215 ×1）。看板「状态」列照录索引原文；仅索引条目的类型、优先级、关闭日期与关联 PR 显示为 “—”。",
       "sources": [
         "docs/REQUIREMENTS-INDEX.md",
         "docs/requirements/req-register.md"

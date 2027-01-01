@@ -102,6 +102,7 @@
 | REQ-DVP-020 | 缺陷修复（DVP Bug #11、#12，#166）：无人处理的 production 审批卡住部署队列；审批人拒绝与部署失败无法区分 | devops-platform-demo | BUG | P2 | 2026-12-08 | #167 |
 | REQ-AIES-01 | 知识库助手安全评估与关联复测 | ai-security-evaluation-demo | DEMO | P2 | 2026-12-28 | [实测对比](../../projects/engineering/ai-security-evaluation-demo/comparison.md) |
 | REQ-DAR-001 | Writer / Reviewer 双 Agent 开发-审查闭环演示：冻结 spec、预跑双报告、Qoder agent/skill 资产 | dual-agent-dev-review-demo | DEMO | P2 | 2026-12-16 | #171–#176、#184–#185 |
+| REQ-REPO-05 | 项目进展看板：可筛选静态快照（需求台账 / 全局索引 / 模块地图 / 版本路线与学习进度）+ 生成脚本与 Qoder Sites 私有发布 | 仓库级 | DEMO | P2 | 2027-01-01 | #217 |
 
 ---
 
@@ -129,7 +130,7 @@
 | `GJB` | `projects/engineering/gjb-dev-standards-lab/` | 0 | 2026-12-07 |
 | `AIES` | `projects/engineering/ai-security-evaluation-demo/` | 0 | 2026-12-28 |
 | `DAR` | `projects/engineering/dual-agent-dev-review-demo/` | 0 | 2026-12-16 |
-| `REPO` | 仓库根目录 | 0 | 2026-12-07 |
+| `REPO` | 仓库根目录 | 0 | 2027-01-01 |
 
 ---
 
@@ -137,6 +138,7 @@
 
 | 日期 | 操作 | 内容 | 操作人 |
 |------|------|------|--------|
+| 2027-01-01 | 新增并关闭 | 登记 REQ-REPO-05 Done：progress-dashboard 可筛选进展看板（静态快照 + 生成脚本 + Qoder Sites 私有发布，#217）；§7 REPO 最近关闭更新为 2027-01-01 | Michael Zhou |
 | 2026-12-28 | 新增并关闭 | 登记 REQ-AIES-01，新增 AIES 前缀 | Codex |
 | 2026-12-25 | 移除 / 归档 | 移除 `cloud-monitoring-platform` 项目；保留 `REQ-CMP-001` 历史记录并停用 CMP 前缀 | Copilot |
 | 2026-12-18 | 新增并关闭 | 登记 REQ-DAR-001 Done：Writer / Reviewer 双 Agent 开发-审查闭环演示（冻结 spec、预跑双报告、Qoder agent/skill 资产）；新增项目前缀 `DAR`；根 `CLAUDE.md` 补端口 3035、`REQUIREMENTS-INDEX` 补 DAR 小节 | Michael Zhou |

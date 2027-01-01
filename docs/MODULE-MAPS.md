@@ -17,6 +17,8 @@
 | ai-security-evaluation-demo | [README.md](../projects/engineering/ai-security-evaluation-demo/README.md#模块地图) | `src/server.js` 接收固定用例，调用本地 Ollama 并保存复测记录 |
 | local-rag-ollama | [CLAUDE.md](../projects/engineering/local-rag-ollama/CLAUDE.md) | `rag/` + `lab/` + `app.py`；九场景工作台、本地三角色权限/审计、Ollama + Chroma、V2 `expense` 工具路由、V3 8D 单角色/记忆、V4 离线回放与 CI 质量门禁、V5 本机安全加固；不接外部 API |
 
+> 根级静态看板 `progress-dashboard/` 不属于上述 10 个子项目：入口、生成与发布步骤见 [progress-dashboard/README.md](../progress-dashboard/README.md)。
+
 ## 更新约定
 
 - 项目结构变化时只更新该项目自己的模块地图（上表链接位置），不在本页复制内容
