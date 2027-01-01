@@ -25,6 +25,7 @@
 | `gjb-dev-standards-lab` | [`projects/engineering/gjb-dev-standards-lab/CLAUDE.md`](./projects/engineering/gjb-dev-standards-lab/CLAUDE.md) | |
 | `ai-security-evaluation-demo` | [README.md](./projects/engineering/ai-security-evaluation-demo/README.md) | 本地模型评估与关联复测 |
 | `local-rag-ollama` | [`projects/engineering/local-rag-ollama/CLAUDE.md`](./projects/engineering/local-rag-ollama/CLAUDE.md) | Enterprise AI Agent Lab 九场景工作台 + 本地 RBAC/审计 + 离线 RAG |
+| `progress-dashboard` | [`progress-dashboard/README.md`](./progress-dashboard/README.md) | 根级静态进展看板；数据由生成脚本产出，不手工编辑 `data.js` |
 
 ## 维护规则
 

@@ -38,6 +38,7 @@ jobs:
       adas-dashboard: ${{ steps.filter.outputs.adas-dashboard }}
       dual-agent: ${{ steps.filter.outputs.dual-agent }}
       local-rag: ${{ steps.filter.outputs.local-rag }}
+      progress-dashboard: ${{ steps.filter.outputs.progress-dashboard }}
     steps:
       - uses: dorny/paths-filter@v4
         id: filter
@@ -69,6 +70,29 @@ jobs:
             local-rag:
               - *workflow
               - 'projects/engineering/local-rag-ollama/**'
+            progress-dashboard:
+              - *workflow
+              - 'progress-dashboard/**'
+              - 'docs/requirements/req-register.md'
+              - 'docs/REQUIREMENTS-INDEX.md'
+              - 'docs/MODULE-MAPS.md'
+              - 'docs/README.md'
+              - 'docs/cisp/progress.md'
+              - 'projects/engineering/local-rag-ollama/docs/roadmap.md'
+
+  progress-dashboard:
+    name: Drift check & tests (progress-dashboard)
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.progress-dashboard == 'true'
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python progress-dashboard/scripts/generate_data.py --check
+      - run: python -m unittest scripts.tests.test_progress_dashboard -v
 
   dual-agent:
     name: Tests & Typecheck (dual-agent-dev-review-demo)
